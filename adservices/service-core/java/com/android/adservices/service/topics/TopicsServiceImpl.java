@@ -29,26 +29,16 @@ import android.adservices.topics.GetTopicsResult;
 import android.adservices.topics.IGetTopicsCallback;
 import android.adservices.topics.ITopicsService;
 import android.annotation.NonNull;
-import android.content.Context;
 import android.os.Build;
 import android.os.RemoteException;
 
 import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.enrollment.EnrollmentDao;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.common.AppImportanceFilter;
-import com.android.adservices.service.common.Throttler;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.AdServicesStatsLog;
 import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
 import com.android.adservices.service.stats.ApiCallStats;
-import com.android.adservices.shared.util.Clock;
-
-import java.util.concurrent.Executor;
 
 /**
  * Implementation of {@link ITopicsService}.
@@ -58,37 +48,11 @@ import java.util.concurrent.Executor;
 @RequiresApi(Build.VERSION_CODES.S)
 public class TopicsServiceImpl extends ITopicsService.Stub {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
-    private static final Executor sBackgroundExecutor = AdServicesExecutors.getBackgroundExecutor();
 
-    private final Context mContext;
-    private final TopicsWorker mTopicsWorker;
     private final AdServicesLogger mAdServicesLogger;
-    private final ConsentManager mConsentManager;
-    private final Clock mClock;
-    private final Flags mFlags;
-    private final Throttler mThrottler;
-    private final EnrollmentDao mEnrollmentDao;
-    private final AppImportanceFilter mAppImportanceFilter;
 
-    public TopicsServiceImpl(
-            Context context,
-            TopicsWorker topicsWorker,
-            ConsentManager consentManager,
-            AdServicesLogger adServicesLogger,
-            Clock clock,
-            Flags flags,
-            Throttler throttler,
-            EnrollmentDao enrollmentDao,
-            AppImportanceFilter appImportanceFilter) {
-        mContext = context;
-        mTopicsWorker = topicsWorker;
-        mConsentManager = consentManager;
+    public TopicsServiceImpl(AdServicesLogger adServicesLogger) {
         mAdServicesLogger = adServicesLogger;
-        mClock = clock;
-        mFlags = flags;
-        mThrottler = throttler;
-        mEnrollmentDao = enrollmentDao;
-        mAppImportanceFilter = appImportanceFilter;
     }
 
     @Override
@@ -129,18 +93,5 @@ public class TopicsServiceImpl extends ITopicsService.Stub {
                     AD_SERVICES_ERROR_REPORTED__ERROR_CODE__API_CALLBACK_ERROR,
                     AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__TOPICS);
         }
-    }
-
-    /** Init the Topics Service. */
-    public void init() {
-        // This is to prevent cold-start latency on getTopics API.
-        // Load cache when the service is created.
-        // The recommended pattern is:
-        // 1) In app startup, wake up the TopicsService.
-        // 2) The TopicsService will load the Topics Cache from DB into memory.
-        // 3) Later, when the app calls Topics API, the returned Topics will be served
-        // from
-        // Cache in memory.
-        sBackgroundExecutor.execute(mTopicsWorker::loadCache);
     }
 }
