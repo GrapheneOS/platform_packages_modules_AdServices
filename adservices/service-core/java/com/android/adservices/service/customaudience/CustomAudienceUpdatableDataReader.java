@@ -72,6 +72,8 @@ public class CustomAudienceUpdatableDataReader {
     public static final String VALIDATED_FIELD_LOG_FORMAT =
             "%s Validated %s found in JSON response";
     public static final String FIELD_NOT_FOUND_LOG_FORMAT = "%s %s not found in JSON response";
+    public static final String FIELD_NOT_FOUND_WITH_ERROR_LOG_FORMAT =
+            "%s %s not found in JSON response.  Error message: %s";
     public static final String SKIP_INVALID_JSON_TYPE_LOG_FORMAT =
             "%s Invalid JSON type while parsing a single item in the %s found in JSON response;"
                     + " ignoring and continuing.  Error message: %s";
