@@ -50,24 +50,9 @@ import android.os.RemoteException;
 
 import androidx.annotation.RequiresApi;
 
-import com.android.adservices.LoggerFactory;
-import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.SharedStorageDatabase;
+import com.android.adservices.LogUtil;
 import com.android.adservices.service.DebugFlags;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
-import com.android.adservices.service.common.AppImportanceFilter;
 import com.android.adservices.service.common.BinderFlagReader;
-import com.android.adservices.service.common.CallingAppUidSupplier;
-import com.android.adservices.service.common.CallingAppUidSupplierBinderImpl;
-import com.android.adservices.service.common.CustomAudienceServiceFilter;
-import com.android.adservices.service.common.FledgeAllowListsFilter;
-import com.android.adservices.service.common.FledgeApiThrottleFilter;
-import com.android.adservices.service.common.FledgeAuthorizationFilter;
-import com.android.adservices.service.common.FledgeConsentFilter;
-import com.android.adservices.service.common.Throttler;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.devapi.DevContextFilter;
 import com.android.adservices.service.stats.AdServicesLogger;
@@ -76,77 +61,22 @@ import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
 
 /** Implementation of the Custom Audience service. */
 @RequiresApi(Build.VERSION_CODES.S)
 public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
-    @NonNull private final Context mContext;
-    @NonNull private final CustomAudienceImpl mCustomAudienceImpl;
-    @NonNull private final FledgeAuthorizationFilter mFledgeAuthorizationFilter;
-    @NonNull private final ConsentManager mConsentManager;
-    @NonNull private final ExecutorService mExecutorService;
     @NonNull private final DevContextFilter mDevContextFilter;
     @NonNull private final AdServicesLogger mAdServicesLogger;
-    @NonNull private final AppImportanceFilter mAppImportanceFilter;
-    @NonNull private final Flags mFlags;
-    @NonNull private final DebugFlags mDebugFlags;
-    @NonNull private final CallingAppUidSupplier mCallingAppUidSupplier;
-
-    @NonNull private final CustomAudienceServiceFilter mCustomAudienceServiceFilter;
-    @NonNull private final AdFilteringFeatureFactory mAdFilteringFeatureFactory;
-
-    private static final String API_NOT_AUTHORIZED_MSG =
-            "This API is not enabled for the given app because either dev options are disabled or"
-                    + " the app is not debuggable.";
 
     private CustomAudienceServiceImpl(@NonNull Context context) {
         this(
-                context,
-                CustomAudienceImpl.getInstance(),
-                FledgeAuthorizationFilter.create(context, AdServicesLoggerImpl.getInstance()),
-                ConsentManager.getInstance(),
                 DevContextFilter.create(
                         context,
                         BinderFlagReader.readFlag(
                                 () ->
                                         DebugFlags.getInstance()
                                                 .getDeveloperSessionFeatureEnabled())),
-                AdServicesExecutors.getBackgroundExecutor(),
-                AdServicesLoggerImpl.getInstance(),
-                AppImportanceFilter.create(
-                        context,
-                        () -> FlagsFactory.getFlags().getForegroundStatuslLevelForValidation(),
-                        BinderFlagReader.readFlag(
-                                () -> FlagsFactory.getFlags().getEnableGetBindingUidImportance())),
-                FlagsFactory.getFlags(),
-                DebugFlags.getInstance(),
-                CallingAppUidSupplierBinderImpl.create(),
-                new CustomAudienceServiceFilter(
-                        context,
-                        new FledgeConsentFilter(
-                                ConsentManager.getInstance(), AdServicesLoggerImpl.getInstance()),
-                        FlagsFactory.getFlags(),
-                        AppImportanceFilter.create(
-                                context,
-                                () ->
-                                        FlagsFactory.getFlags()
-                                                .getForegroundStatuslLevelForValidation(),
-                                BinderFlagReader.readFlag(
-                                        () ->
-                                                FlagsFactory.getFlags()
-                                                        .getEnableGetBindingUidImportance())),
-                        FledgeAuthorizationFilter.create(
-                                context, AdServicesLoggerImpl.getInstance()),
-                        new FledgeAllowListsFilter(
-                                FlagsFactory.getFlags(), AdServicesLoggerImpl.getInstance()),
-                        new FledgeApiThrottleFilter(
-                                Throttler.getInstance(), AdServicesLoggerImpl.getInstance())),
-                new AdFilteringFeatureFactory(
-                        SharedStorageDatabase.getInstance().appInstallDao(),
-                        SharedStorageDatabase.getInstance().frequencyCapDao(),
-                        FlagsFactory.getFlags()));
+                AdServicesLoggerImpl.getInstance());
     }
 
     /** Creates a new instance of {@link CustomAudienceServiceImpl}. */
@@ -158,41 +88,13 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
 
     @VisibleForTesting
     public CustomAudienceServiceImpl(
-            @NonNull Context context,
-            @NonNull CustomAudienceImpl customAudienceImpl,
-            @NonNull FledgeAuthorizationFilter fledgeAuthorizationFilter,
-            @NonNull ConsentManager consentManager,
             @NonNull DevContextFilter devContextFilter,
-            @NonNull ExecutorService executorService,
-            @NonNull AdServicesLogger adServicesLogger,
-            @NonNull AppImportanceFilter appImportanceFilter,
-            @NonNull Flags flags,
-            @NonNull DebugFlags debugFlags,
-            @NonNull CallingAppUidSupplier callingAppUidSupplier,
-            @NonNull CustomAudienceServiceFilter customAudienceServiceFilter,
-            @NonNull AdFilteringFeatureFactory adFilteringFeatureFactory) {
-        Objects.requireNonNull(context);
-        Objects.requireNonNull(customAudienceImpl);
-        Objects.requireNonNull(fledgeAuthorizationFilter);
-        Objects.requireNonNull(consentManager);
-        Objects.requireNonNull(executorService);
+            @NonNull AdServicesLogger adServicesLogger) {
+        Objects.requireNonNull(devContextFilter);
         Objects.requireNonNull(adServicesLogger);
-        Objects.requireNonNull(appImportanceFilter);
-        Objects.requireNonNull(customAudienceServiceFilter);
 
-        mContext = context;
-        mCustomAudienceImpl = customAudienceImpl;
-        mFledgeAuthorizationFilter = fledgeAuthorizationFilter;
-        mConsentManager = consentManager;
         mDevContextFilter = devContextFilter;
-        mExecutorService = executorService;
         mAdServicesLogger = adServicesLogger;
-        mAppImportanceFilter = appImportanceFilter;
-        mFlags = flags;
-        mDebugFlags = debugFlags;
-        mCallingAppUidSupplier = callingAppUidSupplier;
-        mCustomAudienceServiceFilter = customAudienceServiceFilter;
-        mAdFilteringFeatureFactory = adFilteringFeatureFactory;
     }
 
     /**
@@ -217,7 +119,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -249,7 +151,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -276,7 +178,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -309,7 +211,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -349,7 +251,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -384,7 +286,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -415,7 +317,7 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -428,6 +330,6 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
     private void logStatsdForDeprecation(String packageName, int apiName) {
         mAdServicesLogger.logFledgeApiCallStats(
                 apiName, packageName, STATUS_ADSERVICES_DISABLED, /* latencyMs */ 0);
-        sLogger.e("Got in-coming calls but CustomAudienceService APIs are deprecated.");
+        LogUtil.e("Got in-coming calls but CustomAudienceService APIs are deprecated.");
     }
 }

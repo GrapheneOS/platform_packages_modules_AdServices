@@ -24,15 +24,9 @@ import android.os.IBinder;
 import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.download.MddJob;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.MaintenanceJobService;
 import com.android.adservices.service.adselection.AdSelectionServiceImpl;
-import com.android.adservices.service.adselection.encryption.BackgroundKeyFetchJobService;
-import com.android.adservices.service.common.PackageChangedReceiver;
-import com.android.adservices.service.consent.AdServicesApiType;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.Objects;
@@ -67,13 +61,6 @@ public class AdSelectionService extends Service {
         if (mAdSelectionService == null) {
             mAdSelectionService = AdSelectionServiceImpl.create(this);
         }
-
-        if (hasUserConsent()) {
-            PackageChangedReceiver.enableReceiver(this, mFlags);
-            MddJob.scheduleAllMddJobs();
-            MaintenanceJobService.scheduleIfNeeded(this, /* forceSchedule */ false);
-            BackgroundKeyFetchJobService.scheduleIfNeeded(this, mFlags, /* forceSchedule */ false);
-        }
     }
 
     @Override
@@ -84,17 +71,5 @@ public class AdSelectionService extends Service {
             return null;
         }
         return Objects.requireNonNull(mAdSelectionService);
-    }
-
-    @Override
-    public void onDestroy() {
-        if (mAdSelectionService != null) {
-            mAdSelectionService.destroy();
-        }
-    }
-
-    /** @return {@code true} if the Privacy Sandbox has user consent */
-    private boolean hasUserConsent() {
-        return ConsentManager.getInstance().getConsent(AdServicesApiType.FLEDGE).isGiven();
     }
 }

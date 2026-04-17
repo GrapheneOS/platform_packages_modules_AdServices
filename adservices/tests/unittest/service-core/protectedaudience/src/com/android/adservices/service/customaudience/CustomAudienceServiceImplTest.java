@@ -42,7 +42,6 @@ import static com.android.dx.mockito.inline.extended.ExtendedMockito.when;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.adservices.common.AdSelectionSignals;
-import android.adservices.common.CallingAppUidSupplierProcessImpl;
 import android.adservices.common.CommonFixture;
 import android.adservices.common.FledgeErrorResponse;
 import android.adservices.customaudience.CustomAudience;
@@ -59,20 +58,8 @@ import android.os.RemoteException;
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall;
 import com.android.adservices.common.logging.annotations.SetErrorLogUtilDefaultParams;
-import com.android.adservices.data.adselection.AppInstallDao;
-import com.android.adservices.data.adselection.FrequencyCapDao;
-import com.android.adservices.service.DebugFlags;
-import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.adselection.JsVersionRegister;
-import com.android.adservices.service.common.AppImportanceFilter;
-import com.android.adservices.service.common.CustomAudienceServiceFilter;
-import com.android.adservices.service.common.FledgeAllowListsFilter;
-import com.android.adservices.service.common.FledgeApiThrottleFilter;
-import com.android.adservices.service.common.FledgeAuthorizationFilter;
-import com.android.adservices.service.common.FledgeConsentFilter;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.devapi.DevContextFilter;
 import com.android.adservices.service.stats.AdServicesLogger;
@@ -81,7 +68,6 @@ import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.modules.utils.testing.ExtendedMockitoRule.MockStatic;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.util.concurrent.MoreExecutors;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -89,17 +75,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 
 import java.time.Duration;
-import java.util.concurrent.ExecutorService;
 
-@MockStatic(BackgroundFetchJob.class)
 @MockStatic(FlagsFactory.class)
-@MockStatic(DebugFlags.class)
 @SetErrorLogUtilDefaultParams(
         throwable = Any.class,
         ppapiName = AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__PPAPI_NAME_UNSPECIFIED)
 public final class CustomAudienceServiceImplTest extends AdServicesExtendedMockitoTestCase {
-
-    private static final ExecutorService DIRECT_EXECUTOR = MoreExecutors.newDirectExecutorService();
     private static final CustomAudience VALID_CUSTOM_AUDIENCE =
             CustomAudienceFixture.getValidBuilderForBuyer(CommonFixture.VALID_BUYER_1).build();
     public static Duration VALID_DELAY = Duration.ofMinutes(100);
@@ -108,57 +89,21 @@ public final class CustomAudienceServiceImplTest extends AdServicesExtendedMocki
     public static ImmutableList<PartialCustomAudience> VALID_PARTIAL_CA_LIST =
             ImmutableList.of(VALID_PARTIAL_CA);
 
-    @Mock private CustomAudienceImpl mCustomAudienceImplMock;
-    @Mock private FledgeAuthorizationFilter mFledgeAuthorizationFilterMock;
-    @Mock private FledgeAllowListsFilter mFledgeAllowListsFilterMock;
-    @Mock private ConsentManager mConsentManagerMock;
-    @Mock private FledgeConsentFilter mFledgeConsentFilterMock;
     @Mock private ICustomAudienceCallback mICustomAudienceCallbackMock;
     @Mock private FetchAndJoinCustomAudienceCallback mFetchAndJoinCustomAudienceCallbackMock;
     @Mock private CustomAudienceOverrideCallback mCustomAudienceOverrideCallbackMock;
     @Mock private ScheduleCustomAudienceUpdateCallback mScheduleCustomAudienceUpdateCallback;
-    @Mock private AppImportanceFilter mAppImportanceFilterMock;
-    @Mock private AppInstallDao mAppInstallDaoMock;
-    @Mock private FrequencyCapDao mFrequencyCapDaoMock;
     @Mock DevContextFilter mDevContextFilterMock;
     private final AdServicesLogger mAdServicesLoggerMock =
             ExtendedMockito.mock(AdServicesLoggerImpl.class);
-    @Mock private FledgeApiThrottleFilter mFledgeApiThrottleFilterMock;
 
-    private final Flags mFlagsWithAllCheckEnabled = new FlagsWithCheckEnabledSwitch(true, true);
 
     private CustomAudienceServiceImpl mService;
     private ArgumentCaptor<FledgeErrorResponse> mActualResponseCaptor;
 
     @Before
     public void setup() throws Exception {
-        mockGetConsentNotificationDebugMode(false);
-        mocker.mockGetFlags(mFlagsWithAllCheckEnabled);
-        mService =
-                new CustomAudienceServiceImpl(
-                        sContext,
-                        mCustomAudienceImplMock,
-                        mFledgeAuthorizationFilterMock,
-                        mConsentManagerMock,
-                        mDevContextFilterMock,
-                        DIRECT_EXECUTOR,
-                        mAdServicesLoggerMock,
-                        mAppImportanceFilterMock,
-                        mFlagsWithAllCheckEnabled,
-                        mFakeDebugFlags,
-                        CallingAppUidSupplierProcessImpl.create(),
-                        new CustomAudienceServiceFilter(
-                                sContext,
-                                mFledgeConsentFilterMock,
-                                mFlagsWithAllCheckEnabled,
-                                mAppImportanceFilterMock,
-                                mFledgeAuthorizationFilterMock,
-                                mFledgeAllowListsFilterMock,
-                                mFledgeApiThrottleFilterMock),
-                        new AdFilteringFeatureFactory(
-                                mAppInstallDaoMock,
-                                mFrequencyCapDaoMock,
-                                mFlagsWithAllCheckEnabled));
+        mService = new CustomAudienceServiceImpl(mDevContextFilterMock, mAdServicesLoggerMock);
         when(mDevContextFilterMock.createDevContext())
                 .thenReturn(DevContext.createForDevIdentity());
         mActualResponseCaptor = ArgumentCaptor.forClass(FledgeErrorResponse.class);
@@ -440,31 +385,5 @@ public final class CustomAudienceServiceImplTest extends AdServicesExtendedMocki
     private void verifyLoggerMock(int apiName, String appPackageName, int statusCode) {
         verify(mAdServicesLoggerMock)
                 .logFledgeApiCallStats(eq(apiName), eq(appPackageName), eq(statusCode), anyInt());
-    }
-
-    private static class FlagsWithCheckEnabledSwitch implements Flags {
-        private final boolean mForegroundCheckEnabled;
-        private final boolean mEnrollmentCheckEnabled;
-
-        FlagsWithCheckEnabledSwitch(
-                boolean foregroundCheckEnabled, boolean enrollmentCheckEnabled) {
-            mForegroundCheckEnabled = foregroundCheckEnabled;
-            mEnrollmentCheckEnabled = enrollmentCheckEnabled;
-        }
-
-        @Override
-        public boolean getEnforceForegroundStatusForFledgeCustomAudience() {
-            return mForegroundCheckEnabled;
-        }
-
-        @Override
-        public boolean getEnforceForegroundStatusForFledgeOverrides() {
-            return mForegroundCheckEnabled;
-        }
-
-        @Override
-        public boolean getDisableFledgeEnrollmentCheck() {
-            return !mEnrollmentCheckEnabled;
-        }
     }
 }
