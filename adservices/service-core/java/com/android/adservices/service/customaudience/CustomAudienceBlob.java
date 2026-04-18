@@ -30,6 +30,7 @@ import static com.android.adservices.service.customaudience.CustomAudienceUpdata
 import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.COMPONENT_ADS_SIZE_EXCEEDS_MAX;
 import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.FIELD_FOUND_LOG_FORMAT;
 import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.FIELD_NOT_FOUND_LOG_FORMAT;
+import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.FIELD_NOT_FOUND_WITH_ERROR_LOG_FORMAT;
 import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.METADATA_KEY;
 import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.RENDER_URI_KEY;
 import static com.android.adservices.service.customaudience.CustomAudienceUpdatableDataReader.SKIP_INVALID_JSON_TYPE_LOG_FORMAT;
@@ -942,7 +943,7 @@ public class CustomAudienceBlob {
                         // Ignore since we don't want to fail if there is an issue with this
                         // optional field
                         sLogger.v(
-                                FIELD_NOT_FOUND_LOG_FORMAT,
+                                FIELD_NOT_FOUND_WITH_ERROR_LOG_FORMAT,
                                 jsonObject.hashCode(),
                                 key,
                                 Optional.ofNullable(e.getMessage()).orElse("<null>"));
