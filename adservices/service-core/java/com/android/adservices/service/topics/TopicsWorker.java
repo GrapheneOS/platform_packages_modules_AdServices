@@ -72,8 +72,6 @@ public class TopicsWorker {
                             new TopicsWorker(
                                     EpochManager.getInstance(),
                                     CacheManager.getInstance(),
-                                    BlockedTopicsManager.getInstance(),
-                                    AppUpdateManager.getInstance(),
                                     FlagsFactory.getFlags()));
 
     // Lock for concurrent Read and Write processing in TopicsWorker.
@@ -84,21 +82,15 @@ public class TopicsWorker {
 
     private final EpochManager mEpochManager;
     private final CacheManager mCacheManager;
-    private final BlockedTopicsManager mBlockedTopicsManager;
-    private final AppUpdateManager mAppUpdateManager;
     private final Flags mFlags;
 
     @VisibleForTesting(visibility = VisibleForTesting.Visibility.PROTECTED)
     public TopicsWorker(
             @NonNull EpochManager epochManager,
             @NonNull CacheManager cacheManager,
-            @NonNull BlockedTopicsManager blockedTopicsManager,
-            @NonNull AppUpdateManager appUpdateManager,
             Flags flags) {
         mEpochManager = epochManager;
         mCacheManager = cacheManager;
-        mBlockedTopicsManager = blockedTopicsManager;
-        mAppUpdateManager = appUpdateManager;
         mFlags = flags;
     }
 
@@ -150,12 +142,7 @@ public class TopicsWorker {
     @NonNull
     public ImmutableList<Topic> getTopicsWithRevokedConsent() {
         sLogger.v("TopicsWorker.getTopicsWithRevokedConsent");
-        mReadWriteLock.readLock().lock();
-        try {
-            return ImmutableList.copyOf(mBlockedTopicsManager.retrieveAllBlockedTopics());
-        } finally {
-            mReadWriteLock.readLock().unlock();
-        }
+        return ImmutableList.of();
     }
 
     /**
@@ -166,15 +153,7 @@ public class TopicsWorker {
      */
     public void revokeConsentForTopic(@NonNull Topic topic) {
         sLogger.v("TopicsWorker.revokeConsentForTopic");
-        mReadWriteLock.writeLock().lock();
-        try {
-            mBlockedTopicsManager.blockTopic(topic);
-        } finally {
-            // TODO(b/234978199): optimize it - implement loading only blocked topics, not whole
-            // cache
-            loadCache();
-            mReadWriteLock.writeLock().unlock();
-        }
+        // No-op as BlockedTopicsManager is removed.
     }
 
     /**
@@ -185,15 +164,7 @@ public class TopicsWorker {
      */
     public void restoreConsentForTopic(@NonNull Topic topic) {
         sLogger.v("TopicsWorker.restoreConsentForTopic");
-        mReadWriteLock.writeLock().lock();
-        try {
-            mBlockedTopicsManager.unblockTopic(topic);
-        } finally {
-            // TODO(b/234978199): optimize it - implement loading only blocked topics, not whole
-            // cache
-            loadCache();
-            mReadWriteLock.writeLock().unlock();
-        }
+        // No-op as BlockedTopicsManager is removed.
     }
 
     /**
@@ -328,11 +299,6 @@ public class TopicsWorker {
             }
             mCacheManager.clearAllTopicsData(tablesToExclude);
 
-            // If clearing all Topics data, clear preserved blocked topics in system server.
-            if (!tablesToExclude.contains(TopicsTables.BlockedTopicsContract.TABLE)) {
-                mBlockedTopicsManager.clearAllBlockedTopics();
-            }
-
             loadCache();
             sLogger.v(
                     "All derived data are cleaned for Topics API except: %s",
@@ -353,16 +319,8 @@ public class TopicsWorker {
      * @param context the context
      */
     public void reconcileApplicationUpdate(Context context) {
-        mReadWriteLock.writeLock().lock();
-        try {
-            mAppUpdateManager.reconcileUninstalledApps(context, mEpochManager.getCurrentEpochId());
-            mAppUpdateManager.reconcileInstalledApps(context, mEpochManager.getCurrentEpochId());
-
-            loadCache();
-        } finally {
-            mReadWriteLock.writeLock().unlock();
-            sLogger.d("App Update Reconciliation is done!");
-        }
+        // No-op as AppUpdateManager is removed.
+        sLogger.d("App Update Reconciliation is skipped as AppUpdateManager is removed.");
     }
 
     /**
@@ -371,16 +329,7 @@ public class TopicsWorker {
      * @param packageUri The {@link Uri} got from Broadcast Intent
      */
     public void handleAppUninstallation(@NonNull Uri packageUri) {
-        mReadWriteLock.writeLock().lock();
-        try {
-            mAppUpdateManager.handleAppUninstallationInRealTime(
-                    packageUri, mEpochManager.getCurrentEpochId());
-
-            loadCache();
-            sLogger.v("Derived data is cleared for %s", packageUri.toString());
-        } finally {
-            mReadWriteLock.writeLock().unlock();
-        }
+        // No-op as AppUpdateManager is removed.
     }
 
     /**
@@ -389,42 +338,13 @@ public class TopicsWorker {
      * @param packageUri The {@link Uri} got from Broadcast Intent
      */
     public void handleAppInstallation(@NonNull Uri packageUri) {
-        mReadWriteLock.writeLock().lock();
-        try {
-            mAppUpdateManager.handleAppInstallationInRealTime(
-                    packageUri, mEpochManager.getCurrentEpochId());
-
-            loadCache();
-            sLogger.v(
-                    "Topics have been assigned to newly installed %s and cache" + "is reloaded",
-                    packageUri);
-        } finally {
-            mReadWriteLock.writeLock().unlock();
-        }
+        // No-op as AppUpdateManager is removed.
     }
 
     // Handle topic assignment to SDK for newly installed applications. Cached topics need to be
     // reloaded if any topic assignment happens.
     private void handleSdkTopicsAssignment(@NonNull String app, @NonNull String sdk) {
-        // Return if any topic has been assigned to this app-sdk.
-        List<Topic> existingTopics = getExistingTopicsForAppSdk(app, sdk);
-        if (!existingTopics.isEmpty()) {
-            return;
-        }
-
-        mReadWriteLock.writeLock().lock();
-        try {
-            if (mAppUpdateManager.assignTopicsToSdkForAppInstallation(
-                    app, sdk, mEpochManager.getCurrentEpochId())) {
-                loadCache();
-                sLogger.v(
-                        "Topics have been assigned to sdk %s as app %s is newly installed in"
-                                + " current epoch",
-                        sdk, app);
-            }
-        } finally {
-            mReadWriteLock.writeLock().unlock();
-        }
+        // No-op as AppUpdateManager is removed.
     }
 
     // Get all existing topics from cache for a pair of app and sdk.

@@ -20,14 +20,10 @@ import static com.android.adservices.shared.testing.common.DumpHelper.dump;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import android.app.adservices.AdServicesManager;
-import android.app.adservices.topics.TopicParcel;
 import android.util.Pair;
 
 import com.android.adservices.MockRandom;
@@ -40,8 +36,6 @@ import com.android.adservices.data.topics.EncryptedTopic;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.data.topics.TopicsDao;
 import com.android.adservices.data.topics.TopicsTables;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.appsearch.AppSearchConsentManager;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.GetTopicsReportedStats;
 import com.android.adservices.service.stats.TopicsEncryptionGetTopicsReportedStats;
@@ -77,11 +71,8 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
 
     private CacheManager mCacheManager;
     private TopicsDao mTopicsDao;
-    private BlockedTopicsManager mBlockedTopicsManager;
 
     @Mock private AdServicesLogger mLogger;
-    @Mock private AdServicesManager mMockAdServicesManager;
-    @Mock private AppSearchConsentManager mAppSearchConsentManager;
     @Mock private TopicsCobaltLogger mTopicsCobaltLogger;
 
     @Mock private Clock mMockClock;
@@ -103,19 +94,11 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
         mTopicsDao = new TopicsDao(dbHelper);
         GlobalBlockedTopicsManager globalBlockedTopicsManager =
                 new GlobalBlockedTopicsManager(/* globalBlockedTopicIds= */ new HashSet<>());
-        mBlockedTopicsManager =
-                new BlockedTopicsManager(
-                        mTopicsDao,
-                        mMockAdServicesManager,
-                        mAppSearchConsentManager,
-                        Flags.PPAPI_AND_SYSTEM_SERVER,
-                        /* enableAppSearchConsent= */ false);
         mCacheManager =
                 new CacheManager(
                         mTopicsDao,
                         mMockFlags,
                         mLogger,
-                        mBlockedTopicsManager,
                         globalBlockedTopicsManager,
                         mTopicsCobaltLogger,
                         mMockClock);
@@ -408,264 +391,6 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
     }
 
     @Test
-    public void testGetTopics_someTopicsBlocked() {
-        ArgumentCaptor<GetTopicsReportedStats> argument =
-                ArgumentCaptor.forClass(GetTopicsReportedStats.class);
-
-        // Assume the current epochId is 4L, we will load cache for returned topics in the last 3
-        // epochs: epochId in {3, 2, 1}.
-        long currentEpochId = 4L;
-        // Mock Flags to make it independent of configuration
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(3);
-
-        Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 1L);
-        Topic topic2 = Topic.create(/* topic */ 2, /* taxonomyVersion */ 1L, /* modelVersion */ 1L);
-        Topic topic3 = Topic.create(/* topic */ 3, /* taxonomyVersion */ 1L, /* modelVersion */ 1L);
-        Topic topic4 = Topic.create(/* topic */ 4, /* taxonomyVersion */ 1L, /* modelVersion */ 1L);
-        Topic topic5 = Topic.create(/* topic */ 5, /* taxonomyVersion */ 1L, /* modelVersion */ 1L);
-
-        // EpochId 1
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap1 = new HashMap<>();
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", ""), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk1"), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk2"), topic1);
-
-        returnedAppSdkTopicsMap1.put(Pair.create("app2", "sdk1"), topic2);
-        returnedAppSdkTopicsMap1.put(Pair.create("app2", "sdk3"), topic2);
-        returnedAppSdkTopicsMap1.put(Pair.create("app2", "sdk4"), topic2);
-
-        returnedAppSdkTopicsMap1.put(Pair.create("app3", "sdk1"), topic3);
-
-        returnedAppSdkTopicsMap1.put(Pair.create("app5", "sdk1"), topic5);
-        returnedAppSdkTopicsMap1.put(Pair.create("app5", "sdk5"), topic5);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 1L, returnedAppSdkTopicsMap1);
-
-        // EpochId 2
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap2 = new HashMap<>();
-
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", ""), topic2);
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", "sdk1"), topic2);
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", "sdk2"), topic2);
-
-        returnedAppSdkTopicsMap2.put(Pair.create("app2", "sdk1"), topic3);
-        returnedAppSdkTopicsMap2.put(Pair.create("app2", "sdk3"), topic3);
-        returnedAppSdkTopicsMap2.put(Pair.create("app2", "sdk4"), topic3);
-
-        returnedAppSdkTopicsMap2.put(Pair.create("app3", "sdk1"), topic4);
-
-        returnedAppSdkTopicsMap2.put(Pair.create("app5", "sdk1"), topic1);
-        returnedAppSdkTopicsMap2.put(Pair.create("app5", "sdk5"), topic1);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 2L, returnedAppSdkTopicsMap2);
-
-        // EpochId 3
-        // epochId == 3 does not have any topics. This could happen if the epoch computation failed
-        // or the device was offline and no epoch computation was done.
-
-        // Mock IPC calls
-        TopicParcel topicParcel2 = topic2.convertTopicToTopicParcel();
-        TopicParcel topicParcel4 = topic4.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel2, topicParcel4))
-                .when(mMockAdServicesManager)
-                .retrieveAllBlockedTopics();
-        // block topic 2 and 4
-        mTopicsDao.recordBlockedTopic(topic2);
-        mTopicsDao.recordBlockedTopic(topic4);
-
-        mCacheManager.loadCache(currentEpochId);
-
-        verify(mMockFlags).getTopicsNumberOfLookBackEpochs();
-
-        // Now look at epochId == 3 only by setting numberOfLookBackEpochs == 1.
-        // Since the epochId 3 has empty cache, the results are always empty.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 1,
-                                currentEpochId,
-                                "app1",
-                                ""))
-                .isEmpty();
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 1,
-                                currentEpochId,
-                                "app1",
-                                "sdk1"))
-                .isEmpty();
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 1,
-                                currentEpochId,
-                                "app1",
-                                "sdk2"))
-                .isEmpty();
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 1,
-                                currentEpochId,
-                                "app3",
-                                "sdk1"))
-                .isEmpty();
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 1,
-                                currentEpochId,
-                                "app4",
-                                "sdk1"))
-                .isEmpty();
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 1,
-                                currentEpochId,
-                                "app5",
-                                "sdk1"))
-                .isEmpty();
-
-        // Now look at epochId in {3, 2} only by setting numberOfLookBackEpochs = 2.
-        // Should return topic2, but it's blocked - so emptyList is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app1",
-                                ""))
-                .isEmpty();
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app1",
-                                "sdk1"))
-                .isEmpty();
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app1",
-                                "sdk2"))
-                .isEmpty();
-
-        // Should return topic4, but it's blocked - so emptyList is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app3",
-                                "sdk1"))
-                .isEmpty();
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app4",
-                                "sdk1"))
-                .isEmpty();
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app5",
-                                "sdk1"))
-                .isEqualTo(Collections.singletonList(topic1));
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 2,
-                                currentEpochId,
-                                "app5",
-                                "sdk5"))
-                .isEqualTo(Collections.singletonList(topic1));
-
-        // Now look at epochId in [1,..,3] by setting numberOfLookBackEpochs = 3.
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                ""))
-                .containsExactly(topic1);
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                "sdk1"))
-                .containsExactly(topic1);
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                "sdk2"))
-                .containsExactly(topic1);
-
-        // Should return topic3 and topic4, but topic4 is blocked - so only topic3 is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app3",
-                                "sdk1"))
-                .containsExactly(topic3);
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app4",
-                                "sdk1"))
-                .isEmpty();
-
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ mCacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app5",
-                                "sdk1"))
-                .containsExactly(topic1, topic5);
-
-        // GetTopics is invoked 19 times.
-        verify(mLogger, times(19)).logGetTopicsReportedStats(argument.capture());
-        assertThat(argument.getAllValues()).hasSize(19);
-        // Verify log for the first call.
-        assertThat(argument.getAllValues().get(0))
-                .isEqualTo(
-                        GetTopicsReportedStats.builder()
-                                .setFilteredBlockedTopicCount(0)
-                                .setDuplicateTopicCount(0)
-                                .setTopicIdsCount(0)
-                                .build());
-        // Verify IPC calls
-        verify(mMockAdServicesManager).retrieveAllBlockedTopics();
-    }
-
-    @Test
     public void testGetTopics_globalBlockedTopics() {
         ArgumentCaptor<GetTopicsReportedStats> argument =
                 ArgumentCaptor.forClass(GetTopicsReportedStats.class);
@@ -709,7 +434,6 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
                         mTopicsDao,
                         mMockFlags,
                         mLogger,
-                        mBlockedTopicsManager,
                         new GlobalBlockedTopicsManager(globalBlockedTopicIds),
                         mTopicsCobaltLogger,
                         mMockClock);
@@ -782,152 +506,6 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
                                 .setDuplicateTopicCount(0)
                                 .setTopicIdsCount(0)
                                 .build());
-    }
-
-    @Test
-    public void testGetTopics_verifyLogs() {
-        DbHelper dbHelper = spy(DbTestUtil.getDbHelperForTest());
-        TopicsDao topicsDao = new TopicsDao(dbHelper);
-        GlobalBlockedTopicsManager globalBlockedTopicsManager =
-                new GlobalBlockedTopicsManager(/* globalBlockedTopicIds= */ new HashSet<>());
-        BlockedTopicsManager blockedTopicsManager =
-                new BlockedTopicsManager(
-                        topicsDao,
-                        mMockAdServicesManager,
-                        mAppSearchConsentManager,
-                        Flags.PPAPI_AND_SYSTEM_SERVER,
-                        /* enableAppSearchConsent= */ false);
-        CacheManager cacheManager =
-                new CacheManager(
-                        topicsDao,
-                        mMockFlags,
-                        mLogger,
-                        blockedTopicsManager,
-                        globalBlockedTopicsManager,
-                        mTopicsCobaltLogger,
-                        mMockClock);
-
-        ArgumentCaptor<GetTopicsReportedStats> argument =
-                ArgumentCaptor.forClass(GetTopicsReportedStats.class);
-
-        // Assume the current epochId is 4L, we will load cache for returned topics in the last 3
-        // epochs: epochId in {3, 2, 1}.
-        long currentEpochId = 4L;
-        // Mock Flags to make it independent of configuration
-        when(dbHelper.supportsLoggedTopicInReturnedTopicTable()).thenReturn(true);
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(3);
-        when(mMockFlags.getTopicsPrivacyBudgetForTopicIdDistribution()).thenReturn(1f);
-        when(mMockFlags.getEnableLoggedTopic()).thenReturn(true);
-        when(mMockFlags.getEnableDatabaseSchemaVersion8()).thenReturn(true);
-        // Always log real topics
-
-        Topic topic1 = Topic.create(
-                /* topic */ 1,
-                /* taxonomyVersion */ 1L,
-                /* modelVersion */ 1L,
-                /* loggedTopic */ 1);
-        Topic topic2 = Topic.create(
-                /* topic */ 2,
-                /* taxonomyVersion */ 1L,
-                /* modelVersion */ 1L,
-                /* loggedTopic */ 2);
-        Topic topic3 = Topic.create(
-                /* topic */ 3,
-                /* taxonomyVersion */ 1L,
-                /* modelVersion */ 1L,
-                /* loggedTopic */ 3);
-
-        // EpochId 1
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap1 = new HashMap<>();
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", ""), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk1"), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk2"), topic1);
-
-        topicsDao.persistReturnedAppTopicsMap(/* epochId */ 1L, returnedAppSdkTopicsMap1);
-
-        // EpochId 2
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap2 = new HashMap<>();
-
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", ""), topic2);
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", "sdk1"), topic2);
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", "sdk2"), topic2);
-
-        topicsDao.persistReturnedAppTopicsMap(/* epochId */ 2L, returnedAppSdkTopicsMap2);
-
-        // EpochId 3
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap3 = new HashMap<>();
-
-        returnedAppSdkTopicsMap3.put(Pair.create("app1", ""), topic3);
-        returnedAppSdkTopicsMap3.put(Pair.create("app1", "sdk1"), topic2);
-        returnedAppSdkTopicsMap3.put(Pair.create("app1", "sdk2"), topic1);
-
-        topicsDao.persistReturnedAppTopicsMap(/* epochId */ 3L, returnedAppSdkTopicsMap3);
-
-        // Mock IPC calls
-        TopicParcel topicParcel2 = topic2.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel2)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
-        // block topic 2.
-        topicsDao.recordBlockedTopic(topic2);
-
-        cacheManager.loadCache(currentEpochId);
-
-        verify(mMockFlags).getTopicsNumberOfLookBackEpochs();
-
-        // Now look at epochId in [1,..,3] by setting numberOfLookBackEpochs = 3.
-        // Should return topic1, topic2 and topic3, but topic2 is blocked - so only topic1 and
-        // topic3 are expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ cacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                ""))
-                .containsExactly(topic1, topic3);
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ cacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                "sdk1"))
-                .containsExactly(topic1);
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ cacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                "sdk2"))
-                .containsExactly(topic1);
-
-        // GetTopics is invoked 3 times.
-        verify(mLogger, times(3)).logGetTopicsReportedStats(argument.capture());
-        assertThat(argument.getAllValues()).hasSize(3);
-        // Should return topic1, topic2 and topic3, but topic2 is blocked - so only topic1 and
-        // topic3 are expected.
-        assertThat(argument.getAllValues().get(0).getFilteredBlockedTopicCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(0).getDuplicateTopicCount()).isEqualTo(0);
-        assertThat(argument.getAllValues().get(0).getTopicIdsCount()).isEqualTo(2);
-        assertThat(argument.getAllValues().get(0).getTopicIds())
-                .containsExactly(topic3.getTopic(), topic1.getTopic());
-        // Should return topic1 and topic2, but topic2 is blocked 2 times - so only topic1 is
-        // expected.
-        assertThat(argument.getAllValues().get(1).getFilteredBlockedTopicCount()).isEqualTo(2);
-        assertThat(argument.getAllValues().get(1).getDuplicateTopicCount()).isEqualTo(0);
-        assertThat(argument.getAllValues().get(1).getTopicIdsCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(1).getTopicIds()).containsExactly(topic1.getTopic());
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is expected.
-        // topic1 is deduplicated.
-        assertThat(argument.getAllValues().get(2).getFilteredBlockedTopicCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(2).getDuplicateTopicCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(2).getTopicIdsCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(2).getTopicIds()).containsExactly(topic1.getTopic());
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -1104,150 +682,6 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
         assertThat(stats.getLatencyOfReadingEncryptedTopicsFromDbMs())
                 .isEqualTo(TEST_RETRIEVE_RETURNED_ENCRYPTED_TOPICS_LATENCY);
         assertThat(stats.getCountOfEncryptedTopics()).isEqualTo(1);
-    }
-
-    @Test
-    public void testGetTopics_verifyLogsWithRandomizedResponse() {
-        DbHelper dbHelper = spy(DbTestUtil.getDbHelperForTest());
-        TopicsDao topicsDao = new TopicsDao(dbHelper);
-        GlobalBlockedTopicsManager globalBlockedTopicsManager =
-                new GlobalBlockedTopicsManager(/* globalBlockedTopicIds= */ new HashSet<>());
-        BlockedTopicsManager blockedTopicsManager =
-                new BlockedTopicsManager(
-                        topicsDao,
-                        mMockAdServicesManager,
-                        mAppSearchConsentManager,
-                        Flags.PPAPI_AND_SYSTEM_SERVER,
-                        /* enableAppSearchConsent= */ false);
-        CacheManager cacheManager =
-                new CacheManager(
-                        topicsDao,
-                        mMockFlags,
-                        mLogger,
-                        blockedTopicsManager,
-                        globalBlockedTopicsManager,
-                        mTopicsCobaltLogger,
-                        mMockClock);
-
-        ArgumentCaptor<GetTopicsReportedStats> argument =
-                ArgumentCaptor.forClass(GetTopicsReportedStats.class);
-
-        // Assume the current epochId is 4L, we will load cache for returned topics in the last 3
-        // epochs: epochId in {3, 2, 1}.
-        long currentEpochId = 4L;
-        // Mock Flags to make it independent of configuration
-        when(dbHelper.supportsLoggedTopicInReturnedTopicTable()).thenReturn(true);
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(3);
-        when(mMockFlags.getTopicsPrivacyBudgetForTopicIdDistribution()).thenReturn(1f);
-        when(mMockFlags.getEnableLoggedTopic()).thenReturn(true);
-        when(mMockFlags.getEnableDatabaseSchemaVersion8()).thenReturn(true);
-
-        Topic topic1 = Topic.create(
-                /* topic */ 1,
-                /* taxonomyVersion */ 1L,
-                /* modelVersion */ 1L,
-                /* loggedTopic */ 11);
-        Topic topic2 = Topic.create(
-                /* topic */ 2,
-                /* taxonomyVersion */ 1L,
-                /* modelVersion */ 1L,
-                /* loggedTopic */ 22);
-        Topic topic3 = Topic.create(
-                /* topic */ 3,
-                /* taxonomyVersion */ 1L,
-                /* modelVersion */ 1L,
-                /* loggedTopic */ 33);
-
-        // EpochId 1
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap1 = new HashMap<>();
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", ""), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk1"), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk2"), topic1);
-
-        topicsDao.persistReturnedAppTopicsMap(/* epochId */ 1L, returnedAppSdkTopicsMap1);
-
-        // EpochId 2
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap2 = new HashMap<>();
-
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", ""), topic2);
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", "sdk1"), topic2);
-        returnedAppSdkTopicsMap2.put(Pair.create("app1", "sdk2"), topic2);
-
-        topicsDao.persistReturnedAppTopicsMap(/* epochId */ 2L, returnedAppSdkTopicsMap2);
-
-        // EpochId 3
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap3 = new HashMap<>();
-
-        returnedAppSdkTopicsMap3.put(Pair.create("app1", ""), topic3);
-        returnedAppSdkTopicsMap3.put(Pair.create("app1", "sdk1"), topic2);
-        returnedAppSdkTopicsMap3.put(Pair.create("app1", "sdk2"), topic1);
-
-        topicsDao.persistReturnedAppTopicsMap(/* epochId */ 3L, returnedAppSdkTopicsMap3);
-
-        // Mock IPC calls
-        TopicParcel topicParcel2 = topic2.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel2)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
-        // block topic 2.
-        topicsDao.recordBlockedTopic(topic2);
-
-        cacheManager.loadCache(currentEpochId);
-
-        verify(mMockFlags).getTopicsNumberOfLookBackEpochs();
-
-        // Now look at epochId in [1,..,3] by setting numberOfLookBackEpochs = 3.
-        // Should return topic1, topic2 and topic3, but topic2 is blocked - so only topic1 and
-        // topic3 are expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ cacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                ""))
-                .containsExactly(topic1, topic3);
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ cacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                "sdk1"))
-                .containsExactly(topic1);
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is expected.
-        assertThat(
-                        getOnlyTopics(
-                                /* cacheManager */ cacheManager,
-                                /* numberOfLookBackEpochs= */ 3,
-                                currentEpochId,
-                                "app1",
-                                "sdk2"))
-                .containsExactly(topic1);
-
-        // GetTopics is invoked 3 times.
-        verify(mLogger, times(3)).logGetTopicsReportedStats(argument.capture());
-        assertThat(argument.getAllValues()).hasSize(3);
-        // Should return topic1, topic2 and topic3, but topic2 is blocked - so only topic1 and
-        // topic3 are returned, then expected to be replaced with 11 and 13.
-        assertThat(argument.getAllValues().get(0).getFilteredBlockedTopicCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(0).getDuplicateTopicCount()).isEqualTo(0);
-        assertThat(argument.getAllValues().get(0).getTopicIdsCount()).isEqualTo(2);
-        assertThat(argument.getAllValues().get(0).getTopicIds()).containsExactly(11, 33);
-        // Should return topic1 and topic2, but topic2 is blocked 2 times - so only topic1 is
-        // returned, then expected to be replaced with 11.
-        assertThat(argument.getAllValues().get(1).getFilteredBlockedTopicCount()).isEqualTo(2);
-        assertThat(argument.getAllValues().get(1).getDuplicateTopicCount()).isEqualTo(0);
-        assertThat(argument.getAllValues().get(1).getTopicIdsCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(1).getTopicIds()).containsExactly(11);
-        // Should return topic1 and topic2, but topic2 is blocked - so only topic1 is returned,
-        // deduplicated, then expected to be replaced with 11.
-        assertThat(argument.getAllValues().get(2).getFilteredBlockedTopicCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(2).getDuplicateTopicCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(2).getTopicIdsCount()).isEqualTo(1);
-        assertThat(argument.getAllValues().get(2).getTopicIds()).containsExactly(11);
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -1609,59 +1043,6 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
         verify(mMockFlags).getTopicsNumberOfLookBackEpochs();
     }
 
-    @Test
-    public void testGetKnownTopicsWithConsent_blockSomeTopics() {
-        // Assume the current epochId is 4L, we will load cache for returned topics in the last 3
-        // epochs: epochId in {3, 2, 1}.
-        long currentEpochId = 4L;
-        // Mock Flags to make it independent of configuration
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(3);
-
-        Topic topic1 =
-                Topic.create(/* topic */ 1, /* taxonomyVersion= */ 1L, /* modelVersion= */ 1L);
-        Topic topic2 =
-                Topic.create(/* topic */ 2, /* taxonomyVersion= */ 1L, /* modelVersion= */ 1L);
-        Topic topic4 =
-                Topic.create(/* topic */ 4, /* taxonomyVersion= */ 1L, /* modelVersion= */ 1L);
-
-        // EpochId 1
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap1 = new HashMap<>();
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", ""), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk1"), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk2"), topic1);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 1L, returnedAppSdkTopicsMap1);
-
-        // EpochId 2
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap2 = new HashMap<>();
-        returnedAppSdkTopicsMap2.put(Pair.create("app3", "sdk1"), topic2);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 2L, returnedAppSdkTopicsMap2);
-
-        // EpochId 3
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap3 = new HashMap<>();
-        returnedAppSdkTopicsMap3.put(Pair.create("app2", "sdk1"), topic4);
-        returnedAppSdkTopicsMap3.put(Pair.create("app2", "sdk3"), topic4);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 3L, returnedAppSdkTopicsMap3);
-
-        // Mock IPC calls
-        TopicParcel topicParcel2 = topic2.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel2)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
-        // Block Topics
-        mTopicsDao.recordBlockedTopic(topic2);
-
-        mCacheManager.loadCache(currentEpochId);
-
-        verify(mMockFlags).getTopicsNumberOfLookBackEpochs();
-
-        assertThat(mCacheManager.getKnownTopicsWithConsent(currentEpochId))
-                .containsExactly(topic1, topic4);
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).retrieveAllBlockedTopics();
-    }
-
     private static List<Topic> getOnlyTopics(
             CacheManager cacheManager,
             int numberOfLookBackEpochs,
@@ -1670,65 +1051,6 @@ public final class CacheManagerTest extends AdServicesMockitoTestCase {
             String sdk) {
         return extractTopics(
                 cacheManager.getTopics(numberOfLookBackEpochs, currentEpochId, app, sdk));
-    }
-
-    @Test
-    public void testGetKnownTopicsWithConsent_blockAllTopics() {
-        // Assume the current epochId is 4L, we will load cache for returned topics in the last 3
-        // epochs: epochId in {3, 2, 1}.
-        long currentEpochId = 4L;
-        // Mock Flags to make it independent of configuration
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(3);
-
-        Topic topic1 =
-                Topic.create(/* topic */ 1, /* taxonomyVersion= */ 1L, /* modelVersion= */ 1L);
-        Topic topic2 =
-                Topic.create(/* topic */ 2, /* taxonomyVersion= */ 1L, /* modelVersion= */ 1L);
-        Topic topic4 =
-                Topic.create(/* topic */ 4, /* taxonomyVersion= */ 1L, /* modelVersion= */ 1L);
-
-        // EpochId 1
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap1 = new HashMap<>();
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", ""), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk1"), topic1);
-        returnedAppSdkTopicsMap1.put(Pair.create("app1", "sdk2"), topic1);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 1L, returnedAppSdkTopicsMap1);
-
-        // EpochId 2
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap2 = new HashMap<>();
-        returnedAppSdkTopicsMap2.put(Pair.create("app3", "sdk1"), topic2);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 2L, returnedAppSdkTopicsMap2);
-
-        // EpochId 3
-        Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap3 = new HashMap<>();
-        returnedAppSdkTopicsMap3.put(Pair.create("app2", "sdk1"), topic4);
-        returnedAppSdkTopicsMap3.put(Pair.create("app2", "sdk3"), topic4);
-
-        mTopicsDao.persistReturnedAppTopicsMap(/* epochId */ 3L, returnedAppSdkTopicsMap3);
-
-        // Mock IPC calls
-        TopicParcel topicParcel1 = topic1.convertTopicToTopicParcel();
-        TopicParcel topicParcel2 = topic2.convertTopicToTopicParcel();
-        TopicParcel topicParcel4 = topic4.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel1, topicParcel2, topicParcel4))
-                .when(mMockAdServicesManager)
-                .retrieveAllBlockedTopics();
-        // Block Topics
-        mTopicsDao.recordBlockedTopic(topic1);
-        mTopicsDao.recordBlockedTopic(topic2);
-        mTopicsDao.recordBlockedTopic(topic4);
-
-        mCacheManager.loadCache(currentEpochId);
-
-        verify(mMockFlags).getTopicsNumberOfLookBackEpochs();
-
-        assertThat(mCacheManager.getKnownTopicsWithConsent(currentEpochId))
-                .isEqualTo(Collections.emptyList());
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).retrieveAllBlockedTopics();
     }
 
     @Test

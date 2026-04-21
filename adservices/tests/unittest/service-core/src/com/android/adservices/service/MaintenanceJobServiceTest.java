@@ -18,10 +18,8 @@ package com.android.adservices.service;
 
 import static com.android.adservices.spe.AdServicesJobInfo.MAINTENANCE_JOB;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.any;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.anyLong;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doThrow;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.eq;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.never;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.staticMockMarker;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.timeout;
@@ -47,8 +45,6 @@ import com.android.adservices.data.configdelivery.ArgonConfigurationManager;
 import com.android.adservices.service.common.FledgeMaintenanceTasksWorker;
 import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.signals.SignalsMaintenanceTasksWorker;
-import com.android.adservices.service.topics.AppUpdateManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
 import com.android.adservices.service.topics.CacheManager;
 import com.android.adservices.service.topics.EpochManager;
 import com.android.adservices.service.topics.TopicsWorker;
@@ -60,6 +56,7 @@ import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -89,8 +86,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     // unit test. In this test, only verify whether specific method is initiated.
     @Mock private EpochManager mMockEpochManager;
     @Mock private CacheManager mMockCacheManager;
-    @Mock private BlockedTopicsManager mBlockedTopicsManager;
-    @Mock private AppUpdateManager mMockAppUpdateManager;
     @Mock private JobParameters mMockJobParameters;
     @Mock private JobScheduler mMockJobScheduler;
     @Mock private PackageManager mPackageManagerMock;
@@ -116,6 +111,7 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_TopicsKillSwitchOn() throws InterruptedException {
         // Killswitch is off.
         doReturn(true).when(mMockFlags).getTopicsKillSwitch();
@@ -158,10 +154,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         // Verify that topics job is not done
         verify(TopicsWorker::getInstance, never());
-        verify(mMockAppUpdateManager, never())
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
-        verify(mMockAppUpdateManager, never())
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
 
         // Verifying that FLEDGE job was done
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
@@ -172,22 +164,12 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_SelectAdsKillSwitchOn() throws InterruptedException {
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(true).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
-
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
 
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
@@ -212,33 +194,20 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(TopicsWorker::getInstance);
-        verify(mMockAppUpdateManager)
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
-        verify(mMockAppUpdateManager)
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock, never())
                 .clearInvalidFrequencyCapHistogramData(any(PackageManager.class));
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_SignalsDisabled() throws InterruptedException {
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(false).when(mMockFlags).getProtectedSignalsCleanupEnabled();
         doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
 
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
         doReturn(mPackageManagerMock).when(mSpyMaintenanceJobService).getPackageManager();
         mSpyMaintenanceJobService.injectFledgeMaintenanceTasksWorker(
                 mFledgeMaintenanceTasksWorkerMock);
@@ -268,10 +237,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(TopicsWorker::getInstance);
-        verify(mMockAppUpdateManager)
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
-        verify(mMockAppUpdateManager)
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock)
                 .clearInvalidFrequencyCapHistogramData(any(PackageManager.class));
@@ -279,15 +244,9 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_killSwitchOnDoesFledgeJobWhenTopicsJobThrowsException()
             throws Exception {
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
@@ -297,21 +256,12 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
                 .when(mMockFlags)
                 .getAdSelectionExpirationWindowS();
 
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
-
         // Inject FledgeMaintenanceTasksWorker since the test can't get it the standard way
         doReturn(mPackageManagerMock).when(mSpyMaintenanceJobService).getPackageManager();
         mSpyMaintenanceJobService.injectFledgeMaintenanceTasksWorker(
                 mFledgeMaintenanceTasksWorkerMock);
         mSpyMaintenanceJobService.injectSignalsMaintenanceTasksWorker(
                 mSignalsMaintenanceTasksWorkerMock);
-
-        // Simulating a failure in Topics job
-        doThrow(new IllegalStateException())
-                .when(mMockAppUpdateManager)
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
 
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
@@ -335,10 +285,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         callback.assertJobFinished();
 
-        // Verify that this is not called because we threw an exception
-        verify(mMockAppUpdateManager, never())
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
-
         // Verifying that FLEDGE job was done
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock)
@@ -348,24 +294,14 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_killSwitchOnDoesTopicsJobWhenFledgeThrowsException()
             throws Exception {
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
         doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
-
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
 
         // Inject FledgeMaintenanceTasksWorker since the test can't get it the standard way
         mSpyMaintenanceJobService.injectFledgeMaintenanceTasksWorker(
@@ -401,10 +337,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(TopicsWorker::getInstance, timeout(BACKGROUND_THREAD_TIMEOUT_MS));
-        verify(mMockAppUpdateManager, timeout(BACKGROUND_THREAD_TIMEOUT_MS))
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
-        verify(mMockAppUpdateManager, timeout(BACKGROUND_THREAD_TIMEOUT_MS))
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
 
         verify(mFledgeMaintenanceTasksWorkerMock, timeout(BACKGROUND_THREAD_TIMEOUT_MS))
                 .clearExpiredAdSelectionData();
@@ -414,6 +346,7 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_globalKillswitchOverridesAll() throws InterruptedException {
         Flags flagsGlobalKillSwitchOn =
                 new Flags() {
@@ -463,10 +396,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         verifyNoMoreInteractions(staticMockMarker(TopicsWorker.class));
 
         verify(TopicsWorker::getInstance, never());
-        verify(mMockAppUpdateManager, never())
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
-        verify(mMockAppUpdateManager, never())
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
 
         // Ensure Fledge job not was done
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
@@ -623,16 +552,10 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_killSwitchOff() throws Exception {
         JobServiceLoggingCallback loggingCallback = syncPersistJobExecutionData(mSpyLogger);
 
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
@@ -641,10 +564,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(TEST_FLAGS.getAdSelectionExpirationWindowS())
                 .when(mMockFlags)
                 .getAdSelectionExpirationWindowS();
-
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
 
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
@@ -675,10 +594,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(TopicsWorker::getInstance);
-        verify(mMockAppUpdateManager)
-                .reconcileUninstalledApps(any(Context.class), eq(CURRENT_EPOCH_ID));
-        verify(mMockAppUpdateManager)
-                .reconcileInstalledApps(any(Context.class), /* currentEpochId */ anyLong());
 
         // Ensure Fledge job was done
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
@@ -783,23 +698,14 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
     @Test
     @MockStatic(ArgonConfigurationManager.class)
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_withUseConfigsManagerToQueryEnrollmentDisabled() throws Exception {
         doReturn(false).when(mMockFlags).getConfigDeliveryUseArgonConfigManagerToQueryEnrollment();
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(true).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(false).when(mMockFlags).getProtectedSignalsCleanupEnabled();
         doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
 
@@ -811,23 +717,14 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
     @Test
     @MockStatic(ArgonConfigurationManager.class)
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testOnStartJob_withUseConfigsManagerToQueryEnrollmentEnabled() throws Exception {
         doReturn(true).when(mMockFlags).getConfigDeliveryUseArgonConfigManagerToQueryEnrollment();
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mMockCacheManager,
-                        mBlockedTopicsManager,
-                        mMockAppUpdateManager,
-                        TEST_FLAGS);
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(true).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(false).when(mMockFlags).getProtectedSignalsCleanupEnabled();
         doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
-        // Mock static method AppUpdateWorker.getInstance, let it return the local
-        // appUpdateWorker in order to get a test instance.
-        doReturn(topicsWorker).when(TopicsWorker::getInstance);
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
 

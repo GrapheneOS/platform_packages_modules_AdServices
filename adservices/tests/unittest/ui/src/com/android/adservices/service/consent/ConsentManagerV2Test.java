@@ -118,7 +118,6 @@ import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.enrollment.EnrollmentDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.topics.Topic;
-import com.android.adservices.data.topics.TopicsTables;
 import com.android.adservices.download.MddJob;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
@@ -149,8 +148,6 @@ import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.AppUpdateManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
 import com.android.adservices.service.topics.CacheManager;
 import com.android.adservices.service.topics.EpochJob;
 import com.android.adservices.service.topics.EpochManager;
@@ -178,7 +175,6 @@ import org.mockito.verification.VerificationMode;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -241,9 +237,7 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     @Mock private ProtectedSignalsDao mProtectedSignalsDao;
     @Mock private UiStatsLogger mUiStatsLoggerMock;
 
-    @Mock private AppUpdateManager mAppUpdateManagerMock;
     @Mock private CacheManager mCacheManagerMock;
-    @Mock private BlockedTopicsManager mBlockedTopicsManagerMock;
     @Mock private EpochManager mMockEpochManager;
 
     @Mock private PackageManager mPackageManager;
@@ -2930,55 +2924,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
                         .setRegion(2)
                         .build();
         Mockito.verify(mStatsdAdServicesLoggerMock).logConsentMigrationStats(consentMigrationStats);
-    }
-
-    @Test
-    public void testTopicsProxyCalls() {
-        Topic topic = Topic.create(1, 1, 1);
-        ArrayList<String> tablesToBlock = new ArrayList<>();
-        tablesToBlock.add(TopicsTables.BlockedTopicsContract.TABLE);
-
-        TopicsWorker topicsWorker =
-                spy(
-                        new TopicsWorker(
-                                mMockEpochManager,
-                                mCacheManagerMock,
-                                mBlockedTopicsManagerMock,
-                                mAppUpdateManagerMock,
-                                mMockFlags));
-
-        ConsentManagerV2 consentManager =
-                new ConsentManagerV2(
-                        topicsWorker,
-                        mAppConsentDaoSpy,
-                        mEnrollmentDaoSpy,
-                        mMeasurementImplMock,
-                        mCustomAudienceDaoMock,
-                        mAppConsentStorageManager,
-                        mAppInstallDaoMock,
-                        mProtectedSignalsDao,
-                        mFrequencyCapDaoMock,
-                        mAdServicesStorageManager,
-                        mConsentDatastore,
-                        mAppSearchConsentManagerMock,
-                        mUserProfileIdManagerMock,
-                        mMockFlags,
-                        mFakeDebugFlags,
-                        Flags.PPAPI_ONLY,
-                        true);
-
-        doNothing().when(mBlockedTopicsManagerMock).blockTopic(any());
-        doNothing().when(mBlockedTopicsManagerMock).unblockTopic(any());
-        // The actual usage is to invoke clearAllTopicsData() from TopicsWorker
-        doNothing().when(topicsWorker).clearAllTopicsData(any());
-
-        consentManager.revokeConsentForTopic(topic);
-        consentManager.restoreConsentForTopic(topic);
-        consentManager.resetTopics();
-
-        verify(mBlockedTopicsManagerMock).blockTopic(topic);
-        verify(mBlockedTopicsManagerMock).unblockTopic(topic);
-        verify(topicsWorker).clearAllTopicsData(tablesToBlock);
     }
 
     @Test

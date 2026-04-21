@@ -86,7 +86,6 @@ public class CacheManager {
     // This allows concurrent reads but exclusive update to the cache.
     private final ReadWriteLock mReadWriteLock = new ReentrantReadWriteLock();
     private final TopicsDao mTopicsDao;
-    private final BlockedTopicsManager mBlockedTopicsManager;
     private final Flags mFlags;
     // Map<EpochId, Map<Pair<App, Sdk>, Topic>
     private Map<Long, Map<Pair<String, String>, Topic>> mCachedTopics = new HashMap<>();
@@ -115,14 +114,12 @@ public class CacheManager {
             TopicsDao topicsDao,
             Flags flags,
             AdServicesLogger logger,
-            BlockedTopicsManager blockedTopicsManager,
             GlobalBlockedTopicsManager globalBlockedTopicsManager,
             TopicsCobaltLogger topicsCobaltLogger,
             Clock clock) {
         mTopicsDao = topicsDao;
         mFlags = flags;
         mLogger = logger;
-        mBlockedTopicsManager = blockedTopicsManager;
         mCachedGlobalBlockedTopicIds = globalBlockedTopicsManager.getGlobalBlockedTopicIds();
         mTopicsCobaltLogger = topicsCobaltLogger;
         mClock = clock;
@@ -143,7 +140,6 @@ public class CacheManager {
                                 TopicsDao.getInstance(),
                                 FlagsFactory.getFlags(),
                                 AdServicesLoggerImpl.getInstance(),
-                                BlockedTopicsManager.getInstance(),
                                 GlobalBlockedTopicsManager.getInstance(),
                                 topicsCobaltLogger,
                                 Clock.getInstance());
@@ -194,12 +190,8 @@ public class CacheManager {
                             .build());
         }
         // HashSet<BlockedTopic>
-        HashSet<Topic> blockedTopicsCacheFromDb =
-                new HashSet<>(mBlockedTopicsManager.retrieveAllBlockedTopics());
-        HashSet<Integer> blockedTopicIdsFromDb =
-                blockedTopicsCacheFromDb.stream()
-                        .map(Topic::getTopic)
-                        .collect(Collectors.toCollection(HashSet::new));
+        HashSet<Topic> blockedTopicsCacheFromDb = new HashSet<>();
+        HashSet<Integer> blockedTopicIdsFromDb = new HashSet<>();
 
         sLogger.v(
                 "CacheManager.loadCache(). CachedTopics mapping size is "

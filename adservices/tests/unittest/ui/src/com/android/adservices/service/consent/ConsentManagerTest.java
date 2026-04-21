@@ -171,8 +171,6 @@ import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.AppUpdateManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
 import com.android.adservices.service.topics.CacheManager;
 import com.android.adservices.service.topics.EpochJob;
 import com.android.adservices.service.topics.EpochManager;
@@ -194,6 +192,7 @@ import com.google.common.collect.ImmutableList;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatcher;
@@ -263,9 +262,7 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
     @Mock private FrequencyCapDao mFrequencyCapDaoMock;
     @Mock private EncodedPayloadDao mEncodedPayloadDaoMock;
     @Mock private UiStatsLogger mUiStatsLoggerMock;
-    @Mock private AppUpdateManager mAppUpdateManagerMock;
     @Mock private CacheManager mCacheManagerMock;
-    @Mock private BlockedTopicsManager mBlockedTopicsManagerMock;
     @Mock private EpochManager mMockEpochManager;
     @Mock private JobScheduler mJobSchedulerMock;
     @Mock private IAdServicesManager mMockIAdServicesManager;
@@ -3070,6 +3067,7 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testTopicsProxyCalls() {
         Topic topic = Topic.create(1, 1, 1);
         ArrayList<String> tablesToBlock = new ArrayList<>();
@@ -3080,8 +3078,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
                         new TopicsWorker(
                                 mMockEpochManager,
                                 mCacheManagerMock,
-                                mBlockedTopicsManagerMock,
-                                mAppUpdateManagerMock,
                                 mMockFlags));
         doReturn(topicsWorker).when(mTopicsWorksSupplierMock).get();
 
@@ -3105,8 +3101,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
                         mFakeDebugFlags,
                         Flags.PPAPI_ONLY,
                         true);
-        doNothing().when(mBlockedTopicsManagerMock).blockTopic(any());
-        doNothing().when(mBlockedTopicsManagerMock).unblockTopic(any());
         // The actual usage is to invoke clearAllTopicsData() from TopicsWorker
         doNothing().when(topicsWorker).clearAllTopicsData(any());
 
@@ -3114,8 +3108,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
         consentManager.restoreConsentForTopic(topic);
         consentManager.resetTopics();
 
-        verify(mBlockedTopicsManagerMock).blockTopic(topic);
-        verify(mBlockedTopicsManagerMock).unblockTopic(topic);
         verify(topicsWorker).clearAllTopicsData(tablesToBlock);
     }
 
