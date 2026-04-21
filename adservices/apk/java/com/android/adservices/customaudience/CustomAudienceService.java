@@ -24,12 +24,8 @@ import android.os.IBinder;
 import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.download.MddJob;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.common.PackageChangedReceiver;
-import com.android.adservices.service.consent.AdServicesApiType;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.customaudience.CustomAudienceServiceImpl;
 import com.android.internal.annotations.VisibleForTesting;
 
@@ -65,11 +61,6 @@ public class CustomAudienceService extends Service {
         if (mCustomAudienceService == null) {
             mCustomAudienceService = CustomAudienceServiceImpl.create(this);
         }
-
-        if (hasUserConsent()) {
-            PackageChangedReceiver.enableReceiver(this, mFlags);
-            MddJob.scheduleAllMddJobs();
-        }
     }
 
     @Override
@@ -80,10 +71,5 @@ public class CustomAudienceService extends Service {
             return null;
         }
         return Objects.requireNonNull(mCustomAudienceService);
-    }
-
-    /** Returns {@code true} if the Privacy Sandbox has user consent */
-    private boolean hasUserConsent() {
-        return ConsentManager.getInstance().getConsent(AdServicesApiType.FLEDGE).isGiven();
     }
 }

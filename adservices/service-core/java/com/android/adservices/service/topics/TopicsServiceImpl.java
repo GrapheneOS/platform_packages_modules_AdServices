@@ -34,7 +34,7 @@ import android.os.RemoteException;
 
 import androidx.annotation.RequiresApi;
 
-import com.android.adservices.LoggerFactory;
+import com.android.adservices.LogUtil;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.AdServicesStatsLog;
 import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
@@ -47,7 +47,6 @@ import com.android.adservices.service.stats.ApiCallStats;
  */
 @RequiresApi(Build.VERSION_CODES.S)
 public class TopicsServiceImpl extends ITopicsService.Stub {
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
 
     private final AdServicesLogger mAdServicesLogger;
 
@@ -78,7 +77,7 @@ public class TopicsServiceImpl extends ITopicsService.Stub {
                         .setLatencyMillisecond(0)
                         .setResultCode(STATUS_ADSERVICES_DISABLED)
                         .build());
-        sLogger.e("Got in-coming calls but TopicsService APIs are deprecated.");
+        LogUtil.e("Got in-coming calls but TopicsService APIs are deprecated.");
 
         // Sent back deprecation message throw callback
         try {
@@ -87,7 +86,7 @@ public class TopicsServiceImpl extends ITopicsService.Stub {
                             .setResultCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
                     e,
                     AD_SERVICES_ERROR_REPORTED__ERROR_CODE__API_CALLBACK_ERROR,

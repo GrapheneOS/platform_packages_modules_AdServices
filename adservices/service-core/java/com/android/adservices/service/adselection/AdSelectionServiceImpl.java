@@ -51,7 +51,6 @@ import android.adservices.adselection.SetAppInstallAdvertisersInput;
 import android.adservices.adselection.UpdateAdCounterHistogramCallback;
 import android.adservices.adselection.UpdateAdCounterHistogramInput;
 import android.adservices.common.AdSelectionSignals;
-import android.adservices.common.AdServicesPermissions;
 import android.adservices.common.CallerMetadata;
 import android.adservices.common.FledgeErrorResponse;
 import android.annotation.NonNull;
@@ -62,64 +61,18 @@ import android.os.RemoteException;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
-import com.android.adservices.LoggerFactory;
-import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AdSelectionDatabase;
-import com.android.adservices.data.adselection.AdSelectionDebugReportDao;
-import com.android.adservices.data.adselection.AdSelectionDebugReportingDatabase;
-import com.android.adservices.data.adselection.AdSelectionEntryDao;
-import com.android.adservices.data.adselection.AdSelectionServerDatabase;
-import com.android.adservices.data.adselection.AppInstallDao;
-import com.android.adservices.data.adselection.FrequencyCapDao;
-import com.android.adservices.data.adselection.SharedStorageDatabase;
-import com.android.adservices.data.customaudience.CustomAudienceDao;
-import com.android.adservices.data.customaudience.CustomAudienceDatabase;
-import com.android.adservices.data.encryptionkey.EncryptionKeyDao;
-import com.android.adservices.data.enrollment.EnrollmentDao;
-import com.android.adservices.data.signals.EncodedPayloadDao;
-import com.android.adservices.data.signals.ProtectedSignalsDatabase;
+import com.android.adservices.LogUtil;
 import com.android.adservices.service.DebugFlags;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adid.AdIdWorker;
-import com.android.adservices.service.adselection.debug.AuctionServerDebugConfigurationGenerator;
-import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptor;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptorImpl;
-import com.android.adservices.service.adselection.encryption.ProtectedServersEncryptionConfigManager;
-import com.android.adservices.service.adselection.encryption.ServerAuctionCoordinatorUriStrategyFactory;
-import com.android.adservices.service.common.AdRenderIdValidator;
-import com.android.adservices.service.common.AdSelectionServiceFilter;
-import com.android.adservices.service.common.AppImportanceFilter;
 import com.android.adservices.service.common.BinderFlagReader;
-import com.android.adservices.service.common.CallingAppUidSupplier;
-import com.android.adservices.service.common.CallingAppUidSupplierBinderImpl;
-import com.android.adservices.service.common.FledgeAllowListsFilter;
-import com.android.adservices.service.common.FledgeApiThrottleFilter;
-import com.android.adservices.service.common.FledgeAuthorizationFilter;
-import com.android.adservices.service.common.FledgeConsentFilter;
-import com.android.adservices.service.common.RetryStrategyFactory;
-import com.android.adservices.service.common.Throttler;
-import com.android.adservices.service.common.cache.CacheProviderFactory;
-import com.android.adservices.service.common.httpclient.AdServicesHttpsClient;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.devapi.DevContextFilter;
-import com.android.adservices.service.js.JSSandboxIsNotAvailableException;
-import com.android.adservices.service.js.JSScriptEngine;
-import com.android.adservices.service.kanon.KAnonSignJoinFactory;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.AdServicesStatsLog;
 import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
 import com.android.internal.annotations.VisibleForTesting;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 /**
  * Implementation of {@link AdSelectionService}.
@@ -128,287 +81,33 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
  */
 @RequiresApi(Build.VERSION_CODES.S)
 public class AdSelectionServiceImpl extends AdSelectionService.Stub {
-    @VisibleForTesting
-    static final String AUCTION_SERVER_API_IS_NOT_AVAILABLE =
-            "Auction Server API is not available!";
 
-    @VisibleForTesting
-    public static final Set<String> PERMISSIONS_SET =
-            new HashSet<>(
-                    Arrays.asList(
-                            AdServicesPermissions.ACCESS_ADSERVICES_CUSTOM_AUDIENCE,
-                            AdServicesPermissions.ACCESS_ADSERVICES_PROTECTED_SIGNALS,
-                            AdServicesPermissions.ACCESS_ADSERVICES_AD_SELECTION));
-
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
-    @NonNull private final AdSelectionEntryDao mAdSelectionEntryDao;
-    @NonNull private final AppInstallDao mAppInstallDao;
-    @NonNull private final CustomAudienceDao mCustomAudienceDao;
-    @NonNull private final EncodedPayloadDao mEncodedPayloadDao;
-    @NonNull private final FrequencyCapDao mFrequencyCapDao;
-    @NonNull private final EncryptionKeyDao mEncryptionKeyDao;
-    @NonNull private final EnrollmentDao mEnrollmentDao;
-    @NonNull private final AdServicesHttpsClient mAdServicesHttpsClient;
-    @NonNull private final ExecutorService mLightweightExecutor;
-    @NonNull private final ExecutorService mBackgroundExecutor;
-    @NonNull private final ScheduledThreadPoolExecutor mScheduledExecutor;
-    @NonNull private final Context mContext;
     @NonNull private final DevContextFilter mDevContextFilter;
     @NonNull private final AdServicesLogger mAdServicesLogger;
-    @NonNull private final Flags mFlags;
-    @NonNull private final DebugFlags mDebugFlags;
-    @NonNull private final CallingAppUidSupplier mCallingAppUidSupplier;
-    @NonNull private final FledgeAuthorizationFilter mFledgeAuthorizationFilter;
-    @NonNull private final AdSelectionServiceFilter mAdSelectionServiceFilter;
-    @NonNull private final AdFilteringFeatureFactory mAdFilteringFeatureFactory;
-    @NonNull private final ConsentManager mConsentManager;
-    @NonNull private final AdRenderIdValidator mAdRenderIdValidator;
-    @NonNull private final AdSelectionDebugReportDao mAdSelectionDebugReportDao;
-    @NonNull private final AdIdFetcher mAdIdFetcher;
-    @NonNull private final ObliviousHttpEncryptor mObliviousHttpEncryptor;
-    @NonNull KAnonSignJoinFactory mKAnonSignJoinFactory;
-    private final boolean mShouldUseUnifiedTables;
-    @NonNull private final RetryStrategyFactory mRetryStrategyFactory;
-
-    private final boolean mConsoleMessageInLogsEnabled;
-
-    @NonNull
-    private final AuctionServerDebugConfigurationGenerator
-            mAuctionServerDebugConfigurationGenerator;
-
-    @NonNull
-    private final ServerAuctionCoordinatorUriStrategyFactory
-            mServerAuctionCoordinatorUriStrategyFactory;
 
     @VisibleForTesting
     public AdSelectionServiceImpl(
-            @NonNull AdSelectionEntryDao adSelectionEntryDao,
-            @NonNull AppInstallDao appInstallDao,
-            @NonNull CustomAudienceDao customAudienceDao,
-            @NonNull EncodedPayloadDao encodedPayloadDao,
-            @NonNull FrequencyCapDao frequencyCapDao,
-            @NonNull EncryptionKeyDao encryptionKeyDao,
-            @NonNull EnrollmentDao enrollmentDao,
-            @NonNull AdServicesHttpsClient adServicesHttpsClient,
             @NonNull DevContextFilter devContextFilter,
-            @NonNull ExecutorService lightweightExecutorService,
-            @NonNull ExecutorService backgroundExecutorService,
-            @NonNull ScheduledThreadPoolExecutor scheduledExecutor,
-            @NonNull Context context,
-            @NonNull AdServicesLogger adServicesLogger,
-            @NonNull Flags flags,
-            @NonNull DebugFlags debugFlags,
-            @NonNull CallingAppUidSupplier callingAppUidSupplier,
-            @NonNull FledgeAuthorizationFilter fledgeAuthorizationFilter,
-            @NonNull AdSelectionServiceFilter adSelectionServiceFilter,
-            @NonNull AdFilteringFeatureFactory adFilteringFeatureFactory,
-            @NonNull ConsentManager consentManager,
-            @NonNull ObliviousHttpEncryptor obliviousHttpEncryptor,
-            @NonNull AdSelectionDebugReportDao adSelectionDebugReportDao,
-            @NonNull AdIdFetcher adIdFetcher,
-            @NonNull KAnonSignJoinFactory kAnonSignJoinFactory,
-            boolean shouldUseUnifiedTables,
-            @NonNull RetryStrategyFactory retryStrategyFactory,
-            boolean consoleMessageInLogsEnabled,
-            @NonNull
-                    AuctionServerDebugConfigurationGenerator
-                            auctionServerDebugConfigurationGenerator,
-            @NonNull
-                    ServerAuctionCoordinatorUriStrategyFactory
-                            serverAuctionCoordinatorUriStrategyFactory) {
-        Objects.requireNonNull(context, "Context must be provided.");
-        Objects.requireNonNull(adSelectionEntryDao);
-        Objects.requireNonNull(appInstallDao);
-        Objects.requireNonNull(customAudienceDao);
-        Objects.requireNonNull(encodedPayloadDao);
-        Objects.requireNonNull(frequencyCapDao);
-        Objects.requireNonNull(encryptionKeyDao);
-        Objects.requireNonNull(enrollmentDao);
-        Objects.requireNonNull(adServicesHttpsClient);
+            @NonNull AdServicesLogger adServicesLogger) {
         Objects.requireNonNull(devContextFilter);
-        Objects.requireNonNull(lightweightExecutorService);
-        Objects.requireNonNull(backgroundExecutorService);
-        Objects.requireNonNull(scheduledExecutor);
         Objects.requireNonNull(adServicesLogger);
-        Objects.requireNonNull(flags);
-        Objects.requireNonNull(debugFlags);
-        Objects.requireNonNull(adFilteringFeatureFactory);
-        Objects.requireNonNull(consentManager);
-        Objects.requireNonNull(obliviousHttpEncryptor);
-        Objects.requireNonNull(adSelectionDebugReportDao);
-        Objects.requireNonNull(adIdFetcher);
-        Objects.requireNonNull(kAnonSignJoinFactory);
-        Objects.requireNonNull(retryStrategyFactory);
-        Objects.requireNonNull(auctionServerDebugConfigurationGenerator);
-        Objects.requireNonNull(serverAuctionCoordinatorUriStrategyFactory);
 
-        mAdSelectionEntryDao = adSelectionEntryDao;
-        mAppInstallDao = appInstallDao;
-        mCustomAudienceDao = customAudienceDao;
-        mEncodedPayloadDao = encodedPayloadDao;
-        mFrequencyCapDao = frequencyCapDao;
-        mEncryptionKeyDao = encryptionKeyDao;
-        mEnrollmentDao = enrollmentDao;
-        mAdServicesHttpsClient = adServicesHttpsClient;
         mDevContextFilter = devContextFilter;
-        mLightweightExecutor = lightweightExecutorService;
-        mBackgroundExecutor = backgroundExecutorService;
-        mScheduledExecutor = scheduledExecutor;
-        mContext = context;
         mAdServicesLogger = adServicesLogger;
-        mFlags = flags;
-        mDebugFlags = debugFlags;
-        mCallingAppUidSupplier = callingAppUidSupplier;
-        mFledgeAuthorizationFilter = fledgeAuthorizationFilter;
-        mAdSelectionServiceFilter = adSelectionServiceFilter;
-        mAdFilteringFeatureFactory = adFilteringFeatureFactory;
-        mConsentManager = consentManager;
-        // No support for renderId on device
-        mAdRenderIdValidator = AdRenderIdValidator.AD_RENDER_ID_VALIDATOR_NO_OP;
-        mObliviousHttpEncryptor = obliviousHttpEncryptor;
-        mAdSelectionDebugReportDao = adSelectionDebugReportDao;
-        mAdIdFetcher = adIdFetcher;
-        mShouldUseUnifiedTables = shouldUseUnifiedTables;
-        mKAnonSignJoinFactory = kAnonSignJoinFactory;
-        mRetryStrategyFactory = retryStrategyFactory;
-        mAuctionServerDebugConfigurationGenerator = auctionServerDebugConfigurationGenerator;
-        mConsoleMessageInLogsEnabled = consoleMessageInLogsEnabled;
-        mServerAuctionCoordinatorUriStrategyFactory = serverAuctionCoordinatorUriStrategyFactory;
     }
 
     /** Creates a new instance of {@link AdSelectionServiceImpl}. */
     @SuppressWarnings("AvoidStaticContext") // Factory method
     public static AdSelectionServiceImpl create(@NonNull Context context) {
-        sLogger.d("AdSelectionServiceImpl create");
-        return new AdSelectionServiceImpl(context);
-    }
-
-    /** Creates an instance of {@link AdSelectionServiceImpl} to be used. */
-    private AdSelectionServiceImpl(@NonNull Context context) {
-        this(
-                AdSelectionDatabase.getInstance().adSelectionEntryDao(),
-                SharedStorageDatabase.getInstance().appInstallDao(),
-                CustomAudienceDatabase.getInstance().customAudienceDao(),
-                ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
-                SharedStorageDatabase.getInstance().frequencyCapDao(),
-                EncryptionKeyDao.getInstance(),
-                EnrollmentDao.getInstance(),
-                new AdServicesHttpsClient(
-                        AdServicesExecutors.getBlockingExecutor(),
-                        CacheProviderFactory.create(context, FlagsFactory.getFlags())),
+        LogUtil.d("AdSelectionServiceImpl create");
+        return new AdSelectionServiceImpl(
                 DevContextFilter.create(
                         context,
                         BinderFlagReader.readFlag(
                                 () ->
                                         DebugFlags.getInstance()
                                                 .getDeveloperSessionFeatureEnabled())),
-                AdServicesExecutors.getLightWeightExecutor(),
-                AdServicesExecutors.getBackgroundExecutor(),
-                AdServicesExecutors.getScheduler(),
-                context,
-                AdServicesLoggerImpl.getInstance(),
-                FlagsFactory.getFlags(),
-                DebugFlags.getInstance(),
-                CallingAppUidSupplierBinderImpl.create(),
-                FledgeAuthorizationFilter.create(context, AdServicesLoggerImpl.getInstance()),
-                new AdSelectionServiceFilter(
-                        context,
-                        new FledgeConsentFilter(
-                                ConsentManager.getInstance(), AdServicesLoggerImpl.getInstance()),
-                        FlagsFactory.getFlags(),
-                        AppImportanceFilter.create(
-                                context,
-                                () ->
-                                        FlagsFactory.getFlags()
-                                                .getForegroundStatuslLevelForValidation(),
-                                BinderFlagReader.readFlag(
-                                        () ->
-                                                FlagsFactory.getFlags()
-                                                        .getEnableGetBindingUidImportance())),
-                        FledgeAuthorizationFilter.create(
-                                context, AdServicesLoggerImpl.getInstance()),
-                        new FledgeAllowListsFilter(
-                                FlagsFactory.getFlags(), AdServicesLoggerImpl.getInstance()),
-                        new FledgeApiThrottleFilter(
-                                Throttler.getInstance(), AdServicesLoggerImpl.getInstance())),
-                new AdFilteringFeatureFactory(
-                        SharedStorageDatabase.getInstance().appInstallDao(),
-                        SharedStorageDatabase.getInstance().frequencyCapDao(),
-                        FlagsFactory.getFlags()),
-                ConsentManager.getInstance(),
-                new ObliviousHttpEncryptorImpl(
-                        new ProtectedServersEncryptionConfigManager(
-                                AdSelectionServerDatabase.getInstance()
-                                        .protectedServersEncryptionConfigDao(),
-                                FlagsFactory.getFlags(),
-                                new AdServicesHttpsClient(
-                                        AdServicesExecutors.getBlockingExecutor(),
-                                        CacheProviderFactory.create(
-                                                context, FlagsFactory.getFlags())),
-                                AdServicesExecutors.getLightWeightExecutor(),
-                                AdServicesLoggerImpl.getInstance(),
-                                new ServerAuctionCoordinatorUriStrategyFactory(
-                                        BinderFlagReader.readFlag(
-                                                () ->
-                                                        FlagsFactory.getFlags()
-                                                                .getFledgeAuctionServerCoordinatorUrlAllowlist()))),
-                        AdSelectionServerDatabase.getInstance().encryptionContextDao(),
-                        AdServicesExecutors.getLightWeightExecutor()),
-                AdSelectionDebugReportingDatabase.getInstance().getAdSelectionDebugReportDao(),
-                new AdIdFetcher(
-                        context,
-                        AdIdWorker.getInstance(),
-                        AdServicesExecutors.getLightWeightExecutor(),
-                        AdServicesExecutors.getScheduler()),
-                new KAnonSignJoinFactory(context),
-                BinderFlagReader.readFlag(
-                        () ->
-                                FlagsFactory.getFlags()
-                                        .getFledgeOnDeviceAuctionShouldUseUnifiedTables()),
-                RetryStrategyFactory.createInstance(
-                        BinderFlagReader.readFlag(
-                                () -> FlagsFactory.getFlags().getAdServicesRetryStrategyEnabled()),
-                        AdServicesExecutors.getLightWeightExecutor()),
-                BinderFlagReader.readFlag(
-                        () ->
-                                DebugFlags.getInstance()
-                                        .getAdServicesJsIsolateConsoleMessagesInLogsEnabled()),
-                new AuctionServerDebugConfigurationGenerator(
-                        BinderFlagReader.readFlag(
-                                () -> FlagsFactory.getFlags().getAdIdKillSwitch()),
-                        BinderFlagReader.readFlag(
-                                () ->
-                                        FlagsFactory.getFlags()
-                                                .getFledgeAuctionServerAdIdFetcherTimeoutMs()),
-                        BinderFlagReader.readFlag(
-                                () ->
-                                        FlagsFactory.getFlags()
-                                                .getFledgeAuctionServerEnableDebugReporting()),
-                        BinderFlagReader.readFlag(
-                                () ->
-                                        FlagsFactory.getFlags()
-                                                .getFledgeAuctionServerEnablePasUnlimitedEgress()),
-                        BinderFlagReader.readFlag(
-                                () -> FlagsFactory.getFlags().getEnableProdDebugInAuctionServer()),
-                        new AdIdFetcher(
-                                context,
-                                AdIdWorker.getInstance(),
-                                AdServicesExecutors.getLightWeightExecutor(),
-                                AdServicesExecutors.getScheduler()),
-                        new ConsentedDebugConfigurationGeneratorFactory(
-                                        BinderFlagReader.readFlag(
-                                                () ->
-                                                        DebugFlags.getInstance()
-                                                                .getFledgeAuctionServerConsentedDebuggingEnabled()),
-                                        AdSelectionDatabase.getInstance()
-                                                .consentedDebugConfigurationDao())
-                                .create(),
-                        AdServicesExecutors.getLightWeightExecutor()),
-                new ServerAuctionCoordinatorUriStrategyFactory(
-                        BinderFlagReader.readFlag(
-                                () ->
-                                        FlagsFactory.getFlags()
-                                                .getFledgeAuctionServerCoordinatorUrlAllowlist())));
+                AdServicesLoggerImpl.getInstance());
     }
 
     @Override
@@ -429,7 +128,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -457,7 +156,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -498,7 +197,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -533,7 +232,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -559,7 +258,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -585,7 +284,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -612,7 +311,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -638,7 +337,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -669,7 +368,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -697,7 +396,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -724,7 +423,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -755,7 +454,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -784,7 +483,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -812,7 +511,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -841,7 +540,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -870,7 +569,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -897,7 +596,7 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
                             .setStatusCode(STATUS_ADSERVICES_DISABLED)
                             .build());
         } catch (RemoteException e) {
-            sLogger.e("Failed sending back deprecation message to client.");
+            LogUtil.e("Failed sending back deprecation message to client.");
 
             // logs CEL in case failed to send back response
             AdsRelevanceStatusUtils.logCelInsideBinderThread(
@@ -907,21 +606,9 @@ public class AdSelectionServiceImpl extends AdSelectionService.Stub {
         }
     }
 
-    /** Close down method to be invoked when the PPAPI process is shut down. */
-    @SuppressWarnings("FutureReturnValueIgnored")
-    public void destroy() {
-        sLogger.i("Shutting down AdSelectionService");
-        try {
-            JSScriptEngine jsScriptEngine = JSScriptEngine.getInstance();
-            jsScriptEngine.shutdown();
-        } catch (JSSandboxIsNotAvailableException exception) {
-            sLogger.i("Java script sandbox is not available, not shutting down JSScriptEngine.");
-        }
-    }
-
     private void logStatsdForDeprecation(String packageName, int apiName) {
         mAdServicesLogger.logFledgeApiCallStats(
                 apiName, packageName, STATUS_ADSERVICES_DISABLED, /* latencyMs */ 0);
-        sLogger.e("Got in-coming calls but AdSelectionService APIs are deprecated.");
+        LogUtil.e("Got in-coming calls but AdSelectionService APIs are deprecated.");
     }
 }

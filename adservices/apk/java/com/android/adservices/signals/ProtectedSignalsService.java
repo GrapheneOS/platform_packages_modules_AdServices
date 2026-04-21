@@ -24,13 +24,10 @@ import android.os.IBinder;
 import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.download.MddJob;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.common.PackageChangedReceiver;
-import com.android.adservices.service.consent.AdServicesApiType;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.signals.ProtectedSignalsServiceImpl;
+import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.Objects;
@@ -61,14 +58,9 @@ public class ProtectedSignalsService extends Service {
             sLogger.e("Protected Signals API is disabled");
             return;
         }
-
         if (mProtectedSignalsService == null) {
-            mProtectedSignalsService = ProtectedSignalsServiceImpl.create(this);
-        }
-
-        if (hasUserConsent()) {
-            PackageChangedReceiver.enableReceiver(this, mFlags);
-            MddJob.scheduleAllMddJobs();
+            mProtectedSignalsService =
+                    new ProtectedSignalsServiceImpl(AdServicesLoggerImpl.getInstance());
         }
     }
 
@@ -80,12 +72,5 @@ public class ProtectedSignalsService extends Service {
             return null;
         }
         return Objects.requireNonNull(mProtectedSignalsService);
-    }
-
-    /**
-     * @return {@code true} if the Privacy Sandbox has user consent
-     */
-    private boolean hasUserConsent() {
-        return ConsentManager.getInstance().getConsent(AdServicesApiType.FLEDGE).isGiven();
     }
 }

@@ -21,27 +21,7 @@ import static android.adservices.adselection.AdSelectionFromOutcomesConfigFixtur
 import static android.adservices.common.AdServicesStatusUtils.STATUS_ADSERVICES_DISABLED;
 import static android.adservices.common.CommonFixture.TEST_PACKAGE_NAME;
 
-import static com.android.adservices.common.CommonFlagsValues.EXTENDED_FLEDGE_AD_SELECTION_BIDDING_TIMEOUT_PER_CA_MS;
-import static com.android.adservices.common.CommonFlagsValues.EXTENDED_FLEDGE_AD_SELECTION_FROM_OUTCOMES_OVERALL_TIMEOUT_MS;
-import static com.android.adservices.common.CommonFlagsValues.EXTENDED_FLEDGE_AD_SELECTION_OVERALL_TIMEOUT_MS;
-import static com.android.adservices.common.CommonFlagsValues.EXTENDED_FLEDGE_AD_SELECTION_SCORING_TIMEOUT_MS;
-import static com.android.adservices.common.CommonFlagsValues.EXTENDED_FLEDGE_REPORT_IMPRESSION_OVERALL_TIMEOUT_MS;
 import static com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall.Any;
-import static com.android.adservices.service.FlagsConstants.KEY_DISABLE_FLEDGE_ENROLLMENT_CHECK;
-import static com.android.adservices.service.FlagsConstants.KEY_ENFORCE_FOREGROUND_STATUS_FLEDGE_OVERRIDE;
-import static com.android.adservices.service.FlagsConstants.KEY_ENFORCE_FOREGROUND_STATUS_FLEDGE_REPORT_IMPRESSION;
-import static com.android.adservices.service.FlagsConstants.KEY_ENFORCE_FOREGROUND_STATUS_FLEDGE_RUN_AD_SELECTION;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_AD_SELECTION_BIDDING_TIMEOUT_PER_CA_MS;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_AD_SELECTION_FROM_OUTCOMES_OVERALL_TIMEOUT_MS;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_AD_SELECTION_OVERALL_TIMEOUT_MS;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_AD_SELECTION_SCORING_TIMEOUT_MS;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_APP_INSTALL_FILTERING_ENABLED;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_MEASUREMENT_REPORT_AND_REGISTER_EVENT_API_ENABLED;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_MEASUREMENT_REPORT_AND_REGISTER_EVENT_API_FALLBACK_ENABLED;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_ON_DEVICE_AUCTION_SHOULD_USE_UNIFIED_TABLES;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_REGISTER_AD_BEACON_ENABLED;
-import static com.android.adservices.service.FlagsConstants.KEY_FLEDGE_REPORT_IMPRESSION_OVERALL_TIMEOUT_MS;
-import static com.android.adservices.service.FlagsConstants.KEY_SDK_REQUEST_PERMITS_PER_SECOND;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_API_CALLED__API_NAME__API_NAME_UNKNOWN;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_API_CALLED__API_NAME__GET_AD_SELECTION_DATA;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_API_CALLED__API_NAME__OVERRIDE_AD_SELECTION_CONFIG_REMOTE_INFO;
@@ -59,7 +39,6 @@ import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICE
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.any;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.anyInt;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doAnswer;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doThrow;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.eq;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
@@ -67,7 +46,6 @@ import static com.android.dx.mockito.inline.extended.ExtendedMockito.when;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 
 import android.adservices.adselection.AdSelectionCallback;
@@ -78,7 +56,6 @@ import android.adservices.adselection.AdSelectionFromOutcomesInput;
 import android.adservices.adselection.AdSelectionInput;
 import android.adservices.adselection.AdSelectionOverrideCallback;
 import android.adservices.adselection.AdSelectionResponse;
-import android.adservices.adselection.CustomAudienceSignalsFixture;
 import android.adservices.adselection.GetAdSelectionDataCallback;
 import android.adservices.adselection.GetAdSelectionDataInput;
 import android.adservices.adselection.GetAdSelectionDataResponse;
@@ -99,60 +76,19 @@ import android.adservices.adselection.UpdateAdCounterHistogramInput;
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.CallerMetadata;
-import android.adservices.common.CallingAppUidSupplierProcessImpl;
 import android.adservices.common.FledgeErrorResponse;
 import android.adservices.http.MockWebServerRule;
 import android.net.Uri;
-import android.os.Process;
 import android.os.RemoteException;
-
-import androidx.room.Room;
-import androidx.test.core.app.ApplicationProvider;
 
 import com.android.adservices.MockWebServerRuleFactory;
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall;
 import com.android.adservices.common.logging.annotations.SetErrorLogUtilDefaultParams;
-import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AdSelectionDatabase;
-import com.android.adservices.data.adselection.AdSelectionDebugReportDao;
-import com.android.adservices.data.adselection.AdSelectionEntryDao;
-import com.android.adservices.data.adselection.AppInstallDao;
-import com.android.adservices.data.adselection.CustomAudienceSignals;
-import com.android.adservices.data.adselection.FrequencyCapDao;
-import com.android.adservices.data.adselection.SharedStorageDatabase;
-import com.android.adservices.data.customaudience.CustomAudienceDao;
-import com.android.adservices.data.customaudience.CustomAudienceDatabase;
-import com.android.adservices.data.customaudience.DBCustomAudience;
-import com.android.adservices.data.encryptionkey.EncryptionKeyDao;
-import com.android.adservices.data.enrollment.EnrollmentDao;
-import com.android.adservices.data.signals.EncodedPayloadDao;
-import com.android.adservices.data.signals.ProtectedSignalsDatabase;
-import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.debug.AuctionServerDebugConfigurationGenerator;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptor;
-import com.android.adservices.service.adselection.encryption.ServerAuctionCoordinatorUriStrategyFactory;
-import com.android.adservices.service.common.AdSelectionServiceFilter;
-import com.android.adservices.service.common.AppImportanceFilter;
-import com.android.adservices.service.common.FledgeAuthorizationFilter;
-import com.android.adservices.service.common.RetryStrategyFactory;
-import com.android.adservices.service.common.Throttler;
-import com.android.adservices.service.common.cache.CacheProviderFactory;
-import com.android.adservices.service.common.httpclient.AdServicesHttpsClient;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.devapi.DevContextFilter;
-import com.android.adservices.service.js.JSScriptEngine;
-import com.android.adservices.service.kanon.KAnonSignJoinFactory;
-import com.android.adservices.service.measurement.MeasurementImpl;
 import com.android.adservices.service.stats.AdServicesLogger;
-import com.android.adservices.service.stats.AdServicesStatsLog;
-import com.android.adservices.shared.testing.annotations.SetFlagFalse;
-import com.android.adservices.shared.testing.annotations.SetFlagTrue;
-import com.android.adservices.shared.testing.annotations.SetFloatFlag;
-import com.android.adservices.shared.testing.annotations.SetLongFlag;
-import com.android.modules.utils.testing.ExtendedMockitoRule.MockStatic;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import com.google.common.collect.ImmutableList;
@@ -163,56 +99,18 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.stubbing.Answer;
 
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 
-@SpyStatic(DebugFlags.class)
 @SpyStatic(FlagsFactory.class)
-@SpyStatic(JSScriptEngine.class)
-@MockStatic(ConsentManager.class)
-@MockStatic(MeasurementImpl.class)
-@MockStatic(AppImportanceFilter.class)
-@SetFlagTrue(KEY_DISABLE_FLEDGE_ENROLLMENT_CHECK)
-@SetFlagTrue(KEY_ENFORCE_FOREGROUND_STATUS_FLEDGE_RUN_AD_SELECTION)
-@SetFlagTrue(KEY_ENFORCE_FOREGROUND_STATUS_FLEDGE_REPORT_IMPRESSION)
-@SetFlagTrue(KEY_ENFORCE_FOREGROUND_STATUS_FLEDGE_OVERRIDE)
-// Unlimited rate for unit tests to avoid flake in tests due to rate limiting
-@SetFloatFlag(name = KEY_SDK_REQUEST_PERMITS_PER_SECOND, value = -1)
-@SetFlagTrue(KEY_FLEDGE_REGISTER_AD_BEACON_ENABLED)
-@SetFlagFalse(KEY_FLEDGE_MEASUREMENT_REPORT_AND_REGISTER_EVENT_API_ENABLED)
-@SetFlagFalse(KEY_FLEDGE_MEASUREMENT_REPORT_AND_REGISTER_EVENT_API_FALLBACK_ENABLED)
-@SetFlagTrue(KEY_FLEDGE_APP_INSTALL_FILTERING_ENABLED)
-@SetLongFlag(
-        name = KEY_FLEDGE_AD_SELECTION_BIDDING_TIMEOUT_PER_CA_MS,
-        value = EXTENDED_FLEDGE_AD_SELECTION_BIDDING_TIMEOUT_PER_CA_MS)
-@SetLongFlag(
-        name = KEY_FLEDGE_AD_SELECTION_SCORING_TIMEOUT_MS,
-        value = EXTENDED_FLEDGE_AD_SELECTION_SCORING_TIMEOUT_MS)
-@SetLongFlag(
-        name = KEY_FLEDGE_AD_SELECTION_OVERALL_TIMEOUT_MS,
-        value = EXTENDED_FLEDGE_AD_SELECTION_OVERALL_TIMEOUT_MS)
-@SetLongFlag(
-        name = KEY_FLEDGE_AD_SELECTION_FROM_OUTCOMES_OVERALL_TIMEOUT_MS,
-        value = EXTENDED_FLEDGE_AD_SELECTION_FROM_OUTCOMES_OVERALL_TIMEOUT_MS)
-@SetLongFlag(
-        name = KEY_FLEDGE_REPORT_IMPRESSION_OVERALL_TIMEOUT_MS,
-        value = EXTENDED_FLEDGE_REPORT_IMPRESSION_OVERALL_TIMEOUT_MS)
-@SetFlagFalse(KEY_FLEDGE_ON_DEVICE_AUCTION_SHOULD_USE_UNIFIED_TABLES)
 @SetErrorLogUtilDefaultParams(
         throwable = Any.class,
         ppapiName = AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__FLEDGE)
 public final class AdSelectionServiceImplTest extends AdServicesExtendedMockitoTestCase {
 
-    private static final int CALLER_UID = Process.myUid();
     private static final long AD_SELECTION_ID = 1;
-
-    private static final boolean CONSOLE_MESSAGE_IN_LOGS_ENABLED = true;
-
     private static final CallerMetadata TEST_CALLER_METADATA = new CallerMetadata.Builder().build();
     private static final GetAdSelectionDataInput TEST_GET_AD_SELECTION_DATA_INPUT =
             new GetAdSelectionDataInput.Builder()
@@ -284,36 +182,15 @@ public final class AdSelectionServiceImplTest extends AdServicesExtendedMockitoT
                             .setBuyer(AdSelectionConfigFixture.BUYER)
                             .build();
 
-    private final ExecutorService mLightweightExecutorService =
-            AdServicesExecutors.getLightWeightExecutor();
-    private final ExecutorService mBackgroundExecutorService =
-            AdServicesExecutors.getBackgroundExecutor();
-    private final ScheduledThreadPoolExecutor mScheduledExecutor =
-            AdServicesExecutors.getScheduler();
-
-    @Spy
-    private final AdServicesHttpsClient mClientSpy =
-            new AdServicesHttpsClient(
-                    AdServicesExecutors.getBlockingExecutor(),
-                    CacheProviderFactory.createNoOpCache());
-
-    private CustomAudienceDao mCustomAudienceDao;
-    private EncodedPayloadDao mEncodedPayloadDao;
-    private AdSelectionEntryDao mAdSelectionEntryDao;
-    private AppInstallDao mAppInstallDao;
-    private FrequencyCapDao mFrequencyCapDao;
-    private EncryptionKeyDao mEncryptionKeyDao;
-    private EnrollmentDao mEnrollmentDao;
     private AdSelectionConfig.Builder mAdSelectionConfigBuilder;
     private Uri mBiddingLogicUri;
-    private CustomAudienceSignals mCustomAudienceSignals;
     private AdTechIdentifier mSeller;
-    private AdFilteringFeatureFactory mAdFilteringFeatureFactory;
-    private RetryStrategyFactory mRetryStrategyFactory;
     private AdSelectionServiceImpl mAdSelectionService;
+
     private final String mFetchJavaScriptPathBuyer = "/fetchJavascript/buyer";
     private final String mFetchJavaScriptPathSeller = "/fetchJavascript/seller";
     private final String mFetchTrustedScoringSignalsPath = "/fetchTrustedSignals/";
+
     @Mock private PersistAdSelectionResultCallback mMockPersistAdSelectionResultCallback;
     @Mock private AdSelectionCallback mMockAdSelectionCallback;
     @Mock private ReportInteractionCallback mMockReportInteractionCallback;
@@ -327,23 +204,7 @@ public final class AdSelectionServiceImplTest extends AdServicesExtendedMockitoT
 
     @Mock private AdServicesLogger mAdServicesLoggerMock;
     @Mock private DevContextFilter mDevContextFilterMock;
-    @Mock private AppImportanceFilter mAppImportanceFilterMock;
-    @Mock private FledgeAuthorizationFilter mFledgeAuthorizationFilterMock;
-    @Mock private ConsentManager mConsentManagerMock;
-    @Mock private AdSelectionServiceFilter mAdSelectionServiceFilterMock;
-    @Mock private ObliviousHttpEncryptor mObliviousHttpEncryptor;
-    @Mock private MeasurementImpl mMeasurementServiceMock;
-    @Mock private AdSelectionDebugReportDao mAdSelectionDebugReportDao;
-    @Mock private AdIdFetcher mAdIdFetcher;
-    @Mock private KAnonSignJoinFactory mUnusedKAnonSignJoinFactory;
     @Mock private ReportImpressionTestCallback mMockReportImpressionTestCallback;
-
-    @Mock
-    private AuctionServerDebugConfigurationGenerator mAuctionServerDebugConfigurationGenerator;
-
-    @Mock
-    private ServerAuctionCoordinatorUriStrategyFactory
-            mServerAuctionCoordinatorUriStrategyFactoryMock;
 
     @Rule(order = 12)
     public final MockWebServerRule mMockWebServerRule = MockWebServerRuleFactory.createForHttps();
@@ -351,44 +212,7 @@ public final class AdSelectionServiceImplTest extends AdServicesExtendedMockitoT
     @Before
     public void setUp() {
         mocker.mockGetFlags(mFakeFlags);
-        mocker.mockGetDebugFlags(mFakeDebugFlags);
-        mockGetConsentNotificationDebugMode(false);
-        mCustomAudienceDao =
-                Room.inMemoryDatabaseBuilder(mContext, CustomAudienceDatabase.class)
-                        .addTypeConverter(new DBCustomAudience.Converters(true, true, true))
-                        .build()
-                        .customAudienceDao();
-        mEncodedPayloadDao =
-                Room.inMemoryDatabaseBuilder(mContext, ProtectedSignalsDatabase.class)
-                        .build()
-                        .getEncodedPayloadDao();
-
-        mAdSelectionEntryDao =
-                Room.inMemoryDatabaseBuilder(
-                                ApplicationProvider.getApplicationContext(),
-                                AdSelectionDatabase.class)
-                        .build()
-                        .adSelectionEntryDao();
-        SharedStorageDatabase sharedDb =
-                Room.inMemoryDatabaseBuilder(
-                                ApplicationProvider.getApplicationContext(),
-                                SharedStorageDatabase.class)
-                        .build();
-
-        mAppInstallDao = sharedDb.appInstallDao();
-        mFrequencyCapDao = sharedDb.frequencyCapDao();
-        mEncryptionKeyDao = EncryptionKeyDao.getInstance();
-        mEnrollmentDao = EnrollmentDao.getInstance();
-        mAdFilteringFeatureFactory =
-                new AdFilteringFeatureFactory(mAppInstallDao, mFrequencyCapDao, mFakeFlags);
-
         mBiddingLogicUri = (mMockWebServerRule.uriForPath(mFetchJavaScriptPathBuyer));
-
-        mCustomAudienceSignals =
-                CustomAudienceSignalsFixture.aCustomAudienceSignalsBuilder()
-                        .setBuyer(AdTechIdentifier.fromString(mBiddingLogicUri.getHost()))
-                        .build();
-
         Map<AdTechIdentifier, AdSelectionSignals> perBuyerSignals =
                 Map.of(
                         AdTechIdentifier.fromString("test.com"),
@@ -399,11 +223,9 @@ public final class AdSelectionServiceImplTest extends AdServicesExtendedMockitoT
                         AdSelectionSignals.fromString("{\"buyer_signals\":3}"),
                         AdTechIdentifier.fromString(mBiddingLogicUri.getHost()),
                         AdSelectionSignals.fromString("{\"buyer_signals\":0}"));
-
         mSeller =
                 AdTechIdentifier.fromString(
                         mMockWebServerRule.uriForPath(mFetchJavaScriptPathSeller).getHost());
-
         mAdSelectionConfigBuilder =
                 AdSelectionConfigFixture.anAdSelectionConfigBuilder()
                         .setSeller(mSeller)
@@ -413,59 +235,9 @@ public final class AdSelectionServiceImplTest extends AdServicesExtendedMockitoT
                                 mMockWebServerRule.uriForPath(mFetchTrustedScoringSignalsPath))
                         .setPerBuyerSignals(perBuyerSignals);
 
-        doNothing()
-                .when(mAdSelectionServiceFilterMock)
-                .filterRequest(
-                        mSeller,
-                        TEST_PACKAGE_NAME,
-                        true,
-                        true,
-                        true,
-                        CALLER_UID,
-                        AdServicesStatsLog.AD_SERVICES_API_CALLED__API_NAME__REPORT_IMPRESSION,
-                        Throttler.ApiKey.FLEDGE_API_REPORT_IMPRESSIONS,
-                        DevContext.createForDevOptionsDisabled());
-
-        when(ConsentManager.getInstance()).thenReturn(mConsentManagerMock);
-        when(AppImportanceFilter.create(any(), any(), anyBoolean()))
-                .thenReturn(mAppImportanceFilterMock);
-        doNothing()
-                .when(mAppImportanceFilterMock)
-                .assertCallerIsInForeground(anyInt(), anyInt(), any());
         mockCreateDevContextForDevOptionsDisabled();
-        mRetryStrategyFactory = RetryStrategyFactory.createInstanceForTesting();
         mAdSelectionService =
-                new AdSelectionServiceImpl(
-                        mAdSelectionEntryDao,
-                        mAppInstallDao,
-                        mCustomAudienceDao,
-                        mEncodedPayloadDao,
-                        mFrequencyCapDao,
-                        mEncryptionKeyDao,
-                        mEnrollmentDao,
-                        mClientSpy,
-                        mDevContextFilterMock,
-                        mLightweightExecutorService,
-                        mBackgroundExecutorService,
-                        mScheduledExecutor,
-                        mContext,
-                        mAdServicesLoggerMock,
-                        mFakeFlags,
-                        mFakeDebugFlags,
-                        CallingAppUidSupplierProcessImpl.create(),
-                        mFledgeAuthorizationFilterMock,
-                        mAdSelectionServiceFilterMock,
-                        mAdFilteringFeatureFactory,
-                        mConsentManagerMock,
-                        mObliviousHttpEncryptor,
-                        mAdSelectionDebugReportDao,
-                        mAdIdFetcher,
-                        mUnusedKAnonSignJoinFactory,
-                        false,
-                        mRetryStrategyFactory,
-                        CONSOLE_MESSAGE_IN_LOGS_ENABLED,
-                        mAuctionServerDebugConfigurationGenerator,
-                        mServerAuctionCoordinatorUriStrategyFactoryMock);
+                new AdSelectionServiceImpl(mDevContextFilterMock, mAdServicesLoggerMock);
     }
 
     @Test
