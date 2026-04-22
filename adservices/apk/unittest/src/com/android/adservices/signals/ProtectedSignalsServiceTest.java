@@ -16,10 +16,7 @@
 
 package com.android.adservices.signals;
 
-import static com.android.adservices.service.FlagsConstants.KEY_PROTECTED_SIGNALS_ENABLED;
-
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 
 import android.content.Intent;
 import android.os.IBinder;
@@ -31,27 +28,15 @@ import org.junit.Test;
 /** Service tests for protected signals */
 public final class ProtectedSignalsServiceTest extends AdServicesExtendedMockitoTestCase {
 
-    /** Tests that the service is not bindable when the feature flag is disabled. */
     @Test
-    public void testBindableProtectedSignalsService_killswitchOn() {
-        flags.setFlag(KEY_PROTECTED_SIGNALS_ENABLED, false);
-        ProtectedSignalsService protectedSignalsService = new ProtectedSignalsService(mFakeFlags);
+    public void testBindableProtectedSignalsService_noKillswitch() {
+        ProtectedSignalsService protectedSignalsService = new ProtectedSignalsService();
         protectedSignalsService.onCreate();
-        IBinder binder = protectedSignalsService.onBind(getIntentForProtectedSignalsService());
-        assertNull(binder);
-    }
 
-    /** Tests that the service is bindable when the feature flag is enabled. */
-    @Test
-    public void testBindableProtectedSignalsService_killswitchOff() {
-        flags.setFlag(KEY_PROTECTED_SIGNALS_ENABLED, true);
-        ProtectedSignalsService protectedSignalsService = new ProtectedSignalsService(mFakeFlags);
-        protectedSignalsService.onCreate();
-        IBinder binder = protectedSignalsService.onBind(getIntentForProtectedSignalsService());
+        IBinder binder =
+                protectedSignalsService.onBind(
+                        new Intent(mAppContext, ProtectedSignalsService.class));
+
         assertNotNull(binder);
-    }
-
-    private Intent getIntentForProtectedSignalsService() {
-        return new Intent(mAppContext, ProtectedSignalsService.class);
     }
 }

@@ -23,41 +23,19 @@ import android.os.IBinder;
 
 import androidx.annotation.RequiresApi;
 
-import com.android.adservices.LoggerFactory;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.adselection.AdSelectionServiceImpl;
-import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.Objects;
 
 /** Ad Selection Service */
 @RequiresApi(Build.VERSION_CODES.S)
 public class AdSelectionService extends Service {
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
-
     /** The binder service. This field will only be accessed on the main thread. */
     private AdSelectionServiceImpl mAdSelectionService;
-
-    private Flags mFlags;
-
-    public AdSelectionService() {
-        this(FlagsFactory.getFlags());
-    }
-
-    @VisibleForTesting
-    AdSelectionService(final Flags flags) {
-        this.mFlags = flags;
-    }
 
     @Override
     public void onCreate() {
         super.onCreate();
-        if (mFlags.getFledgeSelectAdsKillSwitch()) {
-            sLogger.e("Ad Selection Service APIs are disabled");
-            return;
-        }
-
         if (mAdSelectionService == null) {
             mAdSelectionService = AdSelectionServiceImpl.create(this);
         }
@@ -65,11 +43,6 @@ public class AdSelectionService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
-        if (mFlags.getFledgeSelectAdsKillSwitch()) {
-            sLogger.e("Ad Selection Service APIs are disabled");
-            // Return null so that clients can not bind to the service.
-            return null;
-        }
         return Objects.requireNonNull(mAdSelectionService);
     }
 }

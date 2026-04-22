@@ -23,41 +23,21 @@ import android.os.IBinder;
 
 import androidx.annotation.RequiresApi;
 
-import com.android.adservices.LoggerFactory;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.signals.ProtectedSignalsServiceImpl;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
-import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.Objects;
 
 /** Protected Signals Service */
 @RequiresApi(Build.VERSION_CODES.S)
 public class ProtectedSignalsService extends Service {
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
 
     /** The binder service. This field will only be accessed on the main thread. */
     private ProtectedSignalsServiceImpl mProtectedSignalsService;
 
-    private final Flags mFlags;
-
-    public ProtectedSignalsService() {
-        this(FlagsFactory.getFlags());
-    }
-
-    @VisibleForTesting
-    ProtectedSignalsService(Flags flags) {
-        this.mFlags = flags;
-    }
-
     @Override
     public void onCreate() {
         super.onCreate();
-        if (!mFlags.getProtectedSignalsEnabled()) {
-            sLogger.e("Protected Signals API is disabled");
-            return;
-        }
         if (mProtectedSignalsService == null) {
             mProtectedSignalsService =
                     new ProtectedSignalsServiceImpl(AdServicesLoggerImpl.getInstance());
@@ -66,11 +46,6 @@ public class ProtectedSignalsService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
-        if (!mFlags.getProtectedSignalsEnabled()) {
-            sLogger.e("Protected signals API is disabled");
-            // Return null so that clients can not bind to the service.
-            return null;
-        }
         return Objects.requireNonNull(mProtectedSignalsService);
     }
 }

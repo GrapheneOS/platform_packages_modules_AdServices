@@ -17,21 +17,17 @@
 package com.android.adservices.adselection;
 
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.spyOn;
 
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.IBinder;
 
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
-import com.android.adservices.service.Flags;
 import com.android.adservices.service.adselection.AdSelectionServiceImpl;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
@@ -43,55 +39,20 @@ import org.mockito.Mock;
 public final class AdSelectionServiceTest extends AdServicesExtendedMockitoTestCase {
 
     @Mock private AdSelectionServiceImpl mMockAdSelectionServiceImpl;
-    @Mock private PackageManager mPackageManagerMock;
 
-    /**
-     * Test whether the service is not bindable when the kill switch is on with the GA UX flag on.
-     */
     @Test
-    public void testBindableAdSelectionServiceKillSwitchOn() {
-        AdSelectionService adSelectionService = new AdSelectionService(new FlagsWithKillOn());
-
-        adSelectionService.onCreate();
-        IBinder binder = adSelectionService.onBind(getIntentForAdSelectionService());
-
-        assertNull(binder);
-    }
-
-    /**
-     * Test whether the service is bindable and works properly when the kill switch is off with the
-     * GA UX flag on.
-     */
-    @Test
-    public void testBindableAdSelectionServiceKillSwitchOff() {
+    public void testBindableAdSelectionService_noKillswitch() {
         doReturn(mMockAdSelectionServiceImpl)
                 .when(() -> AdSelectionServiceImpl.create(any(Context.class)));
-        AdSelectionService adSelectionServiceSpy =
-                new AdSelectionService(new FlagsWithKillSwitchOff());
-        spyOn(adSelectionServiceSpy);
-        doReturn(mPackageManagerMock).when(adSelectionServiceSpy).getPackageManager();
+        AdSelectionService adSelectionService = new AdSelectionService();
 
-        adSelectionServiceSpy.onCreate();
-        IBinder binder = adSelectionServiceSpy.onBind(getIntentForAdSelectionService());
+        adSelectionService.onCreate();
+        IBinder binder =
+                adSelectionService.onBind(
+                        new Intent(
+                                ApplicationProvider.getApplicationContext(),
+                                AdSelectionService.class));
 
         assertNotNull(binder);
-    }
-
-    private Intent getIntentForAdSelectionService() {
-        return new Intent(ApplicationProvider.getApplicationContext(), AdSelectionService.class);
-    }
-
-    private static class FlagsWithKillOn implements Flags {
-        @Override
-        public boolean getFledgeSelectAdsKillSwitch() {
-            return true;
-        }
-    }
-
-    private static class FlagsWithKillSwitchOff implements Flags {
-        @Override
-        public boolean getFledgeSelectAdsKillSwitch() {
-            return false;
-        }
     }
 }
