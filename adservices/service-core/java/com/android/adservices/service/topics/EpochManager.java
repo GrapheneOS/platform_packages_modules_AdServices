@@ -27,17 +27,13 @@ import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.data.DbHelper;
-import com.android.adservices.data.topics.EncryptedTopic;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.data.topics.TopicsDao;
 import com.android.adservices.data.topics.TopicsTables;
-import com.android.adservices.errorlogging.ErrorLogUtil;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
-import com.android.adservices.service.stats.AdServicesStatsLog;
-import com.android.adservices.service.stats.TopicsEncryptionEpochComputationReportedStats;
 import com.android.adservices.service.topics.classifier.Classifier;
 import com.android.adservices.service.topics.classifier.ClassifierManager;
 import com.android.adservices.shared.util.Clock;
@@ -52,7 +48,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -121,7 +116,6 @@ public class EpochManager {
     // mock.
     private final Clock mClock;
     private final ClassifierManager mClassifierManager;
-    private final EncryptionManager mEncryptionManager;
     private final AdServicesLogger mAdServicesLogger;
 
     @VisibleForTesting
@@ -133,7 +127,6 @@ public class EpochManager {
             Flags flags,
             @NonNull Clock clock,
             @NonNull ClassifierManager classifierManager,
-            @NonNull EncryptionManager encryptionManager,
             @NonNull AdServicesLogger adServicesLogger) {
         mTopicsDao = topicsDao;
         mDbHelper = dbHelper;
@@ -142,7 +135,6 @@ public class EpochManager {
         mFlags = flags;
         mClock = clock;
         mClassifierManager = classifierManager;
-        mEncryptionManager = encryptionManager;
         mAdServicesLogger = adServicesLogger;
     }
 
@@ -160,7 +152,6 @@ public class EpochManager {
                                 FlagsFactory.getFlags(),
                                 Clock.getInstance(),
                                 ClassifierManager.getInstance(),
-                                EncryptionManager.getInstance(),
                                 AdServicesLoggerImpl.getInstance());
             }
             return sSingleton;
@@ -264,53 +255,6 @@ public class EpochManager {
             // And persist the map to DB so that we can reuse later.
             mTopicsDao.persistReturnedAppTopicsMap(currentEpochId, returnedAppSdkTopics);
 
-            int countOfEncryptedTopics = 0;
-            int latencyOfWholeEncryptionProcessMs = 0;
-            int latencyOfPersistingEncryptedTopicsToDbMs = 0;
-            // Encrypt and store encrypted topics if the feature is enabled and the version 9 db
-            // is available.
-            if (mFlags.getTopicsEncryptionEnabled() && mFlags.getEnableDatabaseSchemaVersion9()) {
-                long topicsEncryptionStartTimestamp = mClock.currentTimeMillis();
-                // encryptedTopicMapTopics = Map<Pair<App, Sdk>, EncryptedTopic>
-                Map<Pair<String, String>, EncryptedTopic> encryptedTopicMapTopics =
-                        encryptTopicsMap(returnedAppSdkTopics);
-                if (mFlags.getTopicsEncryptionMetricsEnabled()) {
-                    latencyOfWholeEncryptionProcessMs =
-                            (int) (mClock.currentTimeMillis() - topicsEncryptionStartTimestamp);
-                }
-                countOfEncryptedTopics = encryptedTopicMapTopics.size();
-                sLogger.v("encryptedTopicMapTopics size is  %d", countOfEncryptedTopics);
-
-                long persistEncryptedTopicsToDbStartTimestamp = mClock.currentTimeMillis();
-                mTopicsDao.persistReturnedAppEncryptedTopicsMap(
-                        currentEpochId, encryptedTopicMapTopics);
-                if (mFlags.getTopicsEncryptionMetricsEnabled()) {
-                    latencyOfPersistingEncryptedTopicsToDbMs =
-                            (int) (mClock.currentTimeMillis()
-                                    - persistEncryptedTopicsToDbStartTimestamp);
-                }
-            }
-
-            if (mFlags.getTopicsEncryptionMetricsEnabled()) {
-                int latencyOfEncryptionPerTopicMs =
-                        countOfTopicsBeforeEncryption == 0
-                                ? 0
-                                : latencyOfWholeEncryptionProcessMs / countOfTopicsBeforeEncryption;
-                mAdServicesLogger.logTopicsEncryptionEpochComputationReportedStats(
-                        TopicsEncryptionEpochComputationReportedStats.builder()
-                                .setCountOfTopicsBeforeEncryption(countOfTopicsBeforeEncryption)
-                                .setCountOfEmptyEncryptedTopics(
-                                        countOfTopicsBeforeEncryption - countOfEncryptedTopics)
-                                .setCountOfEncryptedTopics(countOfEncryptedTopics)
-                                .setLatencyOfWholeEncryptionProcessMs(
-                                        latencyOfWholeEncryptionProcessMs)
-                                .setLatencyOfEncryptionPerTopicMs(latencyOfEncryptionPerTopicMs)
-                                .setLatencyOfPersistingEncryptedTopicsToDbMs(
-                                        latencyOfPersistingEncryptedTopicsToDbMs)
-                                .build()
-                );
-            }
-
             // Mark the transaction successful.
             db.setTransactionSuccessful();
         } finally {
@@ -374,7 +318,6 @@ public class EpochManager {
      *
      * @return a non-negative epoch ID of current epoch.
      */
-    // TODO(b/237119788): Cache origin in cache manager.
     // TODO(b/237119790): Set origin to sometime after midnight to get better maintenance timing.
     public long getCurrentEpochId() {
         long origin = mTopicsDao.retrieveEpochOrigin();
@@ -445,37 +388,6 @@ public class EpochManager {
         return callersCanLearnMap;
     }
 
-    // Encrypts Topic to corresponding EncryptedTopic.
-    // Map<Pair<App, Sdk>, EncryptedTopic>
-    private Map<Pair<String, String>, EncryptedTopic> encryptTopicsMap(
-            Map<Pair<String, String>, Topic> unencryptedMap) {
-        Map<Pair<String, String>, EncryptedTopic> encryptedTopicMap = new HashMap<>();
-        for (Map.Entry<Pair<String, String>, Topic> entry : unencryptedMap.entrySet()) {
-            Optional<EncryptedTopic> optionalEncryptedTopic =
-                    mEncryptionManager.encryptTopic(
-                            /* Topic */ entry.getValue(), /* sdkName */ entry.getKey().second);
-            if (optionalEncryptedTopic.isPresent()) {
-                encryptedTopicMap.put(entry.getKey(), optionalEncryptedTopic.get());
-            } else {
-                ErrorLogUtil.e(
-                        AdServicesStatsLog
-                                .AD_SERVICES_ERROR_REPORTED__ERROR_CODE__TOPICS_ENCRYPTION_FAILURE,
-                        AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__TOPICS);
-                sLogger.d(
-                        "Failed to encrypt %s for (%s, %s) caller.",
-                        entry.getValue(), entry.getKey().first, entry.getKey().second);
-            }
-        }
-        return encryptedTopicMap;
-    }
-
-    // Inputs:
-    // callersCanLearnMap = Map<Topic, Set<Caller>> map from topic to set of callers that can learn
-    // about the topic. Caller = App or Sdk.
-    // appSdksUsageMap = Map<App, List<SDK>> has the app and its SDKs that called Topics API
-    // in the current Epoch.
-    // topTopics = List<Topic> list of top 5 topics and 1 random topic.
-    //
     // Return returnedAppSdkTopics = Map<Pair<App, Sdk>, Topic>
     @VisibleForTesting
     @NonNull
@@ -510,7 +422,7 @@ public class EpochManager {
                 returnedAppSdkTopics.put(Pair.create(app, /* empty Sdk */ ""), returnedTopic);
                 // TODO(b/223159123): Do we need to filter out this log in prod build?
                 sLogger.v(
-                        "CacheManager.computeReturnedAppSdkTopics. Topic %s is returned for"
+                        "EpochManager.computeReturnedAppSdkTopics. Topic %s is returned for"
                                 + " %s",
                         returnedTopic, app);
             }
@@ -526,7 +438,7 @@ public class EpochManager {
                     returnedAppSdkTopics.put(Pair.create(app, sdk), returnedTopic);
                     // TODO(b/223159123): Do we need to filter out this log in prod build?
                     sLogger.v(
-                            "CacheManager.computeReturnedAppSdkTopics. Topic %s is returned"
+                            "EpochManager.computeReturnedAppSdkTopics. Topic %s is returned"
                                     + " for %s, %s",
                             returnedTopic, app, sdk);
                 }

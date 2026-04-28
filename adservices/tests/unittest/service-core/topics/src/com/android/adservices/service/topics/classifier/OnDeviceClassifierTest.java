@@ -32,7 +32,6 @@ import com.android.adservices.data.topics.Topic;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.EpochComputationClassifierStats;
-import com.android.adservices.service.topics.CacheManager;
 import com.android.adservices.shared.testing.SkipLoggingUsageRule;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
@@ -76,7 +75,6 @@ public final class OnDeviceClassifierTest extends AdServicesExtendedMockitoTestC
 
     @Mock private SynchronousFileStorage mMockFileStorage;
     @Mock private ModelManager mModelManager;
-    @Mock private CacheManager mCacheManager;
     @Mock private ClassifierInputManager mClassifierInputManager;
     @Mock private Map<String, ClientFile> mMockDownloadedFiles;
     @Mock private AdServicesLogger mLogger;
@@ -107,12 +105,7 @@ public final class OnDeviceClassifierTest extends AdServicesExtendedMockitoTestC
 
         mOnDeviceClassifier =
                 new OnDeviceClassifier(
-                        new Random(),
-                        mModelManager,
-                        mCacheManager,
-                        mClassifierInputManager,
-                        mLogger);
-        when(mCacheManager.getTopicsWithRevokedConsent()).thenReturn(ImmutableList.of());
+                        new Random(), mModelManager, mClassifierInputManager, mLogger);
 
         // TODO (b/359964245): Delete after bug is resolved and use annotations to verify calls.
         doNothingOnErrorLogUtilError();
@@ -132,11 +125,7 @@ public final class OnDeviceClassifierTest extends AdServicesExtendedMockitoTestC
                         null /*No downloaded files.*/);
         mOnDeviceClassifier =
                 new OnDeviceClassifier(
-                        new Random(),
-                        mModelManager,
-                        mCacheManager,
-                        mClassifierInputManager,
-                        mLogger);
+                        new Random(), mModelManager, mClassifierInputManager, mLogger);
 
         String appPackage1 = "com.example.adservices.samples.topics.sampleapp1";
         ImmutableSet<String> appPackages = ImmutableSet.of(appPackage1);
@@ -275,86 +264,6 @@ public final class OnDeviceClassifierTest extends AdServicesExtendedMockitoTestC
                                         EpochComputationClassifierStats.PrecomputedClassifierStatus
                                                 .PRECOMPUTED_CLASSIFIER_STATUS_NOT_INVOKED)
                                 .build());
-    }
-
-    @Test
-    public void testClassify_appWithBlockedTopic() {
-        // The expected classification will include this topic before it is blocked.
-        int blockedTopicId = 10253;
-
-        // Set up description for sample app.
-        String appPackage = "com.example.adservices.samples.topics.sampleapp1";
-
-        when(mClassifierInputManager.getClassifierInput(
-                        any(ClassifierInputConfig.class), eq(appPackage)))
-                .thenReturn("Sample app description.");
-
-        ImmutableSet<String> appPackages = ImmutableSet.of(appPackage);
-        // Check that the topic is returned before blocking it.
-        List<Integer> topTopicIdsBeforeBlocking =
-                mOnDeviceClassifier.classify(appPackages).get(appPackage).stream()
-                        .map(Topic::getTopic)
-                        .collect(Collectors.toList());
-        assertThat(topTopicIdsBeforeBlocking).contains(blockedTopicId);
-
-        // Block the topic.
-        when(mCacheManager.getTopicsWithRevokedConsent())
-                .thenReturn(ImmutableList.of(createDummyTopic(blockedTopicId)));
-
-        // Reload classifier to refresh blocked topics.
-        mOnDeviceClassifier =
-                new OnDeviceClassifier(
-                        new Random(),
-                        mModelManager,
-                        mCacheManager,
-                        mClassifierInputManager,
-                        mLogger);
-
-        // Check that the topic is not returned after blocking it.
-        List<Integer> topTopicIdsAfterBlocking =
-                mOnDeviceClassifier.classify(appPackages).get(appPackage).stream()
-                        .map(Topic::getTopic)
-                        .collect(Collectors.toList());
-        assertThat(topTopicIdsAfterBlocking).doesNotContain(blockedTopicId);
-    }
-
-    @Test
-    public void testClassify_appWithAllTopicsBlocked() {
-        // The expected classification will include these three topics before they are blocked.
-        List<Integer> blockedTopicIds = ImmutableList.of(10253, 10230, 10237);
-
-        // Set up description for sample app.
-        String appPackage = "com.example.adservices.samples.topics.sampleapp1";
-
-        when(mClassifierInputManager.getClassifierInput(
-                        any(ClassifierInputConfig.class), eq(appPackage)))
-                .thenReturn("Sample app description.");
-
-        ImmutableSet<String> appPackages = ImmutableSet.of(appPackage);
-        // Check that all the expected topics are returned before blocking.
-        List<Integer> topTopicIdsBeforeBlocking =
-                mOnDeviceClassifier.classify(appPackages).get(appPackage).stream()
-                        .map(Topic::getTopic)
-                        .collect(Collectors.toList());
-        assertThat(topTopicIdsBeforeBlocking).containsExactlyElementsIn(blockedTopicIds);
-
-        // Block all 10 topics.
-        when(mCacheManager.getTopicsWithRevokedConsent())
-                .thenReturn(ImmutableList.copyOf(createDummyTopics(blockedTopicIds)));
-
-        // Reload classifier to refresh blocked topics.
-        mOnDeviceClassifier =
-                new OnDeviceClassifier(
-                        new Random(),
-                        mModelManager,
-                        mCacheManager,
-                        mClassifierInputManager,
-                        mLogger);
-
-        // The correct response should contain no topics.
-        List<Topic> topTopicsAfterBlocking =
-                mOnDeviceClassifier.classify(appPackages).get(appPackage);
-        assertThat(topTopicsAfterBlocking).isEmpty();
     }
 
     @Test

@@ -35,7 +35,6 @@ import com.android.adservices.service.stats.EpochComputationClassifierStats;
 import com.android.adservices.service.stats.EpochComputationClassifierStats.ClassifierType;
 import com.android.adservices.service.stats.EpochComputationClassifierStats.OnDeviceClassifierStatus;
 import com.android.adservices.service.stats.EpochComputationClassifierStats.PrecomputedClassifierStatus;
-import com.android.adservices.service.topics.CacheManager;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -46,6 +45,7 @@ import org.tensorflow.lite.support.label.Category;
 import org.tensorflow.lite.task.text.nlclassifier.BertNLClassifier;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -72,7 +72,6 @@ public class OnDeviceClassifier implements Classifier {
 
     private final Random mRandom;
     private final ModelManager mModelManager;
-    private final CacheManager mCacheManager;
     private final ClassifierInputManager mClassifierInputManager;
 
     private BertNLClassifier mBertNLClassifier;
@@ -88,13 +87,11 @@ public class OnDeviceClassifier implements Classifier {
     OnDeviceClassifier(
             @NonNull Random random,
             @NonNull ModelManager modelManager,
-            @NonNull CacheManager cacheManager,
             @NonNull ClassifierInputManager classifierInputManager,
             @NonNull AdServicesLogger logger) {
         mRandom = random;
         mLoaded = false;
         mModelManager = modelManager;
-        mCacheManager = cacheManager;
         mClassifierInputManager = classifierInputManager;
         mLogger = logger;
     }
@@ -320,10 +317,7 @@ public class OnDeviceClassifier implements Classifier {
         mClassifierInputConfig = mModelManager.retrieveClassifierInputConfig();
 
         // Load blocked topic IDs.
-        mBlockedTopicIds =
-                mCacheManager.getTopicsWithRevokedConsent().stream()
-                        .map(Topic::getTopic)
-                        .collect(Collectors.toList());
+        mBlockedTopicIds = Collections.emptyList();
 
         // Load classifier assets metadata.
         ImmutableMap<String, ImmutableMap<String, String>> classifierAssetsMetadata =

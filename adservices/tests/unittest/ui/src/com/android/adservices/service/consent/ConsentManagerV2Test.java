@@ -148,7 +148,6 @@ import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.CacheManager;
 import com.android.adservices.service.topics.EpochJob;
 import com.android.adservices.service.topics.EpochManager;
 import com.android.adservices.service.topics.TopicsWorker;
@@ -237,7 +236,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     @Mock private ProtectedSignalsDao mProtectedSignalsDao;
     @Mock private UiStatsLogger mUiStatsLoggerMock;
 
-    @Mock private CacheManager mCacheManagerMock;
     @Mock private EpochManager mMockEpochManager;
 
     @Mock private PackageManager mPackageManager;

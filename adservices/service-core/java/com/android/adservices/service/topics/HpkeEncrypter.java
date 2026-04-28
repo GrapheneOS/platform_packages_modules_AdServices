@@ -32,7 +32,7 @@ import java.util.Objects;
  * One shot implementation of HPKE(Hybrid Public Key Encryption). This particular implementation is
  * referred to as “curve25519”, but “X25519” is a more precise name.
  */
-public class HpkeEncrypter implements Encrypter {
+public class HpkeEncrypter {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
 
     private static final int X25519_PUBLIC_VALUE_LEN = 32;
@@ -45,7 +45,6 @@ public class HpkeEncrypter implements Encrypter {
      * @param contextInfo HPKE context info used for encryption
      * @return the encrypted ciphertext
      */
-    @Override
     public byte[] encrypt(
             @NonNull byte[] publicKey, @NonNull byte[] plainText, @NonNull byte[] contextInfo) {
         Objects.requireNonNull(publicKey);

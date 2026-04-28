@@ -31,7 +31,6 @@ import com.android.adservices.LoggerFactory;
 import com.android.adservices.data.topics.CombinedTopic;
 import com.android.adservices.data.topics.EncryptedTopic;
 import com.android.adservices.data.topics.Topic;
-import com.android.adservices.data.topics.TopicsTables;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
 import com.android.internal.annotations.GuardedBy;
@@ -71,7 +70,6 @@ public class TopicsWorker {
                     () ->
                             new TopicsWorker(
                                     EpochManager.getInstance(),
-                                    CacheManager.getInstance(),
                                     FlagsFactory.getFlags()));
 
     // Lock for concurrent Read and Write processing in TopicsWorker.
@@ -81,16 +79,13 @@ public class TopicsWorker {
     private final ReadWriteLock mReadWriteLock = new ReentrantReadWriteLock();
 
     private final EpochManager mEpochManager;
-    private final CacheManager mCacheManager;
     private final Flags mFlags;
 
     @VisibleForTesting(visibility = VisibleForTesting.Visibility.PROTECTED)
     public TopicsWorker(
             @NonNull EpochManager epochManager,
-            @NonNull CacheManager cacheManager,
             Flags flags) {
         mEpochManager = epochManager;
-        mCacheManager = cacheManager;
         mFlags = flags;
     }
 
@@ -126,12 +121,7 @@ public class TopicsWorker {
     @NonNull
     public ImmutableList<Topic> getKnownTopicsWithConsent() {
         sLogger.v("TopicsWorker.getKnownTopicsWithConsent");
-        mReadWriteLock.readLock().lock();
-        try {
-            return mCacheManager.getKnownTopicsWithConsent(mEpochManager.getCurrentEpochId());
-        } finally {
-            mReadWriteLock.readLock().unlock();
-        }
+        return ImmutableList.of();
     }
 
     /**
@@ -184,12 +174,7 @@ public class TopicsWorker {
 
         mReadWriteLock.readLock().lock();
         try {
-            List<CombinedTopic> combinedTopics =
-                    mCacheManager.getTopics(
-                            mFlags.getTopicsNumberOfLookBackEpochs(),
-                            mEpochManager.getCurrentEpochId(),
-                            app,
-                            sdk);
+            List<CombinedTopic> combinedTopics = ImmutableList.of();
 
             List<Long> taxonomyVersions = new ArrayList<>(combinedTopics.size());
             List<Long> modelVersions = new ArrayList<>(combinedTopics.size());
@@ -255,15 +240,7 @@ public class TopicsWorker {
     /** Load the Topics Cache from DB. */
     @NonNull
     public void loadCache() {
-        // This loadCache happens when the TopicsService is created. The Cache is empty at that
-        // time. Since the load happens async, clients can call getTopics API during the cache load.
-        // Here we use Write lock to block Read during that loading time.
-        mReadWriteLock.writeLock().lock();
-        try {
-            mCacheManager.loadCache(mEpochManager.getCurrentEpochId());
-        } finally {
-            mReadWriteLock.writeLock().unlock();
-        }
+        sLogger.v("TopicsWorker.loadCache");
     }
 
     /** Compute Epoch algorithm. If the computation succeed, it will reload the cache. */
@@ -290,22 +267,7 @@ public class TopicsWorker {
      * @param tablesToExclude an {@link ArrayList} of tables that won't be deleted.
      */
     public void clearAllTopicsData(@NonNull ArrayList<String> tablesToExclude) {
-        // Here we use Write lock to block Read during that computation time.
-        mReadWriteLock.writeLock().lock();
-        try {
-            // Do not clear encrypted topics table if the v9 db flag has not been ramped up.
-            if (!mFlags.getEnableDatabaseSchemaVersion9()) {
-                tablesToExclude.add(TopicsTables.ReturnedEncryptedTopicContract.TABLE);
-            }
-            mCacheManager.clearAllTopicsData(tablesToExclude);
-
-            loadCache();
-            sLogger.v(
-                    "All derived data are cleaned for Topics API except: %s",
-                    tablesToExclude.toString());
-        } finally {
-            mReadWriteLock.writeLock().unlock();
-        }
+        sLogger.v("TopicsWorker.clearAllTopicsData");
     }
 
     /**
@@ -351,22 +313,6 @@ public class TopicsWorker {
     // The epoch range is [currentEpochId - numberOfLookBackEpochs, currentEpochId].
     @NonNull
     private List<Topic> getExistingTopicsForAppSdk(@NonNull String app, @NonNull String sdk) {
-        List<Topic> existingTopics;
-
-        mReadWriteLock.readLock().lock();
-        // Get existing returned topics map for last 3 epochs and current epoch.
-        try {
-            long currentEpochId = mEpochManager.getCurrentEpochId();
-            existingTopics =
-                    mCacheManager.getTopicsInEpochRange(
-                            currentEpochId - mFlags.getTopicsNumberOfLookBackEpochs(),
-                            currentEpochId,
-                            app,
-                            sdk);
-        } finally {
-            mReadWriteLock.readLock().unlock();
-        }
-
-        return existingTopics == null ? new ArrayList<>() : existingTopics;
+        return new ArrayList<>();
     }
 }

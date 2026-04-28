@@ -16,15 +16,11 @@
 package com.android.adservices.service.topics;
 
 import static com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall.Any;
-import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__TOPICS_ENCRYPTION_FAILURE;
-import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__TOPICS;
 import static com.android.adservices.service.topics.EpochManager.PADDED_TOP_TOPICS_STRING;
-import static com.android.adservices.shared.testing.common.DumpHelper.dump;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -38,17 +34,14 @@ import android.util.Pair;
 import com.android.adservices.MockRandom;
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.common.DbTestUtil;
-import com.android.adservices.common.logging.annotations.ExpectErrorLogUtilCall;
 import com.android.adservices.common.logging.annotations.SetErrorLogUtilDefaultParams;
 import com.android.adservices.data.DbHelper;
-import com.android.adservices.data.topics.EncryptedTopic;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.data.topics.TopicsDao;
 import com.android.adservices.data.topics.TopicsTables;
 import com.android.adservices.service.FakeFlagsFactory;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.stats.AdServicesLogger;
-import com.android.adservices.service.stats.TopicsEncryptionEpochComputationReportedStats;
 import com.android.adservices.service.topics.classifier.Classifier;
 import com.android.adservices.service.topics.classifier.ClassifierManager;
 import com.android.adservices.shared.util.Clock;
@@ -57,11 +50,9 @@ import com.google.common.collect.ImmutableList;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -69,7 +60,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -84,26 +74,16 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
     // TODO: (b/232807776) Replace below hardcoded taxonomy version and model version
     private static final long TAXONOMY_VERSION = 1L;
     private static final long MODEL_VERSION = 1L;
-    private static final long TEST_TOPICS_ENCRYPTION_START_TIMESTAMP = 100L;
-    private static final long TEST_TOPICS_ENCRYPTION_END_TIMESTAMP = 150L;
-    private static final long TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_START_TIMESTAMP = 200L;
-    private static final long TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_END_TIMESTAMP = 210L;
-    private static final int TEST_TOPICS_ENCRYPTION_LATENCY =
-            (int) (TEST_TOPICS_ENCRYPTION_END_TIMESTAMP - TEST_TOPICS_ENCRYPTION_START_TIMESTAMP);
-    private static final int TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_LATENCY =
-            (int) (TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_END_TIMESTAMP
-                    - TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_START_TIMESTAMP);
-
-    private DbHelper mDbHelper;
-    private TopicsDao mTopicsDao;
-    private EpochManager mEpochManager;
 
     @Mock private Classifier mMockClassifier;
     @Mock private Clock mMockClock;
     @Mock private ClassifierManager mClassifierManager;
-    @Mock private EncryptionManager mEncryptionManager;
     @Mock private Random mRandom;
     @Mock private AdServicesLogger mAdServicesLogger;
+
+    private DbHelper mDbHelper;
+    private TopicsDao mTopicsDao;
+    private EpochManager mEpochManager;
 
     @Before
     public void setup() {
@@ -118,7 +98,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         mFakeFlags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         // Erase all existing data.
@@ -224,7 +203,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         mFakeFlags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         Topic topic1 = Topic.create(/* topic */ 1, TAXONOMY_VERSION, MODEL_VERSION);
@@ -267,7 +245,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         mFakeFlags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         Topic topic1 = Topic.create(/* topic */ 1, TAXONOMY_VERSION, MODEL_VERSION);
@@ -299,7 +276,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         mFakeFlags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         // Note: we iterate over the appSdksUsageMap. For the test to be deterministic, we use
@@ -433,7 +409,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         mMockFlags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         // For table except CallerCanLearnTopicsContract, epoch to delete from is 7-3-1 = epoch 3
@@ -504,73 +479,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
-    public void testGarbageCollectOutdatedEpochData_encryptedTopicsTable() {
-        long currentEpochId = 7L;
-        int epochLookBackNumberForGarbageCollection = 3;
-
-        // Mock the flag to make test result deterministic
-        when(mMockFlags.getNumberOfEpochsToKeepInHistory())
-                .thenReturn(epochLookBackNumberForGarbageCollection);
-
-        EpochManager epochManager =
-                new EpochManager(
-                        mTopicsDao,
-                        mDbHelper,
-                        new Random(),
-                        mMockClassifier,
-                        mMockFlags,
-                        mMockClock,
-                        mClassifierManager,
-                        mEncryptionManager,
-                        mAdServicesLogger);
-
-        String app = "app";
-        String sdk = "sdk";
-        long epochId = 1L;
-        int topicId = 1;
-        int numberOfLookBackEpochs = 1;
-
-        Topic topic1 = Topic.create(topicId, TAXONOMY_VERSION, MODEL_VERSION);
-        EncryptedTopic encryptedTopic1 =
-                EncryptedTopic.create(
-                        topic1.toString().getBytes(StandardCharsets.UTF_8),
-                        "publicKey",
-                        "encapsulatedKey".getBytes(StandardCharsets.UTF_8));
-
-        // Handle ReturnedTopicContract
-        Map<Pair<String, String>, Topic> returnedAppSdkTopics = new HashMap<>();
-        returnedAppSdkTopics.put(Pair.create(app, sdk), topic1);
-
-        mTopicsDao.persistReturnedAppTopicsMap(epochId, returnedAppSdkTopics);
-        // Handle ReturnedEncryptedTopicContract
-        Map<Pair<String, String>, EncryptedTopic> encryptedTopics =
-                Map.of(Pair.create(app, sdk), encryptedTopic1);
-
-        mTopicsDao.persistReturnedAppEncryptedTopicsMap(epochId, encryptedTopics);
-
-        // When db flag is off for version 9.
-        when(mMockFlags.getEnableDatabaseSchemaVersion9()).thenReturn(false);
-        epochManager.garbageCollectOutdatedEpochData(7);
-        // Unencrypted table is cleared.
-        assertThat(mTopicsDao.retrieveReturnedTopics(epochId, numberOfLookBackEpochs)).isEmpty();
-        // Encrypted table is not cleared.
-        assertThat(
-                        mTopicsDao
-                                .retrieveReturnedEncryptedTopics(epochId, numberOfLookBackEpochs)
-                                .get(epochId))
-                .isEqualTo(encryptedTopics);
-
-        // When db flag is on for version 9.
-        when(mMockFlags.getEnableDatabaseSchemaVersion9()).thenReturn(true);
-        epochManager.garbageCollectOutdatedEpochData(currentEpochId);
-        // Unencrypted table is cleared.
-        assertThat(mTopicsDao.retrieveReturnedTopics(epochId, numberOfLookBackEpochs)).isEmpty();
-        // Encrypted table is cleared.
-        assertThat(mTopicsDao.retrieveReturnedEncryptedTopics(epochId, numberOfLookBackEpochs))
-                .isEmpty();
-    }
-
-    @Test
     public void testProcessEpoch() {
         // Create a new EpochManager that we can control the random generator.
         //
@@ -599,7 +507,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                                 mFakeFlags,
                                 mMockClock,
                                 mClassifierManager,
-                                mEncryptionManager,
                                 mAdServicesLogger));
         // Mock EpochManager for getCurrentEpochId()
         long epochId = 1L;
@@ -760,216 +667,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
-    public void testProcessEpoch_enableEncryptedTopics_encryptionSucceed() {
-        // Initializes the argumentCaptor to collect topics encryption metrics.
-        ArgumentCaptor<TopicsEncryptionEpochComputationReportedStats> argumentCaptor =
-                ArgumentCaptor.forClass(TopicsEncryptionEpochComputationReportedStats.class);
-        // Sets up the timestamps for topics encryption metrics logging.
-        when(mMockClock.currentTimeMillis()).thenReturn(
-                TEST_TOPICS_ENCRYPTION_START_TIMESTAMP,
-                TEST_TOPICS_ENCRYPTION_END_TIMESTAMP,
-                TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_START_TIMESTAMP,
-                TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_END_TIMESTAMP);
-        // Simplify the setup of epoch computation, to only test the effect of feature flag
-        // Mock the flag to make test result deterministic
-        EpochManager epochManager =
-                Mockito.spy(
-                        new EpochManager(
-                                mTopicsDao,
-                                mDbHelper,
-                                new Random(),
-                                mMockClassifier,
-                                mMockFlags,
-                                mMockClock,
-                                mClassifierManager,
-                                mEncryptionManager,
-                                mAdServicesLogger));
-
-        String sdk = "sdk";
-        long epochId = 1L;
-        int numberOfLookBackEpochs = 1;
-
-        Topic topic1 = Topic.create(/* topic */ 1, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic2 = Topic.create(/* topic */ 2, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic3 = Topic.create(/* topic */ 3, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic4 = Topic.create(/* topic */ 4, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic5 = Topic.create(/* topic */ 5, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic6 = Topic.create(/* topic */ 6, TAXONOMY_VERSION, MODEL_VERSION);
-        Map<String, List<Topic>> appClassificationTopicsMap = new HashMap<>();
-        appClassificationTopicsMap.put("app1", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-        appClassificationTopicsMap.put("app2", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-        appClassificationTopicsMap.put("app3", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-        appClassificationTopicsMap.put("app4", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-
-        List<Topic> topTopics = List.of(topic1, topic2, topic3, topic4, topic5, topic6);
-
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
-        when(mMockFlags.getTopicsNumberOfTopTopics())
-                .thenReturn(mFakeFlags.getTopicsNumberOfTopTopics());
-        when(mMockFlags.getTopicsNumberOfRandomTopics())
-                .thenReturn(mFakeFlags.getTopicsNumberOfRandomTopics());
-        doReturn(epochId).when(epochManager).getCurrentEpochId();
-
-        mTopicsDao.recordUsageHistory(epochId, "app1", sdk);
-        mTopicsDao.recordUsageHistory(epochId, "app2", sdk);
-        mTopicsDao.recordUsageHistory(epochId, "app3", sdk);
-        mTopicsDao.recordUsageHistory(epochId, "app4", sdk);
-        when(mMockClassifier.classify(any())).thenReturn(appClassificationTopicsMap);
-        when(mMockClassifier.getTopTopics(
-                        appClassificationTopicsMap,
-                        mFakeFlags.getTopicsNumberOfTopTopics(),
-                        mFakeFlags.getTopicsNumberOfRandomTopics()))
-                .thenReturn(topTopics);
-
-        // Mock for encryption data.
-        EncryptedTopic expectedEncryptedTopic =
-                EncryptedTopic.create(new byte[] {}, "", new byte[] {});
-        when(mEncryptionManager.encryptTopic(any(), any()))
-                .thenReturn(Optional.of(expectedEncryptedTopic));
-
-        // Mock encryption db, feature and metrics flag.
-        when(mMockFlags.getTopicsEncryptionEnabled()).thenReturn(true);
-        when(mMockFlags.getEnableDatabaseSchemaVersion9()).thenReturn(true);
-        when(mMockFlags.getTopicsEncryptionMetricsEnabled()).thenReturn(true);
-
-        epochManager.processEpoch();
-
-        // ReturnedEncryptedTopics table should not be empty when feature is enabled.
-        assertThat(
-                        mTopicsDao
-                                .retrieveReturnedEncryptedTopics(epochId, numberOfLookBackEpochs)
-                                .get(epochId))
-                .isNotEmpty();
-        assertThat(
-                        mTopicsDao
-                                .retrieveReturnedEncryptedTopics(epochId, numberOfLookBackEpochs)
-                                .get(epochId))
-                .containsEntry(Pair.create("app1", sdk), expectedEncryptedTopic);
-        assertThat(
-                mTopicsDao
-                        .retrieveReturnedEncryptedTopics(epochId, numberOfLookBackEpochs)
-                        .get(epochId))
-                .containsEntry(Pair.create("app2", sdk), expectedEncryptedTopic);
-
-        // Verifies the topics encryption metrics are logged correctly.
-        verify(mAdServicesLogger)
-                .logTopicsEncryptionEpochComputationReportedStats(argumentCaptor.capture());
-        TopicsEncryptionEpochComputationReportedStats stats = argumentCaptor.getValue();
-        assertThat(stats.getCountOfTopicsBeforeEncryption()).isEqualTo(4);
-        assertThat(stats.getCountOfEmptyEncryptedTopics()).isEqualTo(0);
-        assertThat(stats.getCountOfEncryptedTopics()).isEqualTo(4);
-        assertThat(stats.getLatencyOfWholeEncryptionProcessMs())
-                .isEqualTo(TEST_TOPICS_ENCRYPTION_LATENCY);
-        assertThat(stats.getLatencyOfEncryptionPerTopicMs())
-                .isEqualTo(TEST_TOPICS_ENCRYPTION_LATENCY / 4);
-        assertThat(stats.getLatencyOfPersistingEncryptedTopicsToDbMs())
-                .isEqualTo(TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_LATENCY);
-    }
-
-    @Test
-    @ExpectErrorLogUtilCall(
-            ppapiName = AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__TOPICS,
-            errorCode = AD_SERVICES_ERROR_REPORTED__ERROR_CODE__TOPICS_ENCRYPTION_FAILURE,
-            times = 3)
-    public void testProcessEpoch_enableEncryptedTopics_encryptionFailed() {
-        // Initializes the argumentCaptor to collect topics encryption metrics.
-        ArgumentCaptor<TopicsEncryptionEpochComputationReportedStats> argumentCaptor =
-                ArgumentCaptor.forClass(TopicsEncryptionEpochComputationReportedStats.class);
-        // Sets up the timestamps for topics encryption metrics logging.
-        when(mMockClock.currentTimeMillis()).thenReturn(
-                TEST_TOPICS_ENCRYPTION_START_TIMESTAMP,
-                TEST_TOPICS_ENCRYPTION_END_TIMESTAMP,
-                TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_START_TIMESTAMP,
-                TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_END_TIMESTAMP);
-        // Simplify the setup of epoch computation, to only test the effect of feature flag
-        // Mock the flag to make test result deterministic
-        EpochManager epochManager =
-                Mockito.spy(
-                        new EpochManager(
-                                mTopicsDao,
-                                mDbHelper,
-                                new Random(),
-                                mMockClassifier,
-                                mMockFlags,
-                                mMockClock,
-                                mClassifierManager,
-                                mEncryptionManager,
-                                mAdServicesLogger));
-
-        String sdk = "sdk";
-        long epochId = 1L;
-        int numberOfLookBackEpochs = 1;
-
-        Topic topic1 = Topic.create(/* topic */ 1, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic2 = Topic.create(/* topic */ 2, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic3 = Topic.create(/* topic */ 3, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic4 = Topic.create(/* topic */ 4, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic5 = Topic.create(/* topic */ 5, TAXONOMY_VERSION, MODEL_VERSION);
-        Topic topic6 = Topic.create(/* topic */ 6, TAXONOMY_VERSION, MODEL_VERSION);
-        Map<String, List<Topic>> appClassificationTopicsMap = new HashMap<>();
-        appClassificationTopicsMap.put("app1", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-        appClassificationTopicsMap.put("app2", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-        appClassificationTopicsMap.put("app3", createTopics(Arrays.asList(1, 2, 3, 4, 5, 6)));
-
-        List<Topic> topTopics = List.of(topic1, topic2, topic3, topic4, topic5, topic6);
-
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
-        when(mMockFlags.getTopicsNumberOfTopTopics())
-                .thenReturn(mFakeFlags.getTopicsNumberOfTopTopics());
-        when(mMockFlags.getTopicsNumberOfRandomTopics())
-                .thenReturn(mFakeFlags.getTopicsNumberOfRandomTopics());
-        doReturn(epochId).when(epochManager).getCurrentEpochId();
-
-        mTopicsDao.recordUsageHistory(epochId, "app1", sdk);
-        mTopicsDao.recordUsageHistory(epochId, "app2", sdk);
-        mTopicsDao.recordUsageHistory(epochId, "app3", sdk);
-        when(mMockClassifier.classify(any())).thenReturn(appClassificationTopicsMap);
-        when(mMockClassifier.getTopTopics(
-                        appClassificationTopicsMap,
-                        mFakeFlags.getTopicsNumberOfTopTopics(),
-                        mFakeFlags.getTopicsNumberOfRandomTopics()))
-                .thenReturn(topTopics);
-
-        // Mock for encryption data.
-        when(mEncryptionManager.encryptTopic(any(), any()))
-                .thenReturn(Optional.empty());
-
-        // Mock encryption db, feature and metrics flag.
-        when(mMockFlags.getTopicsEncryptionEnabled()).thenReturn(true);
-        when(mMockFlags.getEnableDatabaseSchemaVersion9()).thenReturn(true);
-        when(mMockFlags.getTopicsEncryptionMetricsEnabled()).thenReturn(true);
-
-        epochManager.processEpoch();
-
-        // ReturnedEncryptedTopics table should be empty when encryption failed.
-        assertThat(
-                mTopicsDao
-                        .retrieveReturnedEncryptedTopics(epochId, numberOfLookBackEpochs)
-                        .get(epochId))
-                .isNull();
-
-        // Verifies the topics encryption metrics are logged correctly.
-        verify(mAdServicesLogger)
-                .logTopicsEncryptionEpochComputationReportedStats(argumentCaptor.capture());
-        TopicsEncryptionEpochComputationReportedStats stats = argumentCaptor.getValue();
-        assertThat(stats.getCountOfTopicsBeforeEncryption()).isEqualTo(3);
-        assertThat(stats.getCountOfEmptyEncryptedTopics()).isEqualTo(3);
-        assertThat(stats.getCountOfEncryptedTopics()).isEqualTo(0);
-        assertThat(stats.getLatencyOfWholeEncryptionProcessMs())
-                .isEqualTo(TEST_TOPICS_ENCRYPTION_LATENCY);
-        assertThat(stats.getLatencyOfEncryptionPerTopicMs())
-                .isEqualTo(TEST_TOPICS_ENCRYPTION_LATENCY / 3);
-        assertThat(stats.getLatencyOfPersistingEncryptedTopicsToDbMs())
-                .isEqualTo(TEST_PERSIST_ENCRYPTED_TOPICS_TO_DB_LATENCY);
-    }
-
-    @Test
-    public void testDump() throws Exception {
-        // Trigger the dump to verify no crash
-        dump(pw -> mEpochManager.dump(pw, new String[] {}));
-    }
-
-    @Test
     public void testComputeEpoch_emptyTopTopics() {
         // Create a new EpochManager that we can control the random generator.
         TopicsDao topicsDao = Mockito.spy(new TopicsDao(mDbHelper));
@@ -984,7 +681,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                                 mFakeFlags,
                                 mMockClock,
                                 mClassifierManager,
-                                mEncryptionManager,
                                 mAdServicesLogger));
 
         // To mimic the scenario that there was no usage in last epoch.
@@ -1187,7 +883,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         flags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         // Mock clock so that:
@@ -1342,7 +1037,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                         mMockFlags,
                         mMockClock,
                         mClassifierManager,
-                        mEncryptionManager,
                         mAdServicesLogger);
 
         // The first random double is 0.1, it's smaller than 0.595,
@@ -1424,7 +1118,6 @@ public final class EpochManagerTest extends AdServicesExtendedMockitoTestCase {
                 mMockFlags,
                 mMockClock,
                 mClassifierManager,
-                mEncryptionManager,
                 mAdServicesLogger);
     }
 }

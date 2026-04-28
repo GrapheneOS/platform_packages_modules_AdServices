@@ -45,7 +45,6 @@ import com.android.adservices.data.configdelivery.ArgonConfigurationManager;
 import com.android.adservices.service.common.FledgeMaintenanceTasksWorker;
 import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.signals.SignalsMaintenanceTasksWorker;
-import com.android.adservices.service.topics.CacheManager;
 import com.android.adservices.service.topics.EpochManager;
 import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.shared.testing.JobServiceLoggingCallback;
@@ -82,10 +81,9 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
     @Spy private MaintenanceJobService mSpyMaintenanceJobService;
 
-    // Mock EpochManager and CacheManager as the methods called are tested in corresponding
+    // Mock EpochManager as the methods called are tested in corresponding
     // unit test. In this test, only verify whether specific method is initiated.
     @Mock private EpochManager mMockEpochManager;
-    @Mock private CacheManager mMockCacheManager;
     @Mock private JobParameters mMockJobParameters;
     @Mock private JobScheduler mMockJobScheduler;
     @Mock private PackageManager mPackageManagerMock;

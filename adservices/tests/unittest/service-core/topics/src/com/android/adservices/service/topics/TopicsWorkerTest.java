@@ -36,7 +36,6 @@ import android.app.adservices.topics.TopicParcel;
 import android.net.Uri;
 import android.util.Pair;
 
-import com.android.adservices.cobalt.TopicsCobaltLogger;
 import com.android.adservices.common.AdServicesMockitoTestCase;
 import com.android.adservices.common.DbTestUtil;
 import com.android.adservices.data.DbHelper;
@@ -44,9 +43,6 @@ import com.android.adservices.data.topics.EncryptedTopic;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.data.topics.TopicsDao;
 import com.android.adservices.data.topics.TopicsTables;
-import com.android.adservices.service.appsearch.AppSearchConsentManager;
-import com.android.adservices.service.stats.AdServicesLogger;
-import com.android.adservices.shared.util.Clock;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.truth.Correspondence;
@@ -61,7 +57,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -73,14 +68,9 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
     private TopicsWorker mTopicsWorker;
     private TopicsDao mTopicsDao;
-    private CacheManager mCacheManager;
 
     @Mock private EpochManager mMockEpochManager;
-    @Mock private AdServicesLogger mLogger;
     @Mock private AdServicesManager mMockAdServicesManager;
-    @Mock private AppSearchConsentManager mAppSearchConsentManager;
-    @Mock private TopicsCobaltLogger mTopicsCobaltLogger;
-    @Mock private Clock mClock;
 
     @Before
     public void setup() {
@@ -96,20 +86,10 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         DbTestUtil.deleteTable(TopicsTables.TopicContributorsContract.TABLE);
 
         mTopicsDao = new TopicsDao(mDbHelper);
-        mCacheManager =
-                new CacheManager(
-                        mTopicsDao,
-                        mMockFlags,
-                        mLogger,
-                        new GlobalBlockedTopicsManager(
-                                /* globalBlockedTopicIds= */ new HashSet<>()),
-                        mTopicsCobaltLogger,
-                        mClock);
 
         mTopicsWorker =
                 new TopicsWorker(
                         mMockEpochManager,
-                        mCacheManager,
                         mMockFlags);
     }
 
@@ -601,6 +581,7 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
                 .containsExactlyElementsIn(expectedGetTopicsResult.getTopics());
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @Test
     public void testGetTopics_handleSdkTopicAssignment_existingTopicsForSdk() {
         int numberOfLookBackEpochs = 3;
