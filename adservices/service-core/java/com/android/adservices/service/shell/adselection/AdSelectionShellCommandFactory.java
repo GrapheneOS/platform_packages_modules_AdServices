@@ -32,7 +32,7 @@ import com.android.adservices.data.customaudience.CustomAudienceDatabase;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
+import com.android.adservices.service.adselection.AppInstallAdFiltererImpl;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
 import com.android.adservices.service.adselection.AuctionServerPayloadMetricsStrategyDisabled;
@@ -143,11 +143,8 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
                         flags.getFledgeCustomAudienceActiveTimeWindowInMs(),
                         flags.getFledgeAuctionServerEnableAdFilterInGetAdSelectionData(),
                         flags.getProtectedSignalsPeriodicEncodingEnabled(),
-                        new AdFilteringFeatureFactory(
-                                        sharedStorageDatabase.appInstallDao(),
-                                        sharedStorageDatabase.frequencyCapDao(),
-                                        flags)
-                                .getAppInstallAdFilterer(),
+                        new AppInstallAdFiltererImpl(
+                                sharedStorageDatabase.appInstallDao(), Clock.systemUTC()),
                         compressedBuyerInputCreatorFactory);
         AdSelectionDatabase adSelectionDatabase = AdSelectionDatabase.getInstance();
         ConsentedDebugConfigurationDao consentedDebugConfigurationDao =

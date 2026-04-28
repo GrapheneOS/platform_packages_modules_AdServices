@@ -25,15 +25,12 @@ import androidx.annotation.RequiresApi;
 import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.data.adselection.AdSelectionServerDatabase;
 import com.android.adservices.data.adselection.AppInstallDao;
-import com.android.adservices.data.adselection.FrequencyCapDao;
 import com.android.adservices.data.adselection.SharedStorageDatabase;
 import com.android.adservices.data.customaudience.CustomAudienceDatabase;
 import com.android.adservices.data.measurement.DatastoreManager;
 import com.android.adservices.data.measurement.DatastoreManagerFactory;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.DebugFlags;
-import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.common.DatabaseClearer;
 import com.android.adservices.service.devapi.DevSessionController;
 import com.android.adservices.service.devapi.DevSessionControllerImpl;
@@ -81,18 +78,13 @@ public final class AdServicesApiShellCommandFactory implements ShellCommandFacto
 
     public static ShellCommandFactory getInstance() {
         AppInstallDao appInstallDao = SharedStorageDatabase.getInstance().appInstallDao();
-        FrequencyCapDao frequencyCapDao = SharedStorageDatabase.getInstance().frequencyCapDao();
         DatastoreManager datastoreManager = DatastoreManagerFactory.getDatastoreManager();
         return new AdServicesApiShellCommandFactory(
                 new DevSessionControllerImpl(
                         new DatabaseClearer(
                                 CustomAudienceDatabase.getInstance().customAudienceDao(),
                                 SharedStorageDatabase.getInstance().appInstallDao(),
-                                new AdFilteringFeatureFactory(
-                                                appInstallDao,
-                                                frequencyCapDao,
-                                                FlagsFactory.getFlags())
-                                        .getFrequencyCapDataClearer(),
+                                null,
                                 ProtectedSignalsDatabase.getInstance().protectedSignalsDao(),
                                 ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
                                 datastoreManager,

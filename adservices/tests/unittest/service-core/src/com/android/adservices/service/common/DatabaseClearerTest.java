@@ -32,8 +32,7 @@ import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.measurement.DatastoreManager;
 import com.android.adservices.data.signals.EncodedPayloadDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
+import com.android.adservices.service.adselection.FrequencyCapDataClearer;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
@@ -55,6 +54,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
     @Mock private ProtectedSignalsDao mProtectedSignalsDao;
     @Mock private DatastoreManager mDatastoreManager;
     @Mock private ProtectedServersEncryptionConfigDao mProtectedServersEncryptionConfigDao;
+    @Mock private FrequencyCapDataClearer mFrequencyCapDataClearer;
     private DatabaseClearer mDatabaseClearer;
 
     @Before
@@ -65,16 +65,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
                 new DatabaseClearer(
                         mCustomAudienceDao,
                         mAppInstallDao,
-                        new AdFilteringFeatureFactory(
-                                        mAppInstallDao,
-                                        mFrequencyCapDao,
-                                        new Flags() {
-                                            @Override
-                                            public boolean getFledgeFrequencyCapFilteringEnabled() {
-                                                return true;
-                                            }
-                                        })
-                                .getFrequencyCapDataClearer(),
+                        mFrequencyCapDataClearer,
                         mProtectedSignalsDao,
                         mEncodedPayloadDao,
                         mDatastoreManager,
@@ -85,6 +76,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
     @Test
     public void testDeleteProtectedAudienceAppSignalsAndEncryptionConfigData_success()
             throws Exception {
+        when(mFrequencyCapDataClearer.clear()).thenReturn(0);
         ListenableFuture<Void> future =
                 mDatabaseClearer.deleteProtectedAudienceAppSignalsAndEncryptionConfigData(
                         /* deleteCustomAudienceUpdate= */ true,
@@ -95,7 +87,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
         future.get(); // Wait for the future to complete
 
         verify(mCustomAudienceDao, times(1)).deleteAllCustomAudienceData(true);
-        verify(mFrequencyCapDao, times(1)).deleteAllHistogramData();
+        verify(mFrequencyCapDataClearer, times(1)).clear();
         verify(mAppInstallDao, times(1)).deleteAllAppInstallData();
         verify(mProtectedSignalsDao, times(1)).deleteAllSignals();
         verify(mEncodedPayloadDao, times(1)).deleteAllEncodedPayloads();
@@ -105,6 +97,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
     @Test
     public void
             testDeleteProtectedAudienceAppSignalsAndEncryptionConfigData_customAudienceDaoFails() {
+        when(mFrequencyCapDataClearer.clear()).thenReturn(0);
         doThrow(new RuntimeException("Custom Audience DAO failed"))
                 .when(mCustomAudienceDao)
                 .deleteAllCustomAudienceData(true);
@@ -122,9 +115,9 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
     @Test
     public void
             testDeleteProtectedAudienceAppSignalsAndEncryptionConfigData_frequencyCapDaoFails() {
-        doThrow(new RuntimeException("Frequency Cap DAO failed"))
-                .when(mFrequencyCapDao)
-                .deleteAllHistogramData();
+        doThrow(new RuntimeException("Frequency Cap Data Clearer failed"))
+                .when(mFrequencyCapDataClearer)
+                .clear();
 
         ListenableFuture<Void> future =
                 mDatabaseClearer.deleteProtectedAudienceAppSignalsAndEncryptionConfigData(
@@ -138,6 +131,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
 
     @Test
     public void testDeleteProtectedAudienceAppSignalsAndEncryptionConfigData_appInstallDaoFails() {
+        when(mFrequencyCapDataClearer.clear()).thenReturn(0);
         doThrow(new RuntimeException("App Install DAO failed"))
                 .when(mAppInstallDao)
                 .deleteAllAppInstallData();
@@ -155,6 +149,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
     @Test
     public void
             testDeleteProtectedAudienceAppSignalsAndEncryptionConfigData_protectedSignalsDaoFails() {
+        when(mFrequencyCapDataClearer.clear()).thenReturn(0);
         doThrow(new RuntimeException("Protected Signals DAO failed"))
                 .when(mProtectedSignalsDao)
                 .deleteAllSignals();
@@ -171,6 +166,7 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
 
     @Test
     public void testDeleteProtectedAudienceAppSignalsAndEncryptionConfigData_encryptionDaoFails() {
+        when(mFrequencyCapDataClearer.clear()).thenReturn(0);
         doThrow(new RuntimeException("Encryption Config DAO failed"))
                 .when(mProtectedServersEncryptionConfigDao)
                 .deleteAllEncryptionKeys();
@@ -190,9 +186,9 @@ public final class DatabaseClearerTest extends AdServicesMockitoTestCase {
         doThrow(new RuntimeException("Custom Audience DAO failed"))
                 .when(mCustomAudienceDao)
                 .deleteAllCustomAudienceData(true);
-        doThrow(new RuntimeException("Frequency Cap DAO failed"))
-                .when(mFrequencyCapDao)
-                .deleteAllHistogramData();
+        doThrow(new RuntimeException("Frequency Cap Data Clearer failed"))
+                .when(mFrequencyCapDataClearer)
+                .clear();
         doThrow(new RuntimeException("App Install DAO failed"))
                 .when(mAppInstallDao)
                 .deleteAllAppInstallData();

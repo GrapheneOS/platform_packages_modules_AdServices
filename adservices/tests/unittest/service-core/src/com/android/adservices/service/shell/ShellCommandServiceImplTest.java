@@ -42,7 +42,6 @@ import com.android.adservices.data.adselection.AdSelectionDatabase;
 import com.android.adservices.data.adselection.AdSelectionEntryDao;
 import com.android.adservices.data.adselection.AppInstallDao;
 import com.android.adservices.data.adselection.ConsentedDebugConfigurationDao;
-import com.android.adservices.data.adselection.FrequencyCapDao;
 import com.android.adservices.data.adselection.SharedStorageDatabase;
 import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.customaudience.CustomAudienceDatabase;
@@ -52,7 +51,7 @@ import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
+import com.android.adservices.service.adselection.AppInstallAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
 import com.android.adservices.service.adselection.AuctionServerPayloadMetricsStrategyDisabled;
@@ -131,10 +130,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                 Room.inMemoryDatabaseBuilder(mContext, SharedStorageDatabase.class)
                         .build()
                         .appInstallDao();
-        FrequencyCapDao frequencyCapDao =
-                Room.inMemoryDatabaseBuilder(mContext, SharedStorageDatabase.class)
-                        .build()
-                        .frequencyCapDao();
         ConsentedDebugConfigurationDao consentedDebugConfigurationDao =
                 Room.inMemoryDatabaseBuilder(mContext, AdSelectionDatabase.class)
                         .build()
@@ -180,8 +175,7 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                         mFakeFlags.getFledgeCustomAudienceActiveTimeWindowInMs(),
                         mFakeFlags.getFledgeAuctionServerEnableAdFilterInGetAdSelectionData(),
                         mFakeFlags.getProtectedSignalsPeriodicEncodingEnabled(),
-                        new AdFilteringFeatureFactory(appInstallDao, frequencyCapDao, mFakeFlags)
-                                .getAppInstallAdFilterer(),
+                        new AppInstallAdFiltererNoOpImpl(),
                         mMockCompressedBuyerInputCreatorFactory);
         ConsentedDebugConfigurationGenerator consentedDebugConfigurationGenerator =
                 new ConsentedDebugConfigurationGeneratorFactory(

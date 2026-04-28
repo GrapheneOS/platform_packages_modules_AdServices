@@ -56,7 +56,6 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.SharedStorageDatabase;
 import com.android.adservices.data.common.DBAdData;
 import com.android.adservices.data.customaudience.AdDataConversionStrategy;
 import com.android.adservices.data.customaudience.AdDataConversionStrategyFactory;
@@ -71,11 +70,12 @@ import com.android.adservices.data.customaudience.DBTrustedBiddingData;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.common.AdRenderIdValidator;
 import com.android.adservices.service.common.AdTechIdentifierValidator;
 import com.android.adservices.service.common.FledgeAuthorizationFilter;
 import com.android.adservices.service.common.FrequencyCapAdDataValidator;
+import com.android.adservices.service.common.FrequencyCapAdDataValidatorImpl;
+import com.android.adservices.service.common.FrequencyCapAdDataValidatorNoOpImpl;
 import com.android.adservices.service.common.JsonValidator;
 import com.android.adservices.service.common.httpclient.AdServicesHttpClientRequest;
 import com.android.adservices.service.common.httpclient.AdServicesHttpClientResponse;
@@ -266,11 +266,9 @@ public final class ScheduledUpdatesHandler {
                 Clock.systemUTC(),
                 AdServicesExecutors.getBackgroundExecutor(),
                 AdServicesExecutors.getLightWeightExecutor(),
-                new AdFilteringFeatureFactory(
-                                SharedStorageDatabase.getInstance().appInstallDao(),
-                                SharedStorageDatabase.getInstance().frequencyCapDao(),
-                                FlagsFactory.getFlags())
-                        .getFrequencyCapAdDataValidator(),
+                FlagsFactory.getFlags().getFledgeFrequencyCapFilteringEnabled()
+                        ? new FrequencyCapAdDataValidatorImpl()
+                        : new FrequencyCapAdDataValidatorNoOpImpl(),
                 AdRenderIdValidator.createInstance(FlagsFactory.getFlags()),
                 AdDataConversionStrategyFactory.getAdDataConversionStrategy(
                         FlagsFactory.getFlags().getFledgeFrequencyCapFilteringEnabled(),

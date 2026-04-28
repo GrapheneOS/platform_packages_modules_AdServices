@@ -98,39 +98,6 @@
 
     <issue
         id="NewApi"
-        message="Call requires API level 31 (current min is 30): `getScriptStrategy`"
-        errorLine1="                        debugReporting.getScriptStrategy(),"
-        errorLine2="                                       ~~~~~~~~~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/adselection/AdBidGeneratorImpl.java"
-            line="139"
-            column="40"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 31 (current min is 30): `isEnabled`"
-        errorLine1="        mDebugReportingEnabled = debugReporting.isEnabled();"
-        errorLine2="                                                ~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/adselection/AdBidGeneratorImpl.java"
-            line="150"
-            column="49"/>
-    </issue>
-
-    <issue
-        id="NewApi"
-        message="Call requires API level 31 (current min is 30): `isEnabled`"
-        errorLine1="        mDebugReportingEnabled = debugReporting.isEnabled();"
-        errorLine2="                                                ~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/adselection/AdBidGeneratorImpl.java"
-            line="193"
-            column="49"/>
-    </issue>
-
-    <issue
-        id="NewApi"
         message="Call requires API level 31 (current min is 30): `isEnabled`"
         errorLine1="        mDebugReportingEnabled = debugReporting.isEnabled();"
         errorLine2="                                                ~~~~~~~~~">
@@ -1161,28 +1128,6 @@
             file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/common/FledgeAllowListsFilter.java"
             line="108"
             column="51"/>
-    </issue>
-
-    <issue
-        id="VisibleForTests"
-        message="This method should only be accessed from tests or within private scope"
-        errorLine1="            throw new IllegalStateException(ERROR_NO_VALID_BIDS_OR_CONTEXTUAL_ADS_FOR_SCORING);"
-        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/adselection/OnDeviceAdSelectionRunner.java"
-            line="481"
-            column="45"/>
-    </issue>
-
-    <issue
-        id="VisibleForTests"
-        message="This method should only be accessed from tests or within private scope"
-        errorLine1="            throw new IllegalStateException(ERROR_NO_WINNING_AD_FOUND);"
-        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/adselection/OnDeviceAdSelectionRunner.java"
-            line="533"
-            column="45"/>
     </issue>
 
     <issue
