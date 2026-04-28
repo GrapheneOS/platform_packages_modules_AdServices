@@ -16,14 +16,13 @@
 
 package com.android.adservices.service.adselection;
 
-import static com.android.adservices.service.adselection.AdSelectionScriptEngine.NUM_BITS_STOCHASTIC_ROUNDING;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 import org.junit.Test;
 
 public class AdCostTest {
+    private static final int NUM_BITS_STOCHASTIC_ROUNDING = 8;
     private static final AdCost AD_COST = new AdCost(1.0, NUM_BITS_STOCHASTIC_ROUNDING);
 
     @Test

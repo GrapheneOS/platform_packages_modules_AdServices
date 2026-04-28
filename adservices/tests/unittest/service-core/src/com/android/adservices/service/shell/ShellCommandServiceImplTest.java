@@ -24,7 +24,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import android.adservices.customaudience.CustomAudienceFixture;
 import android.adservices.shell.IShellCommandCallback;
@@ -54,11 +53,7 @@ import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.adselection.AppInstallAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
-import com.android.adservices.service.adselection.AuctionServerPayloadMetricsStrategyDisabled;
 import com.android.adservices.service.adselection.BuyerInputGenerator;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorFactory;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorHelper;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorNoOptimizations;
 import com.android.adservices.service.adselection.FrequencyCapAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
@@ -73,11 +68,9 @@ import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
 import com.android.adservices.service.signals.SignalsProviderAndArgumentFactory;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.CustomAudienceLoggerFactory;
-import com.android.adservices.service.stats.GetAdSelectionDataApiCalledStats;
 import com.android.adservices.service.stats.ShellCommandStats;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
-import com.android.adservices.shared.testing.BooleanSyncCallback;
 import com.android.adservices.shared.testing.concurrency.OnResultSyncCallback;
 import com.android.adservices.shared.testing.concurrency.ResultSyncCallback;
 
@@ -88,7 +81,6 @@ import org.junit.Test;
 import org.mockito.Mock;
 
 import java.io.PrintWriter;
-import java.time.Clock;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -104,7 +96,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                     ShellCommandStats.RESULT_SUCCESS, ShellCommandStats.COMMAND_ECHO);
 
     @Mock private AdServicesLogger mAdServicesLogger;
-    @Mock private CompressedBuyerInputCreatorFactory mMockCompressedBuyerInputCreatorFactory;
     @Mock private PeriodicEncodingJobRunner mEncodingJobRunner;
     @Mock private EncoderLogicHandler mEncoderLogicHandler;
     @Mock private EncodingExecutionLogHelper mEncodingExecutionLogHelper;
@@ -154,19 +145,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                 AuctionServerDataCompressorFactory.getDataCompressor(
                         mFakeFlags.getFledgeAuctionServerCompressionAlgorithmVersion());
 
-        CompressedBuyerInputCreatorHelper helper =
-                new CompressedBuyerInputCreatorHelper(
-                        new AuctionServerPayloadMetricsStrategyDisabled(),
-                        /* pasExtendedMetricsEnabled= */ false,
-                        /* omitAdsEnabled= */ false);
-        when(mMockCompressedBuyerInputCreatorFactory.createCompressedBuyerInputCreator(
-                        any(), any()))
-                .thenReturn(
-                        new CompressedBuyerInputCreatorNoOptimizations(
-                                helper,
-                                auctionServerDataCompressor,
-                                Clock.systemUTC(),
-                                GetAdSelectionDataApiCalledStats.builder()));
         BuyerInputGenerator buyerInputGenerator =
                 new BuyerInputGenerator(
                         new FrequencyCapAdFiltererNoOpImpl(),
@@ -175,8 +153,7 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                         mFakeFlags.getFledgeCustomAudienceActiveTimeWindowInMs(),
                         mFakeFlags.getFledgeAuctionServerEnableAdFilterInGetAdSelectionData(),
                         mFakeFlags.getProtectedSignalsPeriodicEncodingEnabled(),
-                        new AppInstallAdFiltererNoOpImpl(),
-                        mMockCompressedBuyerInputCreatorFactory);
+                        new AppInstallAdFiltererNoOpImpl());
         ConsentedDebugConfigurationGenerator consentedDebugConfigurationGenerator =
                 new ConsentedDebugConfigurationGeneratorFactory(
                                 CONSENTED_DEBUG_CLI_ENABLED, consentedDebugConfigurationDao)
@@ -336,7 +313,8 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
     public void testRunShellCommand_commandTimesOut() throws Exception {
         String commandPrefix = "prefix";
         AtomicReference<Thread> commandThreadRef = new AtomicReference<>();
-        BooleanSyncCallback commandInterruptedCallback = new BooleanSyncCallback();
+        com.android.adservices.shared.testing.BooleanSyncCallback commandInterruptedCallback =
+                new com.android.adservices.shared.testing.BooleanSyncCallback();
 
         ShellCommand shellCommand =
                 new ShellCommand() {
@@ -349,7 +327,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                             sleepOnly(Long.MAX_VALUE, "Sleeping forever (or until interrupted...)");
                             commandInterruptedCallback.injectResult(false);
                         } catch (InterruptedException e) {
-                            mLog.v("Little Suzie woke up: %s", currentThread.getName());
                             commandInterruptedCallback.injectResult(true);
                         }
                         return SUCCESSFUL_CMD;

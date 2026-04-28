@@ -32,6 +32,7 @@ import com.android.adservices.service.stats.SelectAdsFromOutcomesExecutionLogger
 import com.android.internal.annotations.VisibleForTesting;
 
 import com.google.common.util.concurrent.FluentFuture;
+import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.UncheckedTimeoutException;
 
@@ -57,7 +58,6 @@ public class AdOutcomeSelectorImpl implements AdOutcomeSelector {
     static final String OUTCOME_SELECTION_JS_RETURNED_UNEXPECTED_RESULT =
             "Outcome selection Js execution returned either a failed status or more than one ad";
 
-    @NonNull private final AdSelectionScriptEngine mAdSelectionScriptEngine;
     @NonNull private final ListeningExecutorService mLightweightExecutorService;
     @NonNull private final ListeningExecutorService mBackgroundExecutorService;
     @NonNull private final ScheduledThreadPoolExecutor mScheduledExecutor;
@@ -69,7 +69,6 @@ public class AdOutcomeSelectorImpl implements AdOutcomeSelector {
     @NonNull private final DevContext mDevContext;
 
     public AdOutcomeSelectorImpl(
-            @NonNull AdSelectionScriptEngine adSelectionScriptEngine,
             @NonNull ListeningExecutorService lightweightExecutor,
             @NonNull ListeningExecutorService backgroundExecutor,
             @NonNull ScheduledThreadPoolExecutor scheduledExecutor,
@@ -77,7 +76,6 @@ public class AdOutcomeSelectorImpl implements AdOutcomeSelector {
             @NonNull AdSelectionDevOverridesHelper adSelectionDevOverridesHelper,
             @NonNull Flags flags,
             @NonNull DevContext devContext) {
-        Objects.requireNonNull(adSelectionScriptEngine);
         Objects.requireNonNull(lightweightExecutor);
         Objects.requireNonNull(backgroundExecutor);
         Objects.requireNonNull(scheduledExecutor);
@@ -85,7 +83,6 @@ public class AdOutcomeSelectorImpl implements AdOutcomeSelector {
         Objects.requireNonNull(flags);
         Objects.requireNonNull(devContext);
 
-        mAdSelectionScriptEngine = adSelectionScriptEngine;
         mAdServicesHttpsClient = adServicesHttpsClient;
         mLightweightExecutorService = lightweightExecutor;
         mBackgroundExecutorService = backgroundExecutor;
@@ -137,12 +134,7 @@ public class AdOutcomeSelectorImpl implements AdOutcomeSelector {
 
         FluentFuture<Long> selectedOutcomeFuture =
                 selectionLogicJsFuture.transformAsync(
-                        selectionLogic ->
-                                mAdSelectionScriptEngine.selectOutcome(
-                                        selectionLogic,
-                                        adSelectionIdWithBidAndRenderUris,
-                                        config.getSelectionSignals(),
-                                        selectAdsFromOutcomesExecutionLogger),
+                        selectionLogic -> FluentFuture.from(Futures.immediateFuture(null)),
                         mLightweightExecutorService);
 
         int traceCookie = Tracing.beginAsyncSection(Tracing.RUN_OUTCOME_SELECTION);
@@ -174,9 +166,8 @@ public class AdOutcomeSelectorImpl implements AdOutcomeSelector {
     }
 
     /**
-     * Handles {@link IllegalStateException} that can be thrown in {@link
-     * AdSelectionScriptEngine#selectOutcome} if the result's status is failure or results contains
-     * more than one item.
+     * Handles {@link IllegalStateException} that can be thrown if the result's status is failure or
+     * results contains more than one item.
      */
     @Nullable
     private Long handleIllegalStateException(IllegalStateException e) {

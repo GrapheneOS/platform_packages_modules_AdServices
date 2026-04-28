@@ -45,7 +45,6 @@ import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.BuyerInputGenerator;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorFactory;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.common.AppManifestConfigHelper;
 import com.android.adservices.service.customaudience.BackgroundFetchRunner;
@@ -111,7 +110,6 @@ public final class AdServicesShellCommandHandlerTest extends AdServicesExtendedM
     @Mock private Clock mClock;
     @Mock private BuyerInputGenerator mBuyerInputGenerator;
     @Mock private AuctionServerDataCompressor mAuctionServerDataCompressor;
-    @Mock private CompressedBuyerInputCreatorFactory mMockCompressedBuyerInputCreatorFactory;
     @Mock private PeriodicEncodingJobRunner mEncodingJobRunner;
     @Mock private EncoderLogicHandler mEncoderLogicHandler;
     @Mock private EncodingExecutionLogHelper mEncodingExecutionLogHelper;

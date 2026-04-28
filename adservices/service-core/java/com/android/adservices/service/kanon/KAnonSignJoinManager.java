@@ -127,9 +127,8 @@ public class KAnonSignJoinManager {
     }
 
     /**
-     * This method will be used to process the new {@link KAnonMessageEntity}. This will be used by
-     * {@link com.android.adservices.service.adselection.PersistAdSelectionResultRunner} to process
-     * the new ad winner/ghost ad winners.
+     * This method will be used to process the new {@link KAnonMessageEntity}. This will be used to
+     * process the new ad winner/ghost ad winners.
      */
     public void processNewMessages(List<KAnonMessageEntity> newMessages) {
         try {

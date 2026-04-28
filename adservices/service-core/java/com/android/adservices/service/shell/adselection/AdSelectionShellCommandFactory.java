@@ -28,23 +28,15 @@ import com.android.adservices.data.adselection.AdSelectionDatabase;
 import com.android.adservices.data.adselection.AdSelectionEntryDao;
 import com.android.adservices.data.adselection.ConsentedDebugConfigurationDao;
 import com.android.adservices.data.adselection.SharedStorageDatabase;
-import com.android.adservices.data.customaudience.CustomAudienceDatabase;
-import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.adselection.AppInstallAdFiltererImpl;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
-import com.android.adservices.service.adselection.AuctionServerPayloadMetricsStrategyDisabled;
 import com.android.adservices.service.adselection.BuyerInputGenerator;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorFactory;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorHelper;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorNoOptimizations;
 import com.android.adservices.service.adselection.FrequencyCapAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
-import com.android.adservices.service.customaudience.ComponentAdsListValidator;
-import com.android.adservices.service.customaudience.ComponentAdsStrategy;
 import com.android.adservices.service.devapi.DevSessionDataStore;
 import com.android.adservices.service.devapi.DevSessionDataStoreFactory;
 import com.android.adservices.service.shell.AdServicesShellCommandHandler;
@@ -111,30 +103,6 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
                 AuctionServerDataCompressorFactory.getDataCompressor(
                         flags.getFledgeAuctionServerCompressionAlgorithmVersion());
         // TODO(b/342574944): Decide which fields need to be configurable and update.
-        AuctionServerDataCompressor dataCompressor =
-                AuctionServerDataCompressorFactory.getDataCompressor(
-                        flags.getFledgeAuctionServerCompressionAlgorithmVersion());
-        CompressedBuyerInputCreatorHelper compressedBuyerInputCreatorHelper =
-                new CompressedBuyerInputCreatorHelper(
-                        new AuctionServerPayloadMetricsStrategyDisabled(),
-                        flags.getPasExtendedMetricsEnabled(),
-                        flags.getFledgeAuctionServerOmitAdsEnabled());
-        CompressedBuyerInputCreatorFactory compressedBuyerInputCreatorFactory =
-                new CompressedBuyerInputCreatorFactory(
-                        compressedBuyerInputCreatorHelper,
-                        dataCompressor,
-                        flags.getFledgeGetAdSelectionDataSellerConfigurationEnabled(),
-                        CustomAudienceDatabase.getInstance().customAudienceDao(),
-                        ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
-                        CompressedBuyerInputCreatorNoOptimizations.VERSION,
-                        flags.getFledgeGetAdSelectionDataMaxNumEntirePayloadCompressions(),
-                        flags.getProtectedSignalsEncodedPayloadMaxSizeBytes(),
-                        Clock.systemUTC(),
-                        ComponentAdsStrategy.createInstance(
-                                flags.getEnableCustomAudienceComponentAds(),
-                                new ComponentAdsListValidator(
-                                        flags.getComponentAdRenderIdMaxLengthBytes(),
-                                        flags.getMaxComponentAdsPerCustomAudience())));
         BuyerInputGenerator buyerInputGenerator =
                 new BuyerInputGenerator(
                         new FrequencyCapAdFiltererNoOpImpl(),
@@ -144,8 +112,7 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
                         flags.getFledgeAuctionServerEnableAdFilterInGetAdSelectionData(),
                         flags.getProtectedSignalsPeriodicEncodingEnabled(),
                         new AppInstallAdFiltererImpl(
-                                sharedStorageDatabase.appInstallDao(), Clock.systemUTC()),
-                        compressedBuyerInputCreatorFactory);
+                                sharedStorageDatabase.appInstallDao(), Clock.systemUTC()));
         AdSelectionDatabase adSelectionDatabase = AdSelectionDatabase.getInstance();
         ConsentedDebugConfigurationDao consentedDebugConfigurationDao =
                 adSelectionDatabase.consentedDebugConfigurationDao();
