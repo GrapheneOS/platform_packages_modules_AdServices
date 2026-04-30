@@ -50,11 +50,8 @@ import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
-import com.android.adservices.service.adselection.AppInstallAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
-import com.android.adservices.service.adselection.BuyerInputGenerator;
-import com.android.adservices.service.adselection.FrequencyCapAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
 import com.android.adservices.service.customaudience.BackgroundFetchRunner;
@@ -145,15 +142,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                 AuctionServerDataCompressorFactory.getDataCompressor(
                         mFakeFlags.getFledgeAuctionServerCompressionAlgorithmVersion());
 
-        BuyerInputGenerator buyerInputGenerator =
-                new BuyerInputGenerator(
-                        new FrequencyCapAdFiltererNoOpImpl(),
-                        AdServicesExecutors.getLightWeightExecutor(),
-                        AdServicesExecutors.getBackgroundExecutor(),
-                        mFakeFlags.getFledgeCustomAudienceActiveTimeWindowInMs(),
-                        mFakeFlags.getFledgeAuctionServerEnableAdFilterInGetAdSelectionData(),
-                        mFakeFlags.getProtectedSignalsPeriodicEncodingEnabled(),
-                        new AppInstallAdFiltererNoOpImpl());
         ConsentedDebugConfigurationGenerator consentedDebugConfigurationGenerator =
                 new ConsentedDebugConfigurationGeneratorFactory(
                                 CONSENTED_DEBUG_CLI_ENABLED, consentedDebugConfigurationDao)
@@ -170,7 +158,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                         customAudienceDao,
                         consentedDebugConfigurationDao,
                         signalsProviderAndArgumentFactory,
-                        buyerInputGenerator,
                         auctionServerDataCompressor,
                         mEncodingJobRunner,
                         mEncoderLogicHandler,

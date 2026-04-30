@@ -16,8 +16,6 @@
 
 package com.android.adservices.service.adselection;
 
-import static android.adservices.adselection.SellerConfigurationFixture.SELLER_CONFIGURATION;
-
 import static com.android.adservices.service.adselection.AuctionServerPayloadFormatterFactory.NO_IMPLEMENTATION_FOUND;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PERSIST_AD_SELECTION_RESULT_PARSING_RESPONSE_DATA_COMPRESSION_NOT_FOUND;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__PERSIST_AD_SELECTION_RESULT;
@@ -42,7 +40,6 @@ import org.mockito.Mock;
 public class AuctionServerPayloadFormatterFactoryTest extends AdServicesExtendedMockitoTestCase {
     private static final int V0_VERSION = AuctionServerPayloadFormatterV0.VERSION;
     private static final int V1_VERSION = AuctionServerPayloadFormatterExcessiveMaxSize.VERSION;
-    private static final int V2_VERSION = AuctionServerPayloadFormatterExactSize.VERSION;
     private static final int INVALID_VERSION = Integer.MAX_VALUE;
 
     @Mock private AdServicesLogger mAdServicesLoggerMock;
@@ -81,41 +78,11 @@ public class AuctionServerPayloadFormatterFactoryTest extends AdServicesExtended
     }
 
     @Test
-    public void
-            testCreateFormatter_exactSizeVersion_nullSellerConfiguration_returnExcessiveImplementationSuccess() {
-        AuctionServerPayloadFormatter formatter =
-                AuctionServerPayloadFormatterFactory.createPayloadFormatter(
-                        V2_VERSION,
-                        Flags.FLEDGE_AUCTION_SERVER_PAYLOAD_BUCKET_SIZES,
-                        /* sellerConfiguration= */ null);
-        assertThat(formatter).isInstanceOf(AuctionServerPayloadFormatterExcessiveMaxSize.class);
-    }
-
-    @Test
-    public void
-            testCreateFormatter_exactSizeVersion_withSellerConfiguration_returnExactImplementationSuccess() {
-        AuctionServerPayloadFormatter formatter =
-                AuctionServerPayloadFormatterFactory.createPayloadFormatter(
-                        V2_VERSION,
-                        Flags.FLEDGE_AUCTION_SERVER_PAYLOAD_BUCKET_SIZES,
-                        SELLER_CONFIGURATION);
-        assertThat(formatter).isInstanceOf(AuctionServerPayloadFormatterExactSize.class);
-    }
-
-    @Test
     public void testCreateExtractor_excessiveMaxSizeVersion_returnImplementationSuccess() {
         AuctionServerPayloadExtractor extractor =
                 AuctionServerPayloadFormatterFactory.createPayloadExtractor(
                         V1_VERSION, mAdServicesLoggerMock);
         assertTrue(extractor instanceof AuctionServerPayloadFormatterExcessiveMaxSize);
-    }
-
-    @Test
-    public void testCreateExtractor_exactSizeVersion_returnImplementationSuccess() {
-        AuctionServerPayloadExtractor extractor =
-                AuctionServerPayloadFormatterFactory.createPayloadExtractor(
-                        V2_VERSION, mAdServicesLoggerMock);
-        assertTrue(extractor instanceof AuctionServerPayloadFormatterExactSize);
     }
 
     @Test

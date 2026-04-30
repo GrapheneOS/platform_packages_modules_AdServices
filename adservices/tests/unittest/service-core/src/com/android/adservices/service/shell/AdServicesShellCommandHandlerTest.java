@@ -42,9 +42,7 @@ import com.android.adservices.data.adselection.ConsentedDebugConfigurationDao;
 import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
-import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.BuyerInputGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.common.AppManifestConfigHelper;
 import com.android.adservices.service.customaudience.BackgroundFetchRunner;
@@ -105,10 +103,8 @@ public final class AdServicesShellCommandHandlerTest extends AdServicesExtendedM
     @Mock private CustomAudienceDao mCustomAudienceDao;
     @Mock private BackgroundFetchRunner mBackgroundFetchRunner;
     @Mock private ConsentedDebugConfigurationDao mConsentedDebugConfigurationDao;
-    @Mock private ProtectedSignalsDao mProtectedSignalsDao;
     @Mock private AdServicesLogger mAdServicesLogger;
     @Mock private Clock mClock;
-    @Mock private BuyerInputGenerator mBuyerInputGenerator;
     @Mock private AuctionServerDataCompressor mAuctionServerDataCompressor;
     @Mock private PeriodicEncodingJobRunner mEncodingJobRunner;
     @Mock private EncoderLogicHandler mEncoderLogicHandler;
@@ -138,7 +134,6 @@ public final class AdServicesShellCommandHandlerTest extends AdServicesExtendedM
                         mCustomAudienceDao,
                         mConsentedDebugConfigurationDao,
                         mSignalsProviderAndArgumentFactory,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mEncodingJobRunner,
                         mEncoderLogicHandler,

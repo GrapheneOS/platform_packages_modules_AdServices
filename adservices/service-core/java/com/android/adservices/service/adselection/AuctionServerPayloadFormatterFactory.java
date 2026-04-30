@@ -31,8 +31,6 @@ import com.android.internal.util.Preconditions;
 
 import com.google.common.collect.ImmutableList;
 
-import java.util.Objects;
-
 /** Factory for {@link AuctionServerPayloadFormatter} and {@link AuctionServerPayloadExtractor} */
 public class AuctionServerPayloadFormatterFactory {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
@@ -54,15 +52,6 @@ public class AuctionServerPayloadFormatterFactory {
         } else if (version == AuctionServerPayloadFormatterExcessiveMaxSize.VERSION) {
             sLogger.v("Using AuctionServerPayloadFormatterExcessiveMaxSize formatter");
             return new AuctionServerPayloadFormatterExcessiveMaxSize();
-        } else if (version == AuctionServerPayloadFormatterExactSize.VERSION) {
-            if (Objects.nonNull(sellerConfiguration)) {
-                sLogger.v("Using AuctionServerPayloadFormatterExactSize formatter");
-                return new AuctionServerPayloadFormatterExactSize(
-                        sellerConfiguration.getMaximumPayloadSizeBytes());
-            } else {
-                sLogger.v("Using AuctionServerPayloadFormatterExcessiveMaxSize formatter");
-                return new AuctionServerPayloadFormatterExcessiveMaxSize();
-            }
         }
 
         String errMsg =
@@ -83,9 +72,6 @@ public class AuctionServerPayloadFormatterFactory {
             return new AuctionServerPayloadFormatterV0(ImmutableList.of());
         } else if (version == AuctionServerPayloadFormatterExcessiveMaxSize.VERSION) {
             return new AuctionServerPayloadFormatterExcessiveMaxSize();
-        } else if (version == AuctionServerPayloadFormatterExactSize.VERSION) {
-            // Extract data not need target size
-            return new AuctionServerPayloadFormatterExactSize(/* targetPayloadSizeBytes= */ 0);
         }
 
         String errMsg =

@@ -47,7 +47,7 @@ public abstract class PayloadOptimizationContext {
         /** Sets whether optimizations are enabled. */
         public abstract Builder setOptimizationsEnabled(boolean optimizationsEnabled);
 
-        /** Sets the maximum size in bytes of buyer inputs created by {@link BuyerInputGenerator} */
+        /** Sets the maximum size in bytes of buyer inputs. */
         public abstract Builder setMaxBuyerInputSizeBytes(int maxBuyerInputSizeBytes);
 
         /**

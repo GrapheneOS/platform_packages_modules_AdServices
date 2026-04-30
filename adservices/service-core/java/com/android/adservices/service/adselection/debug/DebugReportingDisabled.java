@@ -22,19 +22,16 @@ import androidx.annotation.RequiresApi;
 
 /** Class to provide implementation when Debug reporting is disabled for on device auctions. */
 @RequiresApi(Build.VERSION_CODES.S)
-public final class DebugReportingDisabled extends DebugReporting {
+public final class DebugReportingDisabled {
 
-    @Override
     public DebugReportingScriptStrategy getScriptStrategy() {
         return new DebugReportingScriptDisabledStrategy();
     }
 
-    @Override
     public DebugReportSenderStrategy getSenderStrategy() {
         return new DebugReportSenderStrategyNoOp();
     }
 
-    @Override
     public boolean isEnabled() {
         return false;
     }
