@@ -23,7 +23,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MDD_CHARGING_PERIODIC
 import static com.android.adservices.spe.AdServicesJobInfo.MDD_MAINTENANCE_PERIODIC_TASK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MDD_WIFI_CHARGING_PERIODIC_TASK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_ASYNC_REGISTRATION_FALLBACK_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 
 import android.app.job.JobParameters;
 import android.os.Build;
@@ -85,7 +84,6 @@ public final class AdServicesJobService extends AbstractJobService {
     //
     // First batch pilot jobs: MddJobService, job ID = 11, 12, 13, 14.
     // Second batch pilot jobs:
-    //     - EpochJobService, job ID = 2.
     //     - BackgroundFetchJobService, job ID = 9.
     //     - AsyncRegistrationFallbackJobService, job ID = 19.
     @VisibleForTesting
@@ -112,8 +110,7 @@ public final class AdServicesJobService extends AbstractJobService {
     }
 
     private boolean isSecondBatchPilotJobDisabledForSpe(int jobId, Flags flags) {
-        if ((jobId == TOPICS_EPOCH_JOB.getJobId() && !flags.getSpeOnEpochJobEnabled())
-                || (jobId == FLEDGE_BACKGROUND_FETCH_JOB.getJobId()
+        if ((jobId == FLEDGE_BACKGROUND_FETCH_JOB.getJobId()
                         && !flags.getSpeOnBackgroundFetchJobEnabled())
                 || (jobId == MEASUREMENT_ASYNC_REGISTRATION_FALLBACK_JOB.getJobId()
                         && !flags.getSpeOnAsyncRegistrationFallbackJobEnabled())) {

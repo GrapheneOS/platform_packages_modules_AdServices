@@ -45,7 +45,6 @@ import com.android.adservices.data.configdelivery.ArgonConfigurationManager;
 import com.android.adservices.service.common.FledgeMaintenanceTasksWorker;
 import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.signals.SignalsMaintenanceTasksWorker;
-import com.android.adservices.service.topics.EpochManager;
 import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.shared.testing.JobServiceLoggingCallback;
 import com.android.adservices.shared.testing.concurrency.JobServiceCallback;
@@ -73,7 +72,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
     private static final int MAINTENANCE_JOB_ID = MAINTENANCE_JOB.getJobId();
     private static final long MAINTENANCE_JOB_PERIOD_MS = 10_000L;
     private static final long MAINTENANCE_JOB_FLEX_MS = 1_000L;
-    private static final long CURRENT_EPOCH_ID = 1L;
     private static final JobScheduler JOB_SCHEDULER = sContext.getSystemService(JobScheduler.class);
     private static final Flags TEST_FLAGS = FakeFlagsFactory.getFlagsForTest();
 
@@ -81,9 +79,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
     @Spy private MaintenanceJobService mSpyMaintenanceJobService;
 
-    // Mock EpochManager as the methods called are tested in corresponding
-    // unit test. In this test, only verify whether specific method is initiated.
-    @Mock private EpochManager mMockEpochManager;
     @Mock private JobParameters mMockJobParameters;
     @Mock private JobScheduler mMockJobScheduler;
     @Mock private PackageManager mPackageManagerMock;
@@ -115,7 +110,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(true).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
 
         doReturn(TEST_FLAGS.getAdSelectionExpirationWindowS())
                 .when(mMockFlags)
@@ -167,7 +161,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         // Killswitch is off.
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(true).when(mMockFlags).getFledgeSelectAdsKillSwitch();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
 
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
@@ -204,7 +197,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(false).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
 
         doReturn(mPackageManagerMock).when(mSpyMaintenanceJobService).getPackageManager();
         mSpyMaintenanceJobService.injectFledgeMaintenanceTasksWorker(
@@ -249,7 +241,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
         doReturn(TEST_FLAGS.getAdSelectionExpirationWindowS())
                 .when(mMockFlags)
                 .getAdSelectionExpirationWindowS();
@@ -299,7 +290,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
 
         // Inject FledgeMaintenanceTasksWorker since the test can't get it the standard way
         mSpyMaintenanceJobService.injectFledgeMaintenanceTasksWorker(
@@ -361,7 +351,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(flagsGlobalKillSwitchOn.getTopicsKillSwitch())
                 .when(mMockFlags)
                 .getFledgeSelectAdsKillSwitch();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
         doReturn(true).when(mMockFlags).getGlobalKillSwitch();
 
@@ -558,7 +547,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
         doReturn(TEST_FLAGS.getAdSelectionExpirationWindowS())
                 .when(mMockFlags)
                 .getAdSelectionExpirationWindowS();
@@ -703,7 +691,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(true).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(false).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
 
@@ -722,7 +709,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(true).when(mMockFlags).getFledgeSelectAdsKillSwitch();
         doReturn(false).when(mMockFlags).getProtectedSignalsCleanupEnabled();
-        doReturn(CURRENT_EPOCH_ID).when(mMockEpochManager).getCurrentEpochId();
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyMaintenanceJobService);
 
@@ -732,4 +718,3 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         verify(ArgonConfigurationManager::cleanupUnusedOlderConfigurations);
     }
 }
-

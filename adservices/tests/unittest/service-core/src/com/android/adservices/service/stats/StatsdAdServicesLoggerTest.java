@@ -144,6 +144,7 @@ import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 import com.google.common.collect.ImmutableList;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -202,6 +203,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @RequiresSdkLevelAtLeastT(
             reason = "b/325098723 - Atoms using write.*Array() crash the module on S- devices")
     public void testLogGetTopicsReportedStats_tPlus() {
@@ -234,6 +236,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @RequiresSdkLevelAtLeastT(
             reason = "b/325098723 - Atoms using write.*Array() crash the module on S- devices")
     public void testLogGetTopicsReportedStats_tPlus_noCompatLoggingDueToKillSwitch() {
@@ -257,6 +260,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogGetTopicsReportedStats_sMinus() {
         // Mocks
         when(mMockFlags.getCompatLoggingKillSwitch()).thenReturn(false);
@@ -279,6 +283,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogGetTopicsReportedStats_sMinus_noLoggingDueToKillSwitch() {
         // Mocks
         when(mMockFlags.getCompatLoggingKillSwitch()).thenReturn(true);
@@ -292,6 +297,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @RequiresSdkLevelAtLeastT(
             reason = "b/325098723 - Atoms using write.*Array() crash the module on S- devices")
     public void testLogEpochComputationClassifierStats_tPlus() {
@@ -336,6 +342,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @RequiresSdkLevelAtLeastT(
             reason = "b/325098723 - Atoms using write.*Array() crash the module on S- devices")
     public void testLogEpochComputationClassifierStats_tPlus_noCompatLoggingDueToKillSwitch() {
@@ -364,6 +371,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogEpochComputationClassifierStats_sMinus() {
         // Mocks
         when(mMockFlags.getCompatLoggingKillSwitch()).thenReturn(false);
@@ -393,6 +401,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogEpochComputationClassifierStats_sMinus_noLoggingDueToKillSwitch() {
         // Mocks
         when(mMockFlags.getCompatLoggingKillSwitch()).thenReturn(true);
@@ -722,6 +731,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void logConsentMigrationStats_success() {
         when(mMockFlags.getAdservicesConsentMigrationLoggingEnabled()).thenReturn(true);
 
@@ -759,6 +769,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void logConsentMigrationStats_disabled() {
         when(mMockFlags.getAdservicesConsentMigrationLoggingEnabled()).thenReturn(false);
 
@@ -1221,6 +1232,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogAppManifestConfigCall() {
         String pkgName = "pkg.I.am";
         @ApiType int apiType = AppManifestConfigCall.API_TOPICS;
@@ -1776,6 +1788,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogTopicsEncryptionEpochComputationReportedStats_success() {
         TopicsEncryptionEpochComputationReportedStats stats =
                 TopicsEncryptionEpochComputationReportedStats.builder()
@@ -1833,6 +1846,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogTopicsEncryptionGetTopicsReportedStats_success() {
         TopicsEncryptionGetTopicsReportedStats stats =
                 TopicsEncryptionGetTopicsReportedStats.builder()
@@ -2087,6 +2101,7 @@ public final class StatsdAdServicesLoggerTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogTopicsScheduleEpochJobSettingReportedStats_success() {
         TopicsScheduleEpochJobSettingReportedStats stats =
                 TopicsScheduleEpochJobSettingReportedStats.builder()

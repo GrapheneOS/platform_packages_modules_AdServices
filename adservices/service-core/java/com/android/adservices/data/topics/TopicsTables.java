@@ -391,12 +391,12 @@ public final class TopicsTables {
                             CREATE_TABLE_BLOCKED_TOPICS,
                             CREATE_TABLE_EPOCH_ORIGIN,
                             CREATE_TABLE_TOPIC_CONTRIBUTORS));
+
     // *******************************************************************************************
     // * NOTE: Please check below steps before adding a new table:
     // * 1) TopicsDao -> ALL_TOPICS_TABLES: User Consent to clear all tables
-    // * 2) EpochManager -> TABLE_INFO_FOR_EPOCH_GARBAGE_COLLECTION: GC for dat of old epochs.
-    // * 3) AppUpdateManager -> TABLE_INFO_TO_ERASE_APP_DATA: clear app data for app uninstallation
-    // * 4) DbHelper -> onUpgrade: Handle any new schema change
+    // * 2) AppUpdateManager -> TABLE_INFO_TO_ERASE_APP_DATA: clear app data for app uninstallation
+    // * 3) DbHelper -> onUpgrade: Handle any new schema change
     // *******************************************************************************************
 
     // Private constructor to prevent instantiation.

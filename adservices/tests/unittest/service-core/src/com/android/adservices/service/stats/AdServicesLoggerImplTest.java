@@ -97,6 +97,7 @@ import com.android.adservices.service.stats.pas.UpdateSignalsProcessReportedStat
 import com.android.adservices.shared.testing.AnswerSyncCallback;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -885,6 +886,7 @@ public final class AdServicesLoggerImplTest extends AdServicesExtendedMockitoTes
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogTopicsEncryptionEpochComputationReportedStats() {
         TopicsEncryptionEpochComputationReportedStats stats =
                 TopicsEncryptionEpochComputationReportedStats.builder()
@@ -900,6 +902,7 @@ public final class AdServicesLoggerImplTest extends AdServicesExtendedMockitoTes
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogTopicsEncryptionGetTopicsReportedStats() {
         TopicsEncryptionGetTopicsReportedStats stats =
                 TopicsEncryptionGetTopicsReportedStats.builder()
@@ -1031,6 +1034,7 @@ public final class AdServicesLoggerImplTest extends AdServicesExtendedMockitoTes
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testLogTopicsScheduleEpochJobSettingReportedStats() {
         TopicsScheduleEpochJobSettingReportedStats stats =
                 TopicsScheduleEpochJobSettingReportedStats.builder()

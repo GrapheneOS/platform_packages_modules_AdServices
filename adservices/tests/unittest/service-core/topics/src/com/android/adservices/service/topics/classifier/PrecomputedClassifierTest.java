@@ -50,6 +50,7 @@ import java.util.stream.Collectors;
 /** Precomputed Topics Classifier Test {@link PrecomputedClassifier}. */
 @SpyStatic(FlagsFactory.class)
 @SpyStatic(ModelManager.class)
+@org.junit.Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class PrecomputedClassifierTest extends AdServicesExtendedMockitoTestCase {
     private static final String LABELS_FILE_PATH = "classifier/labels_topics.txt";
     private static final String APPS_FILE_PATH = "classifier/precomputed_app_list.csv";

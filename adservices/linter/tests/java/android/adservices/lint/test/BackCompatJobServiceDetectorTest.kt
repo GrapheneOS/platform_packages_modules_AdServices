@@ -36,207 +36,186 @@ class BackCompatJobServiceDetectorTest : LintDetectorTest() {
 
     @Test
     fun validJobService_safeClass_doesNotThrow() {
-        lint().files(
-            java(
-                """
-package com.android.adservices.service.topics;
+        lint()
+            .files(
+                java(
+                    """
+package com.android.adservices.service.fake;
 
 import com.android.adservices.spe.AdServicesJobInfo;
-import android.app.job.JobParameters;
 import android.app.job.JobService;
 
-
-public final class EpochJobService extends JobService {
+public abstract class MaintenanceJobService extends JobService {
     @SuppressWarnings("InvalidAdServicesJobService")
-    private static final int TOPICS_EPOCH_JOB_ID = AdServicesJobInfo.TOPICS_EPOCH_JOB.getJobId();
-    
-    @Override
-    public boolean onStartJob(JobParameters params) {
-        return true;
-    }
-
-    @Override
-    public boolean onStopJob(JobParameters params) {
-        return true;
-    }
+    private static final int FAKE_EPOCH_JOB_ID = AdServicesJobInfo.FAKE_EPOCH_JOB.getJobId();
 }
                 """
-            ), *stubs
-        ).run().expectClean()
+                ),
+                *stubs,
+            )
+            .run()
+            .expectClean()
     }
 
     @Test
     fun validJobService_literalExpression_doesNotThrow() {
-        lint().files(
-                java("""
-package com.android.adservices.service.topics;
+        lint()
+            .files(
+                java(
+                    """
+package com.android.adservices.service.fake;
 
-import android.app.job.JobParameters;
 import android.app.job.JobService;
 
-
-public final class EpochJobService extends JobService {
+public abstract class MaintenanceJobService extends JobService {
     private static final int jobTimeout = 2 * 3L * 100;
-    @Override
-    public boolean onStartJob(JobParameters params) {
-        return true;
-    }
-
-    @Override
-    public boolean onStopJob(JobParameters params) {
-        return true;
-    }
 }
-                """), *stubs).run().expectClean()
+                """
+                ),
+                *stubs,
+            )
+            .run()
+            .expectClean()
     }
-
 
     @Test
     fun invalidJobService_noneJobService_doesNotThrow() {
-        lint().files(java("""
-package com.android.adservices.service.topics;
+        lint()
+            .files(
+                java(
+                        """
+package com.android.adservices.service.fake;
 
-import android.app.job.JobParameters;
 import com.android.adservices.LoggerFactory;
 
-public final class EpochJobService {
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
-    public boolean onStartJob(JobParameters params) {
-        return true;
-    }
-
-    public boolean onStopJob(JobParameters params) {
-        return true;
-    }
+public abstract class MaintenanceJobService {
+    private static final LoggerFactory.Logger sLogger = LoggerFactory.getFakeLogger();
 }
-                """).indented(),
-                *stubs
-        )
-                .run().expectClean()
+                """
+                    )
+                    .indented(),
+                *stubs,
+            )
+            .run()
+            .expectClean()
     }
 
     @Test
     fun invalidJobService_noneFieldInitializer_doesNotThrow() {
-        lint().files(java("""
-package com.android.adservices.service.topics;
+        lint()
+            .files(
+                java(
+                        """
+package com.android.adservices.service.fake;
 
 import android.app.job.JobParameters;
 import android.app.job.JobService;
 import com.android.adservices.LoggerFactory;
 
-public final class EpochJobService extends JobService {
-    @Override
+public abstract class MaintenanceJobService extends JobService {
     public boolean onStartJob(JobParameters params) {
-        final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
-        return true;
-    }
-
-    @Override
-    public boolean onStopJob(JobParameters params) {
+        final LoggerFactory.Logger sLogger = LoggerFactory.getFakeLogger();
         return true;
     }
 }
-                """).indented(),
-                *stubs
-        )
-                .run().expectClean()
+                """
+                    )
+                    .indented(),
+                *stubs,
+            )
+            .run()
+            .expectClean()
     }
 
     @Test
     fun invalidJobService_throws() {
-        lint().files(java("""
-package com.android.adservices.service.topics;
+        lint()
+            .files(
+                java(
+                        """
+package com.android.adservices.service.fake;
 
-import android.app.job.JobParameters;
 import android.app.job.JobService;
 import com.android.adservices.LoggerFactory;
 
-public final class EpochJobService extends JobService {
-    private static final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
-    @Override
-    public boolean onStartJob(JobParameters params) {
-        return true;
-    }
-
-    @Override
-    public boolean onStopJob(JobParameters params) {
-        return true;
-    }
+public abstract class MaintenanceJobService extends JobService {
+    private static final LoggerFactory.Logger sLogger = LoggerFactory.getFakeLogger();
 }
-                """).indented(),
-                *stubs
-        )
-                .issues(BackCompatJobServiceDetector.ISSUE)
-                .run()
-                .expect("src/com/android/adservices/service/topics/EpochJobService.java:8: Warning:" +
-                        " Avoid using new classes in AdServices JobService field Initializers." +
-                        " Due to the fact that ExtServices can OTA to any AdServices build," +
-                        " JobServices code needs to be properly gated to avoid" +
-                        " NoClassDefFoundError. NoClassDefFoundError can happen when new class" +
-                        " is used in ExtServices build, and the error happens when the device" +
-                        " OTA to old AdServices build on T which does not contain the new class" +
-                        " definition. [InvalidAdServicesJobService]\n" +
-                        "    private static final LoggerFactory.Logger sLogger =" +
-                        " LoggerFactory.getTopicsLogger();\n" +
-                        "                                                       " +
-                        " ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
-                        "0 errors, 1 warnings")
+                """
+                    )
+                    .indented(),
+                *stubs,
+            )
+            .issues(BackCompatJobServiceDetector.ISSUE)
+            .run()
+            .expect(
+                "src/com/android/adservices/service/fake/MaintenanceJobService.java:7: Warning:" +
+                    " Avoid using new classes in AdServices JobService field Initializers." +
+                    " Due to the fact that ExtServices can OTA to any AdServices build," +
+                    " JobServices code needs to be properly gated to avoid" +
+                    " NoClassDefFoundError. NoClassDefFoundError can happen when new class" +
+                    " is used in ExtServices build, and the error happens when the device" +
+                    " OTA to old AdServices build on T which does not contain the new class" +
+                    " definition. [InvalidAdServicesJobService]\n" +
+                    "    private static final LoggerFactory.Logger sLogger =" +
+                    " LoggerFactory.getFakeLogger();\n" +
+                    "                                                       " +
+                    " ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
+                    "0 errors, 1 warnings"
+            )
     }
 
     @Test
     fun invalidJobService_getLogger_throws() {
-        lint().files(java("""
-package com.android.adservices.service.topics;
+        lint()
+            .files(
+                java(
+                        """
+package com.android.adservices.service.fake;
 
-import android.app.job.JobParameters;
 import android.app.job.JobService;
 import com.android.adservices.LoggerFactory;
 
-public final class EpochJobService extends JobService {
+public abstract class MaintenanceJobService extends JobService {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getLogger();
-    @Override
-    public boolean onStartJob(JobParameters params) {
-        return true;
-    }
-
-    @Override
-    public boolean onStopJob(JobParameters params) {
-        return true;
-    }
 }
-                """).indented(),
-                *stubs
-        )
-                .issues(BackCompatJobServiceDetector.ISSUE)
-                .run()
-                .expect("src/com/android/adservices/service/topics/EpochJobService.java:8: Warning:" +
-                        " Avoid using new classes in AdServices JobService field Initializers." +
-                        " Due to the fact that ExtServices can OTA to any AdServices build," +
-                        " JobServices code needs to be properly gated to avoid" +
-                        " NoClassDefFoundError. NoClassDefFoundError can happen when new class" +
-                        " is used in ExtServices build, and the error happens when the device" +
-                        " OTA to old AdServices build on T which does not contain the new class" +
-                        " definition. [InvalidAdServicesJobService]\n" +
-                        "    private static final LoggerFactory.Logger sLogger =" +
-                        " LoggerFactory.getLogger();\n" +
-                        "                                                       " +
-                        " ~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
-                        "0 errors, 1 warnings")
+                """
+                    )
+                    .indented(),
+                *stubs,
+            )
+            .issues(BackCompatJobServiceDetector.ISSUE)
+            .run()
+            .expect(
+                "src/com/android/adservices/service/fake/MaintenanceJobService.java:7: Warning:" +
+                    " Avoid using new classes in AdServices JobService field Initializers." +
+                    " Due to the fact that ExtServices can OTA to any AdServices build," +
+                    " JobServices code needs to be properly gated to avoid" +
+                    " NoClassDefFoundError. NoClassDefFoundError can happen when new class" +
+                    " is used in ExtServices build, and the error happens when the device" +
+                    " OTA to old AdServices build on T which does not contain the new class" +
+                    " definition. [InvalidAdServicesJobService]\n" +
+                    "    private static final LoggerFactory.Logger sLogger =" +
+                    " LoggerFactory.getLogger();\n" +
+                    "                                                       " +
+                    " ~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
+                    "0 errors, 1 warnings"
+            )
     }
 
     private val jobParameters: TestFile =
-            java(
-                    """
+        java(
+                """
             package android.app.job;
             public class JobParameters {
             }
         """
             )
-                    .indented()
+            .indented()
 
     private val jobService: TestFile =
-            java(
-                    """
+        java(
+                """
             package android.app.job;
             public class JobService {
                 public abstract boolean onStartJob(JobParameters params);
@@ -244,14 +223,14 @@ public final class EpochJobService extends JobService {
             }
         """
             )
-                    .indented()
+            .indented()
 
     private val adservicesJobInfo: TestFile =
-            java(
-                    """
+        java(
+                """
             package com.android.adservices.spe;
             public enum AdServicesJobInfo {
-                TOPICS_EPOCH_JOB("TOPICS_EPOCH_JOB", 2);
+                FAKE_EPOCH_JOB("FAKE_EPOCH_JOB", 2);
                 private final String mJobServiceName;
                 private final int mJobId;
 
@@ -266,14 +245,14 @@ public final class EpochJobService extends JobService {
             }
         """
             )
-                    .indented()
+            .indented()
 
     private val loggerFactory: TestFile =
-            java(
-                    """
+        java(
+                """
             package com.android.adservices;
             public class LoggerFactory {
-                public static Logger getTopicsLogger() {
+                public static Logger getFakeLogger() {
                     return null;
                 }
 
@@ -283,13 +262,7 @@ public final class EpochJobService extends JobService {
             }
         """
             )
-                    .indented()
+            .indented()
 
-    private val stubs =
-            arrayOf(
-                    jobParameters,
-                    jobService,
-                    adservicesJobInfo,
-                    loggerFactory,
-            )
+    private val stubs = arrayOf(jobParameters, jobService, adservicesJobInfo, loggerFactory)
 }

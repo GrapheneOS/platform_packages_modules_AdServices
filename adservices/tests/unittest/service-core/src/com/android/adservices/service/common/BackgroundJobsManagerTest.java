@@ -41,7 +41,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_IMMEDIATE
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_REPORTING_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_VERBOSE_DEBUG_REPORTING_FALLBACK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.PERIODIC_SIGNALS_ENCODING_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
@@ -76,7 +75,6 @@ import com.android.adservices.service.measurement.reporting.EventReportingJobSer
 import com.android.adservices.service.measurement.reporting.ImmediateAggregateReportingJobService;
 import com.android.adservices.service.measurement.reporting.ReportingJobService;
 import com.android.adservices.service.measurement.reporting.VerboseDebugReportingFallbackJobService;
-import com.android.adservices.service.topics.EpochJob;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import org.junit.Before;
@@ -90,7 +88,6 @@ import org.mockito.Mock;
 @SpyStatic(AttributionJobService.class)
 @SpyStatic(AttributionFallbackJobService.class)
 @SpyStatic(BackgroundJobsManager.class)
-@SpyStatic(EpochJob.class)
 @SpyStatic(EventReportingJobService.class)
 @SpyStatic(EventFallbackReportingJobService.class)
 @SpyStatic(DeleteExpiredJobService.class)
@@ -123,7 +120,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
                                         any(), anyBoolean()));
         doNothing().when(() -> AttributionJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing().when(() -> AttributionFallbackJobService.scheduleIfNeeded(any(), anyBoolean()));
-        doNothing().when(EpochJob::schedule);
         doNothing().when(() -> EventReportingJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing()
                 .when(() -> EventFallbackReportingJobService.scheduleIfNeeded(any(), anyBoolean()));
@@ -162,7 +158,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(1);
         // maintenance job is needed for both Fledge and Topics
         // since those APIs in the GA UX can be controlled separately, maintenance job
         // will be schedule for both Fledge and Topics. If there is a need to schedule
@@ -199,7 +194,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(1);
         // maintenance job is needed for both Fledge and Topics
         // since those APIs in the GA UX can be controlled separately, maintenance job
         // will be schedule for both Fledge and Topics. If there is a need to schedule
@@ -234,7 +228,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(1);
         // Mdd job is scheduled in scheduleAllBackgroundJobs and
         // scheduleMeasurementBackgroundJobs.
@@ -262,7 +255,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(1);
         // maintenance job is needed for both Fledge and Topics
         // since those APIs in the GA UX can be controlled separately, maintenance job
         // will be schedule for both Fledge and Topics. If there is a need to schedule
@@ -294,7 +286,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(1);
         // maintenance job is needed for both Fledge and Topics
         // since those APIs in the GA UX can be controlled separately, maintenance job
         // will be schedule for both Fledge and Topics. If there is a need to schedule
@@ -327,7 +318,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(1);
         assertMaintenanceJobScheduled(1);
         // Mdd job is scheduled in scheduleAllBackgroundJobs and
         // scheduleTopicsBackgroundJobs.
@@ -357,7 +347,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         // Mdd job is scheduled in scheduleAllBackgroundJobs and
         // scheduleMeasurementBackgroundJobs.
@@ -384,7 +373,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(1);
         assertMaintenanceJobScheduled(2);
         // Mdd job is scheduled in scheduleAllBackgroundJobs,
         // scheduleTopicsBackgroundJobs, and scheduleMeasurementBackgroundJobs.
@@ -402,7 +390,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleMeasurementBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertEncryptionKeyJobsScheduled(0);
@@ -417,7 +404,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleMeasurementBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(1);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(1);
         assertEncryptionKeyJobsScheduled(1);
@@ -433,7 +419,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleTopicsBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertEncryptionKeyJobsScheduled(0);
@@ -449,7 +434,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleTopicsBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(1);
         assertMaintenanceJobScheduled(1);
         assertMddJobsScheduled(1);
         assertEncryptionKeyJobsScheduled(1);
@@ -464,7 +448,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleFledgeBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
@@ -480,7 +463,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleFledgeBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(1);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
@@ -496,7 +478,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleFledgeBackgroundJobs(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(1);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
@@ -510,7 +491,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleCobaltBackgroundJob(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(1);
@@ -524,7 +504,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         BackgroundJobsManager.scheduleCobaltBackgroundJob(mMockContext);
 
         assertMeasurementJobsScheduled(0);
-        assertTopicsJobsScheduled(0);
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
@@ -555,7 +534,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
 
         // Verification
         verify(mJobScheduler).cancel(MAINTENANCE_JOB.getJobId());
-        verify(mJobScheduler).cancel(TOPICS_EPOCH_JOB.getJobId());
         verify(mJobScheduler).cancel(MEASUREMENT_EVENT_MAIN_REPORTING_JOB.getJobId());
         verify(mJobScheduler).cancel(MEASUREMENT_DELETE_EXPIRED_JOB.getJobId());
         verify(mJobScheduler).cancel(MEASUREMENT_DELETE_UNINSTALLED_JOB.getJobId());
@@ -634,10 +612,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         verify(
                 () -> DebugReportSenderJobService.scheduleIfNeeded(any(), eq(false)),
                 times(numberOfTimes));
-    }
-
-    private void assertTopicsJobsScheduled(int numberOfTimes) {
-        verify(EpochJob::schedule, times(numberOfTimes));
     }
 
     private void assertMddJobsScheduled(int numberOfTimes) {

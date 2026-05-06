@@ -86,17 +86,6 @@
     </issue>
 
     <issue
-        id="DefaultLocale"
-        message="Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead"
-        errorLine1="        writer.println(String.format(&quot;Current epochId is %d&quot;, epochId));"
-        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/topics/EpochManager.java"
-            line="629"
-            column="24"/>
-    </issue>
-
-    <issue
         id="InlinedApi"
         message="Field requires API level 31 (current min is 30): `INVALID_API_TYPE`"
         errorLine1="                    String.format(Locale.ENGLISH, INVALID_API_TYPE, apiType));"
@@ -451,17 +440,6 @@
     <issue
         id="InvalidAdServicesJobService"
         message="Avoid using new classes in AdServices JobService field Initializers. Due to the fact that ExtServices can OTA to any AdServices build, JobServices code needs to be properly gated to avoid NoClassDefFoundError. NoClassDefFoundError can happen when new class is used in ExtServices build, and the error happens when the device OTA to old AdServices build on T which does not contain the new class definition."
-        errorLine1="    private static final int TOPICS_EPOCH_JOB_ID = TOPICS_EPOCH_JOB.getJobId();"
-        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/topics/EpochJobService.java"
-            line="60"
-            column="52"/>
-    </issue>
-
-    <issue
-        id="InvalidAdServicesJobService"
-        message="Avoid using new classes in AdServices JobService field Initializers. Due to the fact that ExtServices can OTA to any AdServices build, JobServices code needs to be properly gated to avoid NoClassDefFoundError. NoClassDefFoundError can happen when new class is used in ExtServices build, and the error happens when the device OTA to old AdServices build on T which does not contain the new class definition."
         errorLine1="            MEASUREMENT_EVENT_FALLBACK_REPORTING_JOB.getJobId();"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
@@ -742,17 +720,6 @@
         <location
             file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/encryptionkey/EncryptionKeyJobService.java"
             line="160"
-            column="52"/>
-    </issue>
-
-    <issue
-        id="JobSchedulerService"
-        message="Did not find a manifest registration for this service"
-        errorLine1="                        new ComponentName(context, EpochJobService.class))"
-        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/topics/EpochJobService.java"
-            line="179"
             column="52"/>
     </issue>
 
@@ -1161,28 +1128,6 @@
             file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/download/EnrollmentDataDownloadManager.java"
             line="414"
             column="55"/>
-    </issue>
-
-    <issue
-        id="VisibleForTests"
-        message="This method should only be accessed from tests or within package private scope"
-        errorLine1="                        TopicsTables.TopTopicsContract.TABLE,"
-        errorLine2="                                                       ~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/topics/EpochManager.java"
-            line="72"
-            column="56"/>
-    </issue>
-
-    <issue
-        id="VisibleForTests"
-        message="This method should only be accessed from tests or within package private scope"
-        errorLine1="                        TopicsTables.TopTopicsContract.EPOCH_ID),"
-        errorLine2="                                                       ~~~~~~~~">
-        <location
-            file="packages/modules/AdServices/adservices/service-core/java/com/android/adservices/service/topics/EpochManager.java"
-            line="73"
-            column="56"/>
     </issue>
 
     <issue

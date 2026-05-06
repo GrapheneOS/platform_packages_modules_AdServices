@@ -342,12 +342,6 @@
                  android:process=".adservices">
         </service>
 
-        <!-- Epoch computation Job. -->
-        <service android:name="com.android.adservices.service.topics.EpochJobService"
-                 android:permission="android.permission.BIND_JOB_SERVICE"
-                 android:process=".adservices">
-        </service>
-
         <!-- Mdd background Job. -->
         <service android:name="com.android.adservices.download.MddJobService"
                  android:permission="android.permission.BIND_JOB_SERVICE"

@@ -69,7 +69,6 @@ public class TopicsWorker {
             Suppliers.memoize(
                     () ->
                             new TopicsWorker(
-                                    EpochManager.getInstance(),
                                     FlagsFactory.getFlags()));
 
     // Lock for concurrent Read and Write processing in TopicsWorker.
@@ -78,14 +77,11 @@ public class TopicsWorker {
     // This lock allows concurrent Read API and exclusive Write API.
     private final ReadWriteLock mReadWriteLock = new ReentrantReadWriteLock();
 
-    private final EpochManager mEpochManager;
     private final Flags mFlags;
 
     @VisibleForTesting(visibility = VisibleForTesting.Visibility.PROTECTED)
     public TopicsWorker(
-            @NonNull EpochManager epochManager,
             Flags flags) {
-        mEpochManager = epochManager;
         mFlags = flags;
     }
 
@@ -231,7 +227,7 @@ public class TopicsWorker {
     public void recordUsage(@NonNull String app, @NonNull String sdk) {
         mReadWriteLock.readLock().lock();
         try {
-            mEpochManager.recordUsageHistory(app, sdk);
+            // No-op as EpochManager is removed.
         } finally {
             mReadWriteLock.readLock().unlock();
         }
@@ -246,15 +242,14 @@ public class TopicsWorker {
     /** Compute Epoch algorithm. If the computation succeed, it will reload the cache. */
     @NonNull
     public void computeEpoch() {
-        // This computeEpoch happens in the EpochJobService which happens every epoch. Since the
+        // This computeEpoch happens every epoch. Since the
         // epoch computation happens async, clients can call getTopics API during the epoch
         // computation. Here we use Write lock to block Read during that computation time.
         mReadWriteLock.writeLock().lock();
         try {
-            mEpochManager.processEpoch();
+            // No-op as EpochManager is removed.
 
-            // TODO(b/227179955): Handle error in mEpochManager.processEpoch and only reload Cache
-            // when the computation succeeded.
+            // Reload Cache when the computation succeeded.
             loadCache();
         } finally {
             mReadWriteLock.writeLock().unlock();

@@ -34,8 +34,6 @@ import com.android.adservices.service.customaudience.BackgroundFetchJobService;
 import com.android.adservices.service.measurement.registration.AsyncRegistrationFallbackJob;
 import com.android.adservices.service.measurement.registration.AsyncRegistrationFallbackJobService;
 import com.android.adservices.service.measurement.reporting.CountUniqueReportingJob;
-import com.android.adservices.service.topics.EpochJob;
-import com.android.adservices.service.topics.EpochJobService;
 import com.android.adservices.shared.common.flags.ModuleSharedFlags;
 import com.android.adservices.shared.errorlogging.AdServicesErrorLogger;
 import com.android.adservices.shared.proto.ModuleJobPolicy;
@@ -122,8 +120,6 @@ public final class AdServicesJobServiceFactory implements JobServiceFactory {
         AdServicesJobInfo jobInfo = AdServicesJobInfo.getJobIdToJobInfoMap().get(jobId);
         try {
             switch (jobInfo) {
-                case TOPICS_EPOCH_JOB:
-                    return new EpochJob();
                 case FLEDGE_BACKGROUND_FETCH_JOB:
                     return new BackgroundFetchJob();
                 case MDD_MAINTENANCE_PERIODIC_TASK_JOB:
@@ -202,9 +198,6 @@ public final class AdServicesJobServiceFactory implements JobServiceFactory {
 
         try {
             switch (jobInfo) {
-                case TOPICS_EPOCH_JOB:
-                    EpochJobService.scheduleIfNeeded(forceSchedule);
-                    return;
                 case FLEDGE_BACKGROUND_FETCH_JOB:
                     BackgroundFetchJobService.scheduleIfNeeded(mFlags, forceSchedule);
                     return;

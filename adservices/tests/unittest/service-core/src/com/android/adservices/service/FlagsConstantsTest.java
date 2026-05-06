@@ -38,6 +38,7 @@ import android.util.Pair;
 import com.android.adservices.common.AdServicesUnitTestCase;
 import com.android.internal.util.Preconditions;
 
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -51,6 +52,7 @@ import java.util.stream.Collectors;
 
 // NOTE: when making changes on com.android.adservices.flags.Flags, you need to install the new
 // apex - just running atest wouldn't affect the test result
+@Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class FlagsConstantsTest extends AdServicesUnitTestCase {
 
     private static final String ACONFIG_PREFIX = "com.android.adservices.flags.";

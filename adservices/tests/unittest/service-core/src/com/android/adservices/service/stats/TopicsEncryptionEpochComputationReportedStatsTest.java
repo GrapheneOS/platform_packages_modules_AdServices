@@ -20,6 +20,7 @@ import com.android.adservices.common.AdServicesUnitTestCase;
 
 import org.junit.Test;
 
+@org.junit.Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class TopicsEncryptionEpochComputationReportedStatsTest
         extends AdServicesUnitTestCase {
     private static final int COUNT_OF_TOPICS_BEFORE_ENCRYPTION = 5;

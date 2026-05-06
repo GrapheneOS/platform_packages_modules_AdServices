@@ -21,7 +21,7 @@ import static com.android.adservices.service.stats.AdsRelevanceStatusUtils.TOPIC
 
 import com.google.auto.value.AutoValue;
 
-/** Class for logging topics epoch job setting during scheduling EpochJobService. */
+/** Class for logging topics epoch job setting. */
 @AutoValue
 public abstract class TopicsScheduleEpochJobSettingReportedStats {
     /** Returns the status when forcing reschedule EpochJob. */
@@ -38,8 +38,7 @@ public abstract class TopicsScheduleEpochJobSettingReportedStats {
     @AdsRelevanceStatusUtils.TopicsEpochJobBatteryConstraint
     public abstract int getCurrentEpochJobSetting();
 
-    /** Returns the epoch job setting when scheduling the epoch job in
-     * {@code EpochJobService.scheduleIfNeeded()} */
+    /** Returns the epoch job setting when scheduling the epoch job in scheduleIfNeeded() */
     @AdsRelevanceStatusUtils.TopicsEpochJobBatteryConstraint
     public abstract int getScheduleIfNeededEpochJobStatus();
 

@@ -20,7 +20,6 @@ import static com.android.adservices.service.DeviceConfigAndSystemPropertiesExpe
 import static com.android.adservices.service.Flags.DEFAULT_CLASSIFIER_TYPE;
 import static com.android.adservices.service.Flags.MAINTENANCE_JOB_FLEX_MS;
 import static com.android.adservices.service.Flags.MAINTENANCE_JOB_PERIOD_MS;
-import static com.android.adservices.service.Flags.TOPICS_EPOCH_JOB_FLEX_MS;
 import static com.android.adservices.service.Flags.TOPICS_PERCENTAGE_FOR_RANDOM_TOPIC;
 import static com.android.adservices.service.FlagsConstants.KEY_ADID_KILL_SWITCH;
 import static com.android.adservices.service.FlagsConstants.KEY_APPSETID_KILL_SWITCH;
@@ -61,7 +60,6 @@ import static com.android.adservices.service.FlagsConstants.KEY_MEASUREMENT_REGI
 import static com.android.adservices.service.FlagsConstants.KEY_MEASUREMENT_ROLLBACK_DELETION_APP_SEARCH_KILL_SWITCH;
 import static com.android.adservices.service.FlagsConstants.KEY_MEASUREMENT_ROLLBACK_DELETION_KILL_SWITCH;
 import static com.android.adservices.service.FlagsConstants.KEY_MEASUREMENT_VERBOSE_DEBUG_REPORTING_FALLBACK_JOB_KILL_SWITCH;
-import static com.android.adservices.service.FlagsConstants.KEY_TOPICS_EPOCH_JOB_FLEX_MS;
 import static com.android.adservices.service.FlagsConstants.KEY_TOPICS_KILL_SWITCH;
 import static com.android.adservices.service.FlagsConstants.KEY_TOPICS_ON_DEVICE_CLASSIFIER_KILL_SWITCH;
 import static com.android.adservices.service.FlagsConstants.KEY_TOPICS_PERCENTAGE_FOR_RANDOM_TOPIC;
@@ -148,14 +146,6 @@ public final class PhFlagsSystemPropertyOverrideTest extends AdServicesExtendedM
         expect.withMessage("GlobalKillSwitch overridden value")
                 .that(mPhFlags.getGlobalKillSwitch())
                 .isEqualTo(!constantValue);
-    }
-
-    @Test
-    public void testGetTopicsEpochJobFlexMs() {
-        mFlagsTestHelper.testPositiveConfigFlagBackedBySystemProperty(
-                KEY_TOPICS_EPOCH_JOB_FLEX_MS,
-                TOPICS_EPOCH_JOB_FLEX_MS,
-                Flags::getTopicsEpochJobFlexMs);
     }
 
     @Test
