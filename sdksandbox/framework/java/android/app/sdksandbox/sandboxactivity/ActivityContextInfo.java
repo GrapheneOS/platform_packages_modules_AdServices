@@ -27,8 +27,6 @@ import android.content.pm.ApplicationInfo;
 
 /**
  * Provides information required for building the sandbox activity {@link Context}.
- *
- * @hide
  * @deprecated The SDK sandbox is no longer supported.
  */
 @Deprecated

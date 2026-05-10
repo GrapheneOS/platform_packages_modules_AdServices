@@ -32,8 +32,6 @@ import android.os.IBinder;
  * <p>Cobalt is a telemetry system with built-in support for differential privacy. See
  * https://fuchsia.googlesource.com/cobalt for a comprehensive overview of the project and the
  * Fuchsia client implementation.
- *
- * @hide
  */
 @SystemApi
 public abstract class AdServicesCobaltUploadService extends Service {

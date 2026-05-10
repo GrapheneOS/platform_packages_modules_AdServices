@@ -28,8 +28,6 @@ import java.util.Objects;
 
 /**
  * Parameters describing the encrypted Cobalt Envelope being sent.
- *
- * @hide
  */
 @SystemApi
 public final class EncryptedCobaltEnvelopeParams implements Parcelable {

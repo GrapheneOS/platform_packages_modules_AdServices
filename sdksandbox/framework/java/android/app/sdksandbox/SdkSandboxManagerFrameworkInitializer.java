@@ -28,8 +28,6 @@ import android.content.Context;
 
 /**
  * Class holding initialization code for all Sandbox Runtime system services.
- *
- * @hide
  * @deprecated The SDK sandbox is no longer supported.
  */
 @Deprecated

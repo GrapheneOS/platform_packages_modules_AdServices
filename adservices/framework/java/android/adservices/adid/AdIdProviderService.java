@@ -36,8 +36,6 @@ import java.io.IOException;
  *
  * <p>The implementor of this service needs to override the onGetAdId method and provide a
  * device-level unique advertising Id and limitAdTracking value on that device.
- *
- * @hide
  */
 @SystemApi
 public abstract class AdIdProviderService extends Service {

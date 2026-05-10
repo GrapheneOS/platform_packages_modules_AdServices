@@ -285,7 +285,6 @@ public class AdIdManager {
      * @throws IllegalStateException when something wrong happened while recreating a new {@link
      *     AdId}.
      * @return result of recreate new {@link AdId}. Contains the new {@link AdId}.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_ADID_ENABLE_SYNCHRONOUS_AD_ID_API)
@@ -316,8 +315,6 @@ public class AdIdManager {
      * Synchronous API to delete {@link AdId}. This will set the {@link AdId} to zeroed-out and set
      * the "Limit Ad Tracking" bit to true (disables ads personalization). This API should not be
      * called on the main thread, as it may block it leading to ANRs.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_ADID_ENABLE_SYNCHRONOUS_AD_ID_API)

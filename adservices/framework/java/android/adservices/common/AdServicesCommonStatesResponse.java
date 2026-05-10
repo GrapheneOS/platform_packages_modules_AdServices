@@ -28,8 +28,6 @@ import java.util.Objects;
 
 /**
  * Response parcel of the getAdservicesCommonStates API.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_GET_ADSERVICES_COMMON_STATES_API_ENABLED)

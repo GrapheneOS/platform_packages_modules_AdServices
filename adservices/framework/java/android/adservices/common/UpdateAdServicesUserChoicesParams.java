@@ -35,8 +35,6 @@ import java.util.Objects;
 
 /**
  * The request sent from system applications to control the module user choices with AdServices.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)

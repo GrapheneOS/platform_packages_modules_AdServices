@@ -63,8 +63,6 @@ import java.util.concurrent.Executor;
  *
  * <p>The instance of the {@link AdServicesCommonManager} can be obtained using {@link
  * Context#getSystemService} and {@link AdServicesCommonManager} class.
- *
- * @hide
  */
 @SystemApi
 public class AdServicesCommonManager {
@@ -276,8 +274,6 @@ public class AdServicesCommonManager {
     /**
      * Get the AdService's enablement state which represents whether AdServices feature is enabled
      * or not. This API is for Android S+, which has the OutcomeReceiver class available.
-     *
-     * @hide
      */
     @SystemApi
     @RequiresPermission(anyOf = {ACCESS_ADSERVICES_STATE, ACCESS_ADSERVICES_STATE_COMPAT})
@@ -319,7 +315,6 @@ public class AdServicesCommonManager {
      *
      * @deprecated use {@link #isAdServicesEnabled(Executor, OutcomeReceiver)} instead. Android R is
      *     no longer supported.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(anyOf = {ACCESS_ADSERVICES_STATE, ACCESS_ADSERVICES_STATE_COMPAT})
@@ -351,7 +346,6 @@ public class AdServicesCommonManager {
      *
      * @param adServicesEntryPointEnabled indicate entry point enabled or not
      * @param adIdEnabled indicate user opt-out of adid or not
-     * @hide
      */
     @SystemApi
     @RequiresPermission(anyOf = {MODIFY_ADSERVICES_STATE, MODIFY_ADSERVICES_STATE_COMPAT})
@@ -386,8 +380,6 @@ public class AdServicesCommonManager {
      *       <li>SecurityException - when the caller is not authorized to call this API.
      *       <li>TimeoutException - when the services takes too long to respond.
      *     </ul>
-     *
-     * @hide
      */
     @SystemApi
     @RequiresPermission(anyOf = {MODIFY_ADSERVICES_STATE, MODIFY_ADSERVICES_STATE_COMPAT})
@@ -445,8 +437,6 @@ public class AdServicesCommonManager {
      *
      * <p>The action must be defined as an intent-filter in AndroidManifest.xml in order to receive
      * Intents from the platform.
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstantType.BROADCAST_INTENT_ACTION)
@@ -464,8 +454,6 @@ public class AdServicesCommonManager {
      * <p>Input: nothing
      *
      * <p>Output: nothing
-     *
-     * @hide
      */
     @SystemApi
     @SdkConstant(SdkConstantType.ACTIVITY_INTENT_ACTION)
@@ -481,7 +469,6 @@ public class AdServicesCommonManager {
      *
      * @param executor the executor for the callback.
      * @param callback callback function to return modules states.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_CONSENT_DATA_MIGRATION_API)
@@ -529,7 +516,6 @@ public class AdServicesCommonManager {
      * @param updateParams object containing state information for modules and notification type.
      * @param executor the executor for the callback.
      * @param callback callback function to confirm modules overrides is set up correctly.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)
@@ -579,7 +565,6 @@ public class AdServicesCommonManager {
      *
      * @param executor the executor for the callback.
      * @param callback callback function to return module user choices.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_CONSENT_DATA_MIGRATION_API)
@@ -625,7 +610,6 @@ public class AdServicesCommonManager {
      * @param updateParams object containing user choices for modules.
      * @param executor the executor for the callback.
      * @param callback callback function to confirm module user choice is set up correctly.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)
@@ -682,7 +666,6 @@ public class AdServicesCommonManager {
      * @param adServicesStates parcel containing relevant AdServices state variables.
      * @deprecated use {@link #enableAdServices(AdServicesStates, Executor, OutcomeReceiver)}
      *     instead. Android R is no longer supported.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(anyOf = {MODIFY_ADSERVICES_STATE, MODIFY_ADSERVICES_STATE_COMPAT})
@@ -715,7 +698,6 @@ public class AdServicesCommonManager {
      * @throws SecurityException when the caller is not authorized to call this API.
      * @deprecated use {@link #updateAdId(UpdateAdIdRequest, Executor, OutcomeReceiver)} instead.
      *     Android R is no longer supported.
-     * @hide
      */
     // TODO(b/295205476): Move exceptions into the callback.
     @SystemApi
@@ -747,7 +729,6 @@ public class AdServicesCommonManager {
      * @throws IllegalStateException when service is not available or the feature is not enabled, or
      *     if there is any {@code Binder} invocation error.
      * @throws SecurityException when the caller is not authorized to call this API.
-     * @hide
      */
     @SystemApi
     @RequiresPermission(anyOf = {UPDATE_PRIVILEGED_AD_ID, UPDATE_PRIVILEGED_AD_ID_COMPAT})
@@ -796,7 +777,6 @@ public class AdServicesCommonManager {
      * @throws IllegalStateException when service is not available or the feature is not enabled, or
      *     if there is any {@code Binder} invocation error.
      * @throws SecurityException when the caller is not authorized to call this API.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_UI_ENABLE_SET_ADS_PERSONALIZATION_STATUS)
@@ -844,7 +824,6 @@ public class AdServicesCommonManager {
      * @param callback the callback in type {@link AdServicesOutcomeReceiver}, available on Android
      *     R and above.
      * @throws IllegalStateException if there is any {@code Binder} invocation error.
-     * @hide
      */
     @SystemApi
     @FlaggedApi(Flags.FLAG_GET_ADSERVICES_COMMON_STATES_API_ENABLED)

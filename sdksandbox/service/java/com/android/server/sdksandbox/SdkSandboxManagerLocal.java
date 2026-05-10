@@ -37,8 +37,6 @@ import com.android.tools.r8.keepanno.annotations.MemberAccessFlags;
 
 /**
  * Exposes APIs to {@code system_server} components outside of the module boundaries.
- *
- * @hide
  * @deprecated The SDK sandbox is no longer supported.
  */
 @Deprecated

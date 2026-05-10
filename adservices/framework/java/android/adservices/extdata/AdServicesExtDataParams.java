@@ -31,8 +31,6 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Container for the data fields handled by {@link AdServicesExtDataStorageService}.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADEXT_DATA_SERVICE_APIS_ENABLED)

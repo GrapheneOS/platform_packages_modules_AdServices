@@ -30,8 +30,6 @@ import java.util.Objects;
 
 /**
  * Response parcel of the enableAdServices API.
- *
- * @hide
  */
 @SystemApi
 public final class EnableAdServicesResponse implements Parcelable {

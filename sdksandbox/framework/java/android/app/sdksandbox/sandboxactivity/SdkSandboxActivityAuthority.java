@@ -31,8 +31,6 @@ import androidx.annotation.RequiresApi;
 
 /**
  * Provides information required for building the sandbox activities.
- *
- * @hide
  * @deprecated The SDK sandbox is no longer supported.
  */
 @Deprecated
@@ -61,7 +59,6 @@ public abstract class SdkSandboxActivityAuthority {
      *
      * @param context the context.
      * @param intent the intent.
-     * @hide
      */
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
     public static boolean isSdkSandboxActivityIntent(

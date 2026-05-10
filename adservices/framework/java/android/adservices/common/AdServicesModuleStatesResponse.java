@@ -35,8 +35,6 @@ import java.util.Objects;
  * Response parcel of the getAdServicesModuleStates API. {@link #getModuleStates()} returns a {@link
  * SparseIntArray} that maps {@link AdServicesCommonManager.Module} to {@link
  * AdServicesCommonManager.ModuleState}
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)

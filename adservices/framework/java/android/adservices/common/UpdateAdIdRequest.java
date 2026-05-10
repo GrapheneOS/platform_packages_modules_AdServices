@@ -27,8 +27,6 @@ import java.util.Objects;
 /**
  * The request sent from the AdIdProvider to update the AdId in Adservices, when the device updates
  * the AdId.
- *
- * @hide
  */
 // TODO(b/300445889): Consider using codegen for Parcelable.
 @SystemApi

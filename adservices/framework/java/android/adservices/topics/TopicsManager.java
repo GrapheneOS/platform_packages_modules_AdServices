@@ -273,8 +273,6 @@ public final class TopicsManager {
     /**
      * If the service is in an APK (as opposed to the system service), unbind it from the service to
      * allow the APK process to die.
-     *
-     * @hide Not sure if we'll need this functionality in the final API. For now, we need it for
      *     performance testing to simulate "cold-start" situations.
      */
     // TODO: change to @VisibleForTesting

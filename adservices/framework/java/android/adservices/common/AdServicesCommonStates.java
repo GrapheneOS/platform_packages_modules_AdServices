@@ -29,8 +29,6 @@ import java.util.Objects;
 
 /**
  * Represent the common states from the getAdservicesCommonStates API.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_GET_ADSERVICES_COMMON_STATES_API_ENABLED)

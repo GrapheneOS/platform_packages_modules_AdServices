@@ -150,8 +150,6 @@ public final class SdkSandboxManager {
      * #EXTRA_SANDBOXED_ACTIVITY_HANDLER} and value equals to the {@link IBinder} that identifies
      * the {@link SdkSandboxActivityHandler} that registered before by an SDK. If the extra param is
      * missing, the {@link Activity} will fail to start.
-     *
-     * @hide
      */
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
@@ -336,8 +334,6 @@ public final class SdkSandboxManager {
 
     /**
      * Returns if SDK sandbox process corresponding to the app currently running.
-     *
-     * @hide
      */
     @TestApi
     public boolean isSdkSandboxServiceRunning() {
@@ -353,8 +349,6 @@ public final class SdkSandboxManager {
 
     /**
      * Stops the SDK sandbox process corresponding to the app.
-     *
-     * @hide
      */
     @TestApi
     @RequiresPermission("com.android.app.sdksandbox.permission.STOP_SDK_SANDBOX")

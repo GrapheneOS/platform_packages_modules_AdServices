@@ -114,8 +114,6 @@ public class AdServicesPermissions {
      * This is a signature permission that needs to be declared by the AdServices apk to access API
      * for AdID provided by another provider service. The signature permission is required to make
      * sure that only AdServices is permitted to access this api.
-     *
-     * @hide
      */
     @SystemApi
     public static final String ACCESS_PRIVILEGED_AD_ID =
@@ -125,8 +123,6 @@ public class AdServicesPermissions {
      * This is a signature permission needs to be declared by the AdServices apk to access API for
      * AppSetId provided by another provider service. The signature permission is required to make
      * sure that only AdServices is permitted to access this api.
-     *
-     * @hide
      */
     @SystemApi
     public static final String ACCESS_PRIVILEGED_APP_SET_ID =
@@ -134,8 +130,6 @@ public class AdServicesPermissions {
 
     /**
      * The permission that lets it modify AdService's enablement state modification API.
-     *
-     * @hide
      */
     @SystemApi
     public static final String MODIFY_ADSERVICES_STATE =
@@ -143,8 +137,6 @@ public class AdServicesPermissions {
 
     /**
      * The permission that lets it modify AdService's enablement state modification API on S-.
-     *
-     * @hide
      */
     @SystemApi
     public static final String MODIFY_ADSERVICES_STATE_COMPAT =
@@ -152,8 +144,6 @@ public class AdServicesPermissions {
 
     /**
      * The permission that lets it access AdService's enablement state modification API.
-     *
-     * @hide
      */
     @SystemApi
     public static final String ACCESS_ADSERVICES_STATE =
@@ -161,8 +151,6 @@ public class AdServicesPermissions {
 
     /**
      * The permission that lets it access AdService's enablement state modification API on S-.
-     *
-     * @hide
      */
     @SystemApi
     public static final String ACCESS_ADSERVICES_STATE_COMPAT =
@@ -185,8 +173,6 @@ public class AdServicesPermissions {
      * This is a signature permission needs to be declared by the AdServices apk to access API for
      * AdServices Cobalt upload service provided by another provider service. The signature
      * permission is required to make sure that only AdServices is permitted to access this api.
-     *
-     * @hide
      */
     @SystemApi
     public static final String ACCESS_PRIVILEGED_ADSERVICES_COBALT_UPLOAD =
@@ -194,8 +180,6 @@ public class AdServicesPermissions {
 
     /**
      * The permission that allows calling updating AdId Cache API via Common Service.
-     *
-     * @hide
      */
     @SystemApi
     public static final String UPDATE_PRIVILEGED_AD_ID =
@@ -203,8 +187,6 @@ public class AdServicesPermissions {
 
     /**
      * The permission that allows calling updating AdId Cache API via Common Service on S-.
-     *
-     * @hide
      */
     @SystemApi
     public static final String UPDATE_PRIVILEGED_AD_ID_COMPAT =

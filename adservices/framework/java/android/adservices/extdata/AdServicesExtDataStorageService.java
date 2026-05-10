@@ -38,8 +38,6 @@ import java.util.Objects;
  *
  * <p>The implementor of this service needs to override the onGetAdServicesExtData and
  * onPutAdServicesExtData methods
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADEXT_DATA_SERVICE_APIS_ENABLED)
