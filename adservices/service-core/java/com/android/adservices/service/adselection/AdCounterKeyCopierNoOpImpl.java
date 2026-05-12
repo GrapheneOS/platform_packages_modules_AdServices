@@ -20,7 +20,6 @@ import android.adservices.common.AdData;
 import android.annotation.NonNull;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.data.adselection.DBAdSelection;
 import com.android.adservices.data.common.DBAdData;
 import com.android.adservices.service.js.JSScriptRecordArgument;
 
@@ -71,16 +70,6 @@ public class AdCounterKeyCopierNoOpImpl implements AdCounterKeyCopier {
             @NonNull AdData.Builder targetBuilder, @NonNull JSONObject sourceObject) {
         Objects.requireNonNull(targetBuilder);
         Objects.requireNonNull(sourceObject);
-        return targetBuilder;
-    }
-
-    @Override
-    @NonNull
-    public DBAdSelection.Builder copyAdCounterKeys(
-            @NonNull DBAdSelection.Builder targetBuilder, @NonNull AdScoringOutcome sourceOutcome) {
-        Objects.requireNonNull(targetBuilder);
-        Objects.requireNonNull(sourceOutcome);
-        sLogger.v("Ad selection filtering disabled, skipping ad counter key copying");
         return targetBuilder;
     }
 }

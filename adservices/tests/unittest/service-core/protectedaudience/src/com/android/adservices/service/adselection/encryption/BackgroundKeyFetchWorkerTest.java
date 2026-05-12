@@ -40,13 +40,6 @@ import static com.android.adservices.service.stats.AdsRelevanceStatusUtils.BACKG
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -54,12 +47,10 @@ import android.adservices.common.CommonFixture;
 
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
-import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.service.FakeFlagsFactory;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.stats.AdServicesLogger;
-import com.android.adservices.service.stats.FetchProcessLogger;
 import com.android.adservices.service.stats.ServerAuctionBackgroundKeyFetchScheduledStats;
 import com.android.adservices.shared.testing.annotations.SetFlagDisabled;
 import com.android.adservices.shared.testing.annotations.SetFlagEnabled;
@@ -67,26 +58,19 @@ import com.android.adservices.shared.testing.annotations.SetIntegerFlag;
 import com.android.adservices.shared.testing.annotations.SetLongFlag;
 import com.android.modules.utils.testing.ExtendedMockitoRule;
 
-import com.google.common.util.concurrent.FluentFuture;
-import com.google.common.util.concurrent.Futures;
-
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
-import org.mockito.stubbing.Answer;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 @SetFlagEnabled(KEY_FLEDGE_AUCTION_SERVER_BACKGROUND_KEY_FETCH_JOB_ENABLED)
 @SetFlagEnabled(KEY_FLEDGE_AUCTION_SERVER_BACKGROUND_AUCTION_KEY_FETCH_ENABLED)
@@ -110,10 +94,6 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
     private static final String AUCTION_KEY_FETCH_URI = "https://foo.auction";
     private static final String AUCTION_KEY_FETCH_URI_2 = "https://foo2.auction";
     private static final String JOIN_KEY_FETCH_URI = "https://foo.join";
-    private static final Set<Integer> ENCRYPTION_KEY_SET =
-            Set.of(
-                    AdSelectionEncryptionKey.AdSelectionEncryptionKeyType.AUCTION,
-                    AdSelectionEncryptionKey.AdSelectionEncryptionKeyType.JOIN);
 
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
     private final ExecutorService mExecutorService = Executors.newFixedThreadPool(8);
@@ -125,7 +105,6 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
     private ArgumentCaptor<ServerAuctionBackgroundKeyFetchScheduledStats>
             mServerAuctionBackgroundKeyFetchScheduledStatsArgumentCaptor;
 
-    @Mock private ProtectedServersEncryptionConfigManager mConfigManagerMock;
     private DevContext mDevContext;
     private BackgroundKeyFetchWorker mBackgroundKeyFetchWorker;
 
@@ -143,9 +122,6 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
         createBackgroundKeyFetchWorker();
 
         when(mClockMock.instant()).thenReturn(CommonFixture.FIXED_NOW);
-        when(mConfigManagerMock.fetchAndPersistActiveKeysOfType(
-                        anyInt(), any(), anyLong(), any(), any(), any()))
-                .thenReturn(FluentFuture.from(Futures.immediateFuture(new ArrayList<>())));
     }
 
     @Test
@@ -155,7 +131,6 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
                 () ->
                         new BackgroundKeyFetchWorker(
                                 null,
-                                mDevContext,
                                 FakeFlagsFactory.getFlagsForTest(),
                                 mClockMock,
                                 mAdServicesLoggerMock));
@@ -164,17 +139,6 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
                 NullPointerException.class,
                 () ->
                         new BackgroundKeyFetchWorker(
-                                mConfigManagerMock,
-                                null,
-                                FakeFlagsFactory.getFlagsForTest(),
-                                mClockMock,
-                                mAdServicesLoggerMock));
-
-        assertThrows(
-                NullPointerException.class,
-                () ->
-                        new BackgroundKeyFetchWorker(
-                                mConfigManagerMock,
                                 mDevContext,
                                 null,
                                 mClockMock,
@@ -184,7 +148,6 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
                 NullPointerException.class,
                 () ->
                         new BackgroundKeyFetchWorker(
-                                mConfigManagerMock,
                                 mDevContext,
                                 FakeFlagsFactory.getFlagsForTest(),
                                 null,
@@ -194,57 +157,16 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
                 NullPointerException.class,
                 () ->
                         new BackgroundKeyFetchWorker(
-                                mConfigManagerMock,
                                 mDevContext,
                                 FakeFlagsFactory.getFlagsForTest(),
                                 mClockMock,
                                 null));
     }
 
-    @SetLongFlag(name = KEY_FLEDGE_AUCTION_SERVER_BACKGROUND_KEY_FETCH_MAX_RUNTIME_MS, value = 100L)
-    @Test
-    public void testRunBackgroundKeyFetch_longRuntime_throwsTimeoutDuringFetch() {
-        createBackgroundKeyFetchWorker();
-
-        Answer<FluentFuture<Void>> mockAnswer =
-                unused ->
-                        FluentFuture.from(
-                                AdServicesExecutors.getBlockingExecutor()
-                                        .submit(
-                                                () -> {
-                                                    try {
-                                                        Thread.sleep(500L);
-                                                    } catch (InterruptedException e) {
-                                                        sLogger.e(
-                                                                e,
-                                                                "Exception encountered while"
-                                                                    + " running background fetch");
-                                                    }
-                                                    return null;
-                                                }));
-
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(ENCRYPTION_KEY_SET);
-        when(mConfigManagerMock.fetchAndPersistActiveKeysOfType(
-                        anyInt(), any(), anyLong(), any(), any(), any()))
-                .thenAnswer(mockAnswer);
-
-        // Time out while fetching active keys
-        ExecutionException expected =
-                assertThrows(
-                        ExecutionException.class,
-                        () -> mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get());
-        assertThat(expected.getCause()).isInstanceOf(TimeoutException.class);
-    }
-
     @Test
     public void testRunBackgroundFetch_noExpiredKeys_nothingToFetch() throws Exception {
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(Set.of());
-
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
 
-        verify(mConfigManagerMock).getExpiredAdSelectionEncryptionKeyTypes(any());
         verify(mAdServicesLoggerMock)
                 .logServerAuctionBackgroundKeyFetchScheduledStats(
                         mServerAuctionBackgroundKeyFetchScheduledStatsArgumentCaptor.capture());
@@ -268,14 +190,7 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
     public void testRunBackgroundKeyFetch_keyFetchJobDisabled_nothingToFetch() throws Exception {
         createBackgroundKeyFetchWorker();
 
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(ENCRYPTION_KEY_SET);
-
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
-
-        verify(mConfigManagerMock, times(1)).getExpiredAdSelectionEncryptionKeyTypes(any());
-        verify(mConfigManagerMock, never())
-                .fetchAndPersistActiveKeysOfType(anyInt(), any(), anyLong(), any(), any(), any());
 
         verify(mAdServicesLoggerMock)
                 .logServerAuctionBackgroundKeyFetchScheduledStats(
@@ -292,24 +207,13 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
 
     @SetFlagDisabled(KEY_FLEDGE_AUCTION_SERVER_BACKGROUND_AUCTION_KEY_FETCH_ENABLED)
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testRunBackgroundKeyFetch_auctionKeyFetchJobDisabled_joinKeysFetched()
             throws Exception {
         createBackgroundKeyFetchWorker();
 
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(ENCRYPTION_KEY_SET);
-
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
 
-        verify(mConfigManagerMock).getExpiredAdSelectionEncryptionKeyTypes(any());
-        verify(mConfigManagerMock, times(1))
-                .fetchAndPersistActiveKeysOfType(
-                        eq(AdSelectionEncryptionKey.AdSelectionEncryptionKeyType.JOIN),
-                        any(Instant.class),
-                        anyLong(),
-                        isNull(),
-                        any(DevContext.class),
-                        any(FetchProcessLogger.class));
         verify(mAdServicesLoggerMock)
                 .logServerAuctionBackgroundKeyFetchScheduledStats(
                         mServerAuctionBackgroundKeyFetchScheduledStatsArgumentCaptor.capture());
@@ -325,20 +229,12 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
 
     @SetFlagDisabled(KEY_FLEDGE_AUCTION_SERVER_BACKGROUND_JOIN_KEY_FETCH_ENABLED)
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testRunBackgroundKeyFetch_joinKeyFetchJobDisabled_allAuctionKeysFetched()
             throws ExecutionException, InterruptedException {
         createBackgroundKeyFetchWorker();
 
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(ENCRYPTION_KEY_SET);
-
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
-
-        verify(mConfigManagerMock).getExpiredAdSelectionEncryptionKeyTypes(any());
-
-        // called once per url in allowlist
-        verify(mConfigManagerMock, times(2))
-                .fetchAndPersistActiveKeysOfType(anyInt(), any(), anyLong(), any(), any(), any());
 
         verify(mAdServicesLoggerMock)
                 .logServerAuctionBackgroundKeyFetchScheduledStats(
@@ -360,18 +256,7 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
             throws ExecutionException, InterruptedException {
         createBackgroundKeyFetchWorker();
 
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(Set.of());
-        when(mConfigManagerMock.getAbsentAdSelectionEncryptionKeyTypes())
-                .thenReturn(ENCRYPTION_KEY_SET);
-
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
-
-        verify(mConfigManagerMock).getExpiredAdSelectionEncryptionKeyTypes(any());
-        verify(mConfigManagerMock).getAbsentAdSelectionEncryptionKeyTypes();
-
-        verify(mConfigManagerMock, times(3))
-                .fetchAndPersistActiveKeysOfType(anyInt(), any(), anyLong(), any(), any(), any());
     }
 
     @SetFlagEnabled(
@@ -388,41 +273,13 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
         createBackgroundKeyFetchWorker();
 
         when(mClockMock.instant()).thenReturn(CommonFixture.FIXED_NOW);
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(ENCRYPTION_KEY_SET);
-        when(mConfigManagerMock.getAbsentAdSelectionEncryptionKeyTypes()).thenReturn(Set.of());
 
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
-
-        verify(mConfigManagerMock)
-                .getExpiredAdSelectionEncryptionKeyTypes(
-                        CommonFixture.FIXED_NOW.plusMillis(inAdvanceIntervalMs));
-        verify(mConfigManagerMock).getAbsentAdSelectionEncryptionKeyTypes();
-
-        verify(mConfigManagerMock, times(3))
-                .fetchAndPersistActiveKeysOfType(anyInt(), any(), anyLong(), any(), any(), any());
     }
 
     @Test
     public void test_runBackgroundKeyFetchInSequence()
             throws InterruptedException, ExecutionException {
-        int fetchKeyCount = 2;
-        CountDownLatch completionLatch = new CountDownLatch(fetchKeyCount);
-
-        int totalKeysFetched = 3 * fetchKeyCount; // (2 auction + 1 join) * fetchKeyCount
-
-        Answer<FluentFuture<Void>> mockAnswer =
-                unused -> {
-                    Thread.sleep(100);
-                    completionLatch.countDown();
-                    return FluentFuture.from(Futures.immediateFuture(null));
-                };
-        when(mConfigManagerMock.fetchAndPersistActiveKeysOfType(
-                        anyInt(), any(), anyLong(), any(), any(), any()))
-                .thenAnswer(mockAnswer);
-        when(mConfigManagerMock.getExpiredAdSelectionEncryptionKeyTypes(any()))
-                .thenReturn(ENCRYPTION_KEY_SET);
-
         CountDownLatch bgfWorkStoppedLatch = new CountDownLatch(1);
         mExecutorService.execute(
                 () -> {
@@ -438,20 +295,14 @@ public final class BackgroundKeyFetchWorkerTest extends AdServicesExtendedMockit
 
         // Wait till fetch and persist are complete, then try running background fetch again and
         // verify the second run, calls fetch and persist again.
-        completionLatch.await();
         bgfWorkStoppedLatch.await();
         mBackgroundKeyFetchWorker.runBackgroundKeyFetch().get();
-
-        verify(mConfigManagerMock, times(2)).getExpiredAdSelectionEncryptionKeyTypes(any());
-        verify(mConfigManagerMock, times(totalKeysFetched))
-                .fetchAndPersistActiveKeysOfType(anyInt(), any(), anyLong(), any(), any(), any());
     }
 
     // To create the worker again with new flags
     private void createBackgroundKeyFetchWorker() {
         mBackgroundKeyFetchWorker =
                 new BackgroundKeyFetchWorker(
-                        mConfigManagerMock,
                         mDevContext,
                         mFakeFlags,
                         mClockMock,

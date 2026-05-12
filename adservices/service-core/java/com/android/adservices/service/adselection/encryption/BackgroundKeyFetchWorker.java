@@ -27,13 +27,11 @@ import android.net.Uri;
 
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AdSelectionServerDatabase;
 import com.android.adservices.data.adselection.DBEncryptionKey;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.common.AllowLists;
 import com.android.adservices.service.common.SingletonRunner;
-import com.android.adservices.service.common.httpclient.AdServicesHttpsClient;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
@@ -53,13 +51,12 @@ import com.google.errorprone.annotations.concurrent.GuardedBy;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /** Worker instance for fetching encryption keys and persisting to DB. */
 public final class BackgroundKeyFetchWorker {
@@ -70,7 +67,6 @@ public final class BackgroundKeyFetchWorker {
     @GuardedBy("SINGLETON_LOCK")
     private static volatile BackgroundKeyFetchWorker sBackgroundKeyFetchWorker;
 
-    private final ProtectedServersEncryptionConfigManager mKeyConfigManager;
     private final DevContext mDevContext;
     private final Flags mFlags;
     private final Clock mClock;
@@ -80,17 +76,14 @@ public final class BackgroundKeyFetchWorker {
 
     @VisibleForTesting
     protected BackgroundKeyFetchWorker(
-            @NonNull ProtectedServersEncryptionConfigManager keyConfigManager,
             @NonNull DevContext devContext,
             @NonNull Flags flags,
             @NonNull Clock clock,
             @NonNull AdServicesLogger adServicesLogger) {
-        Objects.requireNonNull(keyConfigManager);
         Objects.requireNonNull(devContext);
         Objects.requireNonNull(flags);
         Objects.requireNonNull(clock);
         Objects.requireNonNull(adServicesLogger);
-        mKeyConfigManager = keyConfigManager;
         mDevContext = devContext;
         mClock = clock;
         mFlags = flags;
@@ -107,28 +100,9 @@ public final class BackgroundKeyFetchWorker {
             synchronized (SINGLETON_LOCK) {
                 if (sBackgroundKeyFetchWorker == null) {
                     Flags flags = FlagsFactory.getFlags();
-                    AdServicesHttpsClient adServicesHttpsClient =
-                            new AdServicesHttpsClient(
-                                    AdServicesExecutors.getBlockingExecutor(),
-                                    flags
-                                            .getFledgeAuctionServerBackgroundKeyFetchNetworkConnectTimeoutMs(),
-                                    flags
-                                            .getFledgeAuctionServerBackgroundKeyFetchNetworkReadTimeoutMs(),
-                                    flags.getFledgeAuctionServerBackgroundKeyFetchMaxResponseSizeB());
-                    ProtectedServersEncryptionConfigManager configManager =
-                            new ProtectedServersEncryptionConfigManager(
-                                    AdSelectionServerDatabase.getInstance()
-                                            .protectedServersEncryptionConfigDao(),
-                                    flags,
-                                    adServicesHttpsClient,
-                                    AdServicesExecutors.getLightWeightExecutor(),
-                                    AdServicesLoggerImpl.getInstance(),
-                                    new ServerAuctionCoordinatorUriStrategyFactory(
-                                            flags.getFledgeAuctionServerCoordinatorUrlAllowlist()));
                     // TODO (b/344636522): Derive DevContext from calling environment.
                     sBackgroundKeyFetchWorker =
                             new BackgroundKeyFetchWorker(
-                                    configManager,
                                     DevContext.createForDevOptionsDisabled(),
                                     flags,
                                     Clock.systemUTC(),
@@ -143,28 +117,14 @@ public final class BackgroundKeyFetchWorker {
         return mFlags;
     }
 
-    private Set<Integer> concatAbsentAndExpiredKeyTypes(Instant keyExpiryInstant) {
-        return Stream.concat(
-                        mKeyConfigManager
-                                .getExpiredAdSelectionEncryptionKeyTypes(keyExpiryInstant)
-                                .stream(),
-                        mKeyConfigManager.getAbsentAdSelectionEncryptionKeyTypes().stream())
-                .collect(Collectors.toSet());
-    }
-
     private FluentFuture<Set<Integer>> getAbsentAndExpiredKeyTypes(Instant keyExpiryInstant) {
         return FluentFuture.from(
-                AdServicesExecutors.getBackgroundExecutor()
-                        .submit(() -> concatAbsentAndExpiredKeyTypes(keyExpiryInstant)));
+                AdServicesExecutors.getBackgroundExecutor().submit(() -> Collections.emptySet()));
     }
 
     private FluentFuture<Set<Integer>> getExpiredKeyTypes(Instant keyExpiryInstant) {
         return FluentFuture.from(
-                AdServicesExecutors.getBackgroundExecutor()
-                        .submit(
-                                () ->
-                                        mKeyConfigManager.getExpiredAdSelectionEncryptionKeyTypes(
-                                                keyExpiryInstant)));
+                AdServicesExecutors.getBackgroundExecutor().submit(() -> Collections.emptySet()));
     }
 
     private FluentFuture<Void> fetchNewKeys(
@@ -314,14 +274,7 @@ public final class BackgroundKeyFetchWorker {
             FetchProcessLogger keyFetchLogger) {
 
         return sequencer.submitAsync(
-                () ->
-                        mKeyConfigManager.fetchAndPersistActiveKeysOfType(
-                                AdSelectionEncryptionKey.AdSelectionEncryptionKeyType.AUCTION,
-                                keyExpiryInstant,
-                                mFlags.getFledgeAuctionServerBackgroundKeyFetchJobMaxRuntimeMs(),
-                                coordinatorUri,
-                                mDevContext,
-                                keyFetchLogger),
+                () -> Futures.immediateFuture(Collections.emptyList()),
                 AdServicesExecutors.getBackgroundExecutor());
     }
 
@@ -330,14 +283,7 @@ public final class BackgroundKeyFetchWorker {
             ExecutionSequencer sequencer,
             FetchProcessLogger keyFetchLogger) {
         return sequencer.submitAsync(
-                () ->
-                        mKeyConfigManager.fetchAndPersistActiveKeysOfType(
-                                AdSelectionEncryptionKey.AdSelectionEncryptionKeyType.JOIN,
-                                keyExpiryInstant,
-                                mFlags.getFledgeAuctionServerBackgroundKeyFetchJobMaxRuntimeMs(),
-                                null,
-                                mDevContext,
-                                keyFetchLogger),
+                () -> Futures.immediateFuture(Collections.emptyList()),
                 AdServicesExecutors.getBackgroundExecutor());
     }
 }

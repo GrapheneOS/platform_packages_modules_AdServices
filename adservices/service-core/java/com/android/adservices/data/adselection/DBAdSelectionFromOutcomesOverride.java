@@ -48,8 +48,7 @@ public abstract class DBAdSelectionFromOutcomesOverride {
     public abstract String getAppPackageName();
 
     /**
-     * @return The override javascript result to use for outcome selection in {@link
-     *     com.android.adservices.service.adselection.AdOutcomeSelectorImpl}
+     * @return The override javascript result to use for outcome selection
      */
     @AutoValue.CopyAnnotations
     @ColumnInfo(name = "selection_logic_js")

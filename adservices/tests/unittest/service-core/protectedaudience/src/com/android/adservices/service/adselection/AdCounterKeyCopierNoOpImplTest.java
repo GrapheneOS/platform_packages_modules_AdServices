@@ -25,7 +25,6 @@ import android.adservices.common.AdDataFixture;
 import android.adservices.common.CommonFixture;
 
 import com.android.adservices.common.DBAdDataFixture;
-import com.android.adservices.data.adselection.DBAdSelection;
 import com.android.adservices.data.common.DBAdData;
 import com.android.adservices.service.js.JSScriptRecordArgument;
 
@@ -183,53 +182,4 @@ public class AdCounterKeyCopierNoOpImplTest {
         assertThat(outputAdData.getAdCounterKeys()).isEmpty();
     }
 
-    @Test
-    public void testCopyAdCounterKeys_OutcomeToAdSelectionBuilder_NullBuilderThrows() {
-        AdScoringOutcome sourceOutcome =
-                AdScoringOutcomeFixture.anAdScoringBuilder(CommonFixture.VALID_BUYER_1, 1.0)
-                        .build();
-        assertThrows(
-                NullPointerException.class,
-                () -> mAdCounterKeyCopier.copyAdCounterKeys(null, sourceOutcome));
-    }
-
-    @Test
-    public void testCopyAdCounterKeys_OutcomeToAdSelectionBuilder_NullOutcomeThrows() {
-        assertThrows(
-                NullPointerException.class,
-                () -> mAdCounterKeyCopier.copyAdCounterKeys(new DBAdSelection.Builder(), null));
-    }
-
-    @Test
-    public void testCopyAdCounterKeys_OutcomeToAdSelectionBuilder() {
-        AdScoringOutcome sourceOutcome =
-                AdScoringOutcomeFixture.anAdScoringBuilderWithAdCounterKeys(
-                                CommonFixture.VALID_BUYER_1, 1.0)
-                        .build();
-        DBAdSelection.Builder targetBuilder =
-                new DBAdSelection.Builder()
-                        .setWinningAdBid(sourceOutcome.getAdWithScore().getAdWithBid().getBid())
-                        .setCustomAudienceSignals(sourceOutcome.getCustomAudienceSignals())
-                        .setWinningAdRenderUri(
-                                sourceOutcome
-                                        .getAdWithScore()
-                                        .getAdWithBid()
-                                        .getAdData()
-                                        .getRenderUri())
-                        .setBiddingLogicUri(sourceOutcome.getBiddingLogicUri())
-                        .setBuyerContextualSignals("{}");
-
-        DBAdSelection.Builder outputBuilder =
-                mAdCounterKeyCopier.copyAdCounterKeys(targetBuilder, sourceOutcome);
-
-        assertThat(outputBuilder).isEqualTo(targetBuilder);
-
-        DBAdSelection outputSelection =
-                outputBuilder
-                        .setAdSelectionId(10)
-                        .setCreationTimestamp(CommonFixture.FIXED_NOW_TRUNCATED_TO_MILLI)
-                        .setCallerPackageName(CommonFixture.TEST_PACKAGE_NAME)
-                        .build();
-        assertThat(outputSelection.getAdCounterIntKeys()).isNull();
-    }
 }

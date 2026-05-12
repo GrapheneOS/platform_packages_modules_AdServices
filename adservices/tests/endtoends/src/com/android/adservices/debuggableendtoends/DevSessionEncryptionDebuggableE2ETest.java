@@ -17,12 +17,6 @@
 package com.android.adservices.debuggableendtoends;
 
 import static android.adservices.adselection.AdSelectionConfigFixture.SELLER;
-import static android.adservices.adselection.AuctionEncryptionKeyFixture.getDeterministicAuctionResponseBody;
-
-import static com.android.adservices.service.CommonDebugFlagsConstants.KEY_ADSERVICES_SHELL_COMMAND_ENABLED;
-import static com.android.adservices.service.DebugFlagsConstants.KEY_DEVELOPER_SESSION_FEATURE_ENABLED;
-import static com.android.adservices.service.DebugFlagsConstants.KEY_PROTECTED_APP_SIGNALS_CLI_ENABLED;
-import static com.android.adservices.service.FlagsConstants.KEY_PROTECTED_SIGNALS_ENABLED;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -32,12 +26,10 @@ import android.adservices.adselection.GetAdSelectionDataOutcome;
 import android.adservices.adselection.GetAdSelectionDataRequest;
 import android.adservices.clients.adselection.AdSelectionClient;
 import android.adservices.clients.customaudience.AdvertisingCustomAudienceClient;
-import android.adservices.clients.signals.ProtectedSignalsClient;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.customaudience.CustomAudience;
 import android.adservices.customaudience.CustomAudienceFixture;
 import android.adservices.http.MockWebServerRule;
-import android.adservices.signals.UpdateSignalsRequest;
 import android.net.Uri;
 
 import androidx.test.core.app.ApplicationProvider;
@@ -46,15 +38,6 @@ import com.android.adservices.AdServicesEndToEndTestCase;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.common.AdServicesShellCommandHelper;
 import com.android.adservices.common.AdservicesTestHelper;
-import com.android.adservices.service.stats.AdServicesLoggerImpl;
-import com.android.adservices.shared.testing.annotations.EnableDebugFlag;
-import com.android.adservices.shared.testing.annotations.RequiresSdkLevelAtLeastT;
-import com.android.adservices.shared.testing.annotations.SetFlagEnabled;
-
-import com.google.mockwebserver.Dispatcher;
-import com.google.mockwebserver.MockResponse;
-import com.google.mockwebserver.MockWebServer;
-import com.google.mockwebserver.RecordedRequest;
 
 import org.junit.After;
 import org.junit.Before;
@@ -65,9 +48,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-/** Tests to ensure correct behaviour from a debuggable app during a dev session. */
-@EnableDebugFlag(KEY_ADSERVICES_SHELL_COMMAND_ENABLED)
-@EnableDebugFlag(KEY_DEVELOPER_SESSION_FEATURE_ENABLED)
 public class DevSessionEncryptionDebuggableE2ETest extends AdServicesEndToEndTestCase {
 
     @Rule
@@ -85,38 +65,12 @@ public class DevSessionEncryptionDebuggableE2ETest extends AdServicesEndToEndTes
             Uri.parse("https://publickeyservice.pa.gcp.privacysandboxservices.com");
     private static final Uri INVALID_COORDINATOR_ORIGIN_URI = Uri.parse("https://example.com");
 
-    private static final String SIGNALS_UPDATE_PATH = "/signals";
-    private static final String SIGNALS_ENCODING_SCRIPT_PATH = "/script";
-    private static final String KEY_FETCH_PATH = "/keys";
-    private static final String SIGNALS_ENCODING_SCRIPT =
-            "function encodeSignals(signals, maxSize) {\n"
-                    + "   return {'status' : 0, 'results' : new Uint8Array([signals.length])};\n"
-                    + "}";
-    private static final String SIGNALS_ENCODING_SCRIPT_TEMPLATE = "<encode-signals-script>";
-    private static final String SIGNALS_UPDATE_JSON =
-            "{\n"
-                    + "  \"put\": {\n"
-                    + "    \"AAAAAQ==\": \"AAAAZQ==\",\n"
-                    + "    \"AAAAAg==\": \"AAAAZg==\"\n"
-                    + "  },\n"
-                    + "  \"update_encoder\": {\n"
-                    + "    \"action\": \"REGISTER\",\n"
-                    + "    \"endpoint\": \""
-                    + SIGNALS_ENCODING_SCRIPT_TEMPLATE
-                    + "\"\n"
-                    + "  }\n"
-                    + "}";
-
     private final AdvertisingCustomAudienceClient mCustomAudienceClient =
             new AdvertisingCustomAudienceClient.Builder()
                     .setContext(mContext)
                     .setExecutor(CALLBACK_EXECUTOR)
                     .build();
-    private final ProtectedSignalsClient mProtectedSignalsClient =
-            new ProtectedSignalsClient.Builder()
-                    .setContext(mContext)
-                    .setExecutor(CALLBACK_EXECUTOR)
-                    .build();
+
     private final AdSelectionClient mAdSelectionClient =
             new AdSelectionClient.Builder()
                     .setContext(mContext)
