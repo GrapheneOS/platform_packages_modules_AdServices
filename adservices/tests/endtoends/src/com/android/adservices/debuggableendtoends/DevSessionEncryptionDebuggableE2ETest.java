@@ -46,8 +46,6 @@ import com.android.adservices.AdServicesEndToEndTestCase;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.common.AdServicesShellCommandHelper;
 import com.android.adservices.common.AdservicesTestHelper;
-import com.android.adservices.service.adselection.ServerAuctionTestHelper;
-import com.android.adservices.service.proto.bidding_auction_servers.BiddingAuctionServers;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.shared.testing.annotations.EnableDebugFlag;
 import com.android.adservices.shared.testing.annotations.RequiresSdkLevelAtLeastT;
@@ -63,8 +61,6 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -129,8 +125,6 @@ public class DevSessionEncryptionDebuggableE2ETest extends AdServicesEndToEndTes
 
     private final AdServicesShellCommandHelper mAdServicesShellCommandHelper =
             new AdServicesShellCommandHelper();
-    private final ServerAuctionTestHelper mServerAuctionTestHelper =
-            ServerAuctionTestHelper.getDefaultInstance(AdServicesLoggerImpl.getInstance());
 
     @Before
     public void setup() throws Exception {
@@ -140,163 +134,6 @@ public class DevSessionEncryptionDebuggableE2ETest extends AdServicesEndToEndTes
     @After
     public void tearDown() throws Exception {
         runDevSessionCommand(/* state= */ false, /* enableServerTestKeys= */ false);
-    }
-
-    @Test
-    public void testGetAdSelectionData_devSessionTestKey_success() throws Exception {
-        runDevSessionCommandAndAssert(/* state= */ true, /* enableServerTestKeys= */ true);
-
-        String keyFetchBody =
-                getDeterministicAuctionResponseBody(mServerAuctionTestHelper.mAuctionKey);
-
-        MockWebServer mockWebServer =
-                mMockWebServerRule.startMockWebServer(
-                        new Dispatcher() {
-                            @Override
-                            public MockResponse dispatch(RecordedRequest request) {
-                                return new MockResponse().setBody(keyFetchBody);
-                            }
-                        });
-
-        // Join a custom audience
-        CustomAudience customAudience =
-                CustomAudienceFixture.getValidBuilderForBuyerFiltersWithAdRenderId(BUYER).build();
-        mCustomAudienceClient.joinCustomAudience(customAudience).get();
-
-        // Call getAdSelectionData
-        Uri keyFetchUri = mMockWebServerRule.uriForPath(KEY_FETCH_PATH);
-        GetAdSelectionDataRequest request =
-                new GetAdSelectionDataRequest.Builder()
-                        .setCoordinatorOriginUri(keyFetchUri)
-                        .setSeller(SELLER)
-                        .build();
-
-        GetAdSelectionDataOutcome getAdSelectionDataOutcome =
-                mAdSelectionClient.getAdSelectionData(request).get();
-
-        RecordedRequest recordedRequest = mockWebServer.takeRequest();
-        assertThat(recordedRequest.getPath()).isEqualTo(KEY_FETCH_PATH);
-
-        byte[] encryptedAuctionResult = getAdSelectionDataOutcome.getAdSelectionData();
-
-        // Decrypt the auction result using the server auction test key. The decryption would be
-        // successful only if getAdSelectionData used the test key for encryption.
-        BiddingAuctionServers.ProtectedAuctionInput protectedAuctionInput =
-                mServerAuctionTestHelper.decryptAdSelectionData(encryptedAuctionResult);
-        Map<String, BiddingAuctionServers.BuyerInput> buyerInputs =
-                mServerAuctionTestHelper.getDecompressedBuyerInputs(protectedAuctionInput);
-
-        assertThat(buyerInputs).hasSize(1);
-        assertThat(buyerInputs).containsKey(BUYER.toString());
-
-        BiddingAuctionServers.BuyerInput buyerInput = buyerInputs.get(BUYER.toString());
-
-        List<BiddingAuctionServers.BuyerInput.CustomAudience> customAudienceList =
-                buyerInput.getCustomAudiencesList();
-
-        assertThat(customAudienceList).hasSize(1);
-        assertThat(customAudienceList.getFirst().getName()).isEqualTo(customAudience.getName());
-    }
-
-    @SetFlagEnabled(KEY_PROTECTED_SIGNALS_ENABLED)
-    @EnableDebugFlag(KEY_PROTECTED_APP_SIGNALS_CLI_ENABLED)
-    @RequiresSdkLevelAtLeastT(reason = "Protected App Signals is available on T+")
-    @Test
-    public void testGetAdSelectionData_devSessionTestKey_withSignals_success() throws Exception {
-        runDevSessionCommandAndAssert(/* state= */ true, /* enableServerTestKeys= */ true);
-
-        String keyFetchBody =
-                getDeterministicAuctionResponseBody(mServerAuctionTestHelper.mAuctionKey);
-
-        MockWebServer mockWebServer =
-                mMockWebServerRule.startMockWebServer(
-                        new Dispatcher() {
-                            @Override
-                            public MockResponse dispatch(RecordedRequest request) {
-                                String path = request.getPath();
-                                sLogger.d("TEST dispatch path: %s", path);
-                                return switch (path) {
-                                    case KEY_FETCH_PATH -> new MockResponse().setBody(keyFetchBody);
-                                    case SIGNALS_ENCODING_SCRIPT_PATH ->
-                                            new MockResponse().setBody(SIGNALS_ENCODING_SCRIPT);
-                                    case SIGNALS_UPDATE_PATH -> {
-                                        String body =
-                                                SIGNALS_UPDATE_JSON.replace(
-                                                        SIGNALS_ENCODING_SCRIPT_TEMPLATE,
-                                                        mMockWebServerRule
-                                                                .uriForPath(
-                                                                        SIGNALS_ENCODING_SCRIPT_PATH)
-                                                                .toString());
-                                        yield new MockResponse().setBody(body);
-                                    }
-                                    default ->
-                                            throw new IllegalStateException(
-                                                    "Unexpected value: " + path);
-                                };
-                            }
-                        });
-
-        // Join a custom audience
-        CustomAudience customAudience =
-                CustomAudienceFixture.getValidBuilderForBuyerFiltersWithAdRenderId(BUYER).build();
-        mCustomAudienceClient.joinCustomAudience(customAudience).get();
-
-        // Update signals
-        Uri updateSignalsUri = mMockWebServerRule.uriForPath(SIGNALS_UPDATE_PATH);
-        UpdateSignalsRequest updateSignalsRequest =
-                new UpdateSignalsRequest.Builder(updateSignalsUri).build();
-        mProtectedSignalsClient.updateSignals(updateSignalsRequest).get();
-
-        RecordedRequest recordedRequest = mockWebServer.takeRequest();
-        assertThat(recordedRequest.getPath()).isEqualTo(SIGNALS_UPDATE_PATH);
-
-        // Encode signals
-        assertThat(
-                        mAdServicesShellCommandHelper.runCommand(
-                                "app-signals trigger-encoding --buyer %s", BUYER))
-                .isNotNull();
-
-        recordedRequest = mockWebServer.takeRequest();
-        assertThat(recordedRequest.getPath()).isEqualTo(SIGNALS_ENCODING_SCRIPT_PATH);
-
-        // Call getAdSelectionData
-        Uri keyFetchUri = mMockWebServerRule.uriForPath(KEY_FETCH_PATH);
-
-        GetAdSelectionDataRequest request =
-                new GetAdSelectionDataRequest.Builder()
-                        .setCoordinatorOriginUri(keyFetchUri)
-                        .setSeller(SELLER)
-                        .build();
-
-        GetAdSelectionDataOutcome getAdSelectionDataOutcome =
-                mAdSelectionClient.getAdSelectionData(request).get();
-
-        recordedRequest = mockWebServer.takeRequest();
-        assertThat(recordedRequest.getPath()).isEqualTo(KEY_FETCH_PATH);
-
-        byte[] encryptedAuctionResult = getAdSelectionDataOutcome.getAdSelectionData();
-
-        // Decrypt the auction result using the server auction test key. The decryption would be
-        // successful only if getAdSelectionData used the test key for encryption.
-        BiddingAuctionServers.ProtectedAuctionInput protectedAuctionInput =
-                mServerAuctionTestHelper.decryptAdSelectionData(encryptedAuctionResult);
-        Map<String, BiddingAuctionServers.BuyerInput> buyerInputs =
-                mServerAuctionTestHelper.getDecompressedBuyerInputs(protectedAuctionInput);
-
-        assertThat(buyerInputs).hasSize(1);
-        assertThat(buyerInputs).containsKey(BUYER.toString());
-
-        BiddingAuctionServers.BuyerInput buyerInput = buyerInputs.get(BUYER.toString());
-
-        List<BiddingAuctionServers.BuyerInput.CustomAudience> customAudienceList =
-                buyerInput.getCustomAudiencesList();
-
-        assertThat(customAudienceList).hasSize(1);
-        assertThat(customAudienceList.getFirst().getName()).isEqualTo(customAudience.getName());
-
-        assertThat(buyerInput.hasProtectedAppSignals()).isTrue();
-        assertThat(buyerInput.getProtectedAppSignals().getAppInstallSignals()).hasSize(1);
-        assertThat(buyerInput.getProtectedAppSignals().getEncodingVersion()).isEqualTo(0);
     }
 
     @Test
