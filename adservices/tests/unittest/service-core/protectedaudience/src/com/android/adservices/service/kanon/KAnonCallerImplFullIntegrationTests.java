@@ -30,8 +30,6 @@ import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AdSelectionServerDatabase;
-import com.android.adservices.data.adselection.EncryptionKeyDao;
 import com.android.adservices.data.common.UserProfileIdDao;
 import com.android.adservices.data.kanon.ClientParametersDao;
 import com.android.adservices.data.kanon.DBClientParameters;
@@ -42,7 +40,6 @@ import com.android.adservices.data.kanon.KAnonMessageConstants;
 import com.android.adservices.data.kanon.KAnonMessageDao;
 import com.android.adservices.data.kanon.ServerParametersDao;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.encryption.AdSelectionEncryptionKeyManager;
 import com.android.adservices.service.adselection.encryption.KAnonObliviousHttpEncryptorImpl;
 import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptor;
 import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptorFactory;
@@ -113,7 +110,6 @@ public class KAnonCallerImplFullIntegrationTests {
     private BinaryHttpMessageDeserializer mBinaryHttpMessageDeserializer;
     private KAnonMessageManager mKAnonMessageManager;
     private Flags mFlags;
-    private EncryptionKeyDao mEncryptionKeyDao;
 
     private String mServerParamVersion;
     private ClientParameters mClientParameters;
@@ -160,19 +156,8 @@ public class KAnonCallerImplFullIntegrationTests {
         mKAnonMessageDao = kAnonDatabase.kAnonMessageDao();
         mFlags = new KAnonSignAndJoinRunnerTestFlags();
         mKAnonMessageManager = new KAnonMessageManager(mKAnonMessageDao, mFlags, mockClock);
-        mEncryptionKeyDao =
-                Room.inMemoryDatabaseBuilder(CONTEXT, AdSelectionServerDatabase.class)
-                        .build()
-                        .encryptionKeyDao();
         ObliviousHttpEncryptor kAnonObliviousHttpEncryptor =
-                new KAnonObliviousHttpEncryptorImpl(
-                        new AdSelectionEncryptionKeyManager(
-                                mEncryptionKeyDao,
-                                mFlags,
-                                mAdServicesHttpsClient,
-                                AdServicesExecutors.getLightWeightExecutor(),
-                                mockAdServicesLogger),
-                        AdServicesExecutors.getLightWeightExecutor());
+                new KAnonObliviousHttpEncryptorImpl(AdServicesExecutors.getLightWeightExecutor());
         doReturn(kAnonObliviousHttpEncryptor)
                 .when(mObliviousHttpEncryptorFactory)
                 .getKAnonObliviousHttpEncryptor();

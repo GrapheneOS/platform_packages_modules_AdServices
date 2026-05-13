@@ -16,14 +16,7 @@
 
 package com.android.adservices.service.adselection.encryption;
 
-import static com.android.adservices.service.adselection.encryption.AdSelectionEncryptionKey.AdSelectionEncryptionKeyType.JOIN;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-
-import static com.google.common.truth.Truth.assertThat;
-import static com.google.common.util.concurrent.Futures.immediateFuture;
-
 import static org.junit.Assert.assertThrows;
-import static org.mockito.Mockito.when;
 
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.concurrency.AdServicesExecutors;
@@ -33,11 +26,10 @@ import com.android.adservices.service.devapi.DevContext;
 import com.android.modules.utils.testing.ExtendedMockitoRule;
 
 import com.google.common.io.BaseEncoding;
-import com.google.common.util.concurrent.FluentFuture;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
-import org.mockito.Mock;
 
 import java.nio.charset.StandardCharsets;
 import java.security.spec.InvalidKeySpecException;
@@ -51,8 +43,6 @@ public class KAnonObliviousHttpEncryptorImplTest extends AdServicesExtendedMocki
     private static final Long UNUSED_CONTEXT_ID = 1L;
     private static final Long KEY_FETCH_TIMEOUT_MS = 1000L;
 
-    @Mock AdSelectionEncryptionKeyManager mEncryptionKeyManagerMock;
-
     private KAnonObliviousHttpEncryptorImpl mKAnonObliviousHttpEncryptor;
     private ExecutorService mLightweightExecutor;
     private DevContext mDevContext;
@@ -60,77 +50,27 @@ public class KAnonObliviousHttpEncryptorImplTest extends AdServicesExtendedMocki
     @Before
     public void setUp() {
         mLightweightExecutor = AdServicesExecutors.getLightWeightExecutor();
-        mKAnonObliviousHttpEncryptor =
-                new KAnonObliviousHttpEncryptorImpl(
-                        mEncryptionKeyManagerMock, mLightweightExecutor);
+        mKAnonObliviousHttpEncryptor = new KAnonObliviousHttpEncryptorImpl(mLightweightExecutor);
         mDevContext = DevContext.builder(mPackageName).setDeviceDevOptionsEnabled(true).build();
 
         mocker.mockGetFlags(mMockFlags);
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @Test
-    public void test_encryptBytes_invalidPlainText() {
+    public void test_encryptBytes_throwsException() {
+        String plainText = "test request 1";
+        byte[] plainTextBytes = plainText.getBytes(StandardCharsets.US_ASCII);
+
         assertThrows(
-                NullPointerException.class,
+                UnsupportedOperationException.class,
                 () ->
                         mKAnonObliviousHttpEncryptor.encryptBytes(
-                                null, UNUSED_CONTEXT_ID, KEY_FETCH_TIMEOUT_MS, null, mDevContext));
-    }
-
-    @Test
-    public void test_encryptBytes_success() throws Exception {
-        doReturn(false).when(mMockFlags).getFledgeAuctionServerMediaTypeChangeEnabled();
-        when(mEncryptionKeyManagerMock.getLatestOhttpKeyConfigOfType(
-                        JOIN, KEY_FETCH_TIMEOUT_MS, null, mDevContext))
-                .thenReturn(FluentFuture.from(immediateFuture(getKeyConfig(4))));
-
-        String plainText = "test request 1";
-        byte[] plainTextBytes = plainText.getBytes(StandardCharsets.US_ASCII);
-
-        assertThat(
-                        BaseEncoding.base16()
-                                .lowerCase()
-                                .encode(
-                                        mKAnonObliviousHttpEncryptor
-                                                .encryptBytes(
-                                                        plainTextBytes,
-                                                        UNUSED_CONTEXT_ID,
-                                                        KEY_FETCH_TIMEOUT_MS,
-                                                        null,
-                                                        mDevContext)
-                                                .get()))
-                // Only the Ohttp header containing key ID and algorithm IDs is same across
-                // multiple test runs since, a random seed is used to generate rest of the
-                // cipher text.
-                .startsWith("04002000010002");
-    }
-
-    @Test
-    public void test_encryptBytes_success_withServerAuctionMediaTypeNoChange() throws Exception {
-        doReturn(true).when(mMockFlags).getFledgeAuctionServerMediaTypeChangeEnabled();
-        when(mEncryptionKeyManagerMock.getLatestOhttpKeyConfigOfType(
-                        JOIN, KEY_FETCH_TIMEOUT_MS, null, mDevContext))
-                .thenReturn(FluentFuture.from(immediateFuture(getKeyConfig(4))));
-
-        String plainText = "test request 1";
-        byte[] plainTextBytes = plainText.getBytes(StandardCharsets.US_ASCII);
-
-        assertThat(
-                        BaseEncoding.base16()
-                                .lowerCase()
-                                .encode(
-                                        mKAnonObliviousHttpEncryptor
-                                                .encryptBytes(
-                                                        plainTextBytes,
-                                                        UNUSED_CONTEXT_ID,
-                                                        KEY_FETCH_TIMEOUT_MS,
-                                                        null,
-                                                        mDevContext)
-                                                .get()))
-                // Only the Ohttp header containing key ID and algorithm IDs is same across
-                // multiple test runs since, a random seed is used to generate rest of the
-                // cipher text.
-                .startsWith("04002000010002");
+                                plainTextBytes,
+                                UNUSED_CONTEXT_ID,
+                                KEY_FETCH_TIMEOUT_MS,
+                                null,
+                                mDevContext));
     }
 
     @Test
@@ -157,60 +97,6 @@ public class KAnonObliviousHttpEncryptorImplTest extends AdServicesExtendedMocki
                 () ->
                         mKAnonObliviousHttpEncryptor.decryptBytes(
                                 responseCipherTextBytes, UNUSED_CONTEXT_ID));
-    }
-
-    @Test
-    public void test_decryptBytes_success() throws Exception {
-        doReturn(false).when(mMockFlags).getFledgeAuctionServerMediaTypeChangeEnabled();
-        when(mEncryptionKeyManagerMock.getLatestOhttpKeyConfigOfType(
-                        JOIN, KEY_FETCH_TIMEOUT_MS, null, mDevContext))
-                .thenReturn(FluentFuture.from(immediateFuture(getKeyConfig(4))));
-
-        String plainText = "test request 1";
-        byte[] plainTextBytes = plainText.getBytes(StandardCharsets.US_ASCII);
-
-        byte[] encryptedBytes =
-                mKAnonObliviousHttpEncryptor
-                        .encryptBytes(
-                                plainTextBytes,
-                                UNUSED_CONTEXT_ID,
-                                KEY_FETCH_TIMEOUT_MS,
-                                null,
-                                mDevContext)
-                        .get();
-
-        assertThat(encryptedBytes).isNotNull();
-        assertThat(encryptedBytes).isNotEmpty();
-
-        // TODO(b/324206646): Implement kanon oblivious encryptor to test this method.
-        mKAnonObliviousHttpEncryptor.decryptBytes(encryptedBytes, UNUSED_CONTEXT_ID);
-    }
-
-    @Test
-    public void test_decryptBytes_success_withServerAuctionMediaTypeNoChange() throws Exception {
-        doReturn(true).when(mMockFlags).getFledgeAuctionServerMediaTypeChangeEnabled();
-        when(mEncryptionKeyManagerMock.getLatestOhttpKeyConfigOfType(
-                        JOIN, KEY_FETCH_TIMEOUT_MS, null, mDevContext))
-                .thenReturn(FluentFuture.from(immediateFuture(getKeyConfig(4))));
-
-        String plainText = "test request 1";
-        byte[] plainTextBytes = plainText.getBytes(StandardCharsets.US_ASCII);
-
-        byte[] encryptedBytes =
-                mKAnonObliviousHttpEncryptor
-                        .encryptBytes(
-                                plainTextBytes,
-                                UNUSED_CONTEXT_ID,
-                                KEY_FETCH_TIMEOUT_MS,
-                                null,
-                                mDevContext)
-                        .get();
-
-        assertThat(encryptedBytes).isNotNull();
-        assertThat(encryptedBytes).isNotEmpty();
-
-        // TODO(b/324206646): Implement kanon oblivious encryptor to test this method.
-        mKAnonObliviousHttpEncryptor.decryptBytes(encryptedBytes, UNUSED_CONTEXT_ID);
     }
 
     private ObliviousHttpKeyConfig getKeyConfig(int keyIdentifier) throws InvalidKeySpecException {

@@ -88,8 +88,6 @@ public final class Tracing {
     public static final String VALIDATE_REQUEST = "ValidateRequest";
     public static final String GET_BUYER_DECISION_LOGIC = "GetBuyerDecisionLogic";
     public static final String GET_TRUSTED_BIDDING_SIGNALS = "GetTrustedBiddingSignals";
-    public static final String RUN_BIDDING = "RunBidding";
-    public static final String RUN_BIDDING_PER_CA = "RunBiddingPerCustomAudience";
     public static final String RUN_AD_SCORING = "RunAdScoring";
     public static final String GET_AD_SELECTION_LOGIC = "GetAdSelectionLogic";
     public static final String GET_TRUSTED_SCORING_SIGNALS = "GetTrustedScoringSignals";
@@ -117,11 +115,6 @@ public final class Tracing {
             "GetAdSelectionDataRunner#orchestrateGetAdSelectionDataRunner";
     public static final String PERSIST_AD_SELECTION_ID_REQUEST =
             "GetAdSelectionDataRunner#persistAdSelectionIdRequest";
-    public static final String GET_LATEST_OHTTP_KEY_CONFIG =
-            "AdSelectionEncryptionKeyManager#getLatestOhttpKeyConfigOfType";
-    public static final String CREATE_AND_SERIALIZE_REQUEST =
-            "ObliviousHttpEncryptorImpl#createAndSerializeRequest";
-    public static final String OHTTP_ENCRYPT_BYTES = "ObliviousHttpEncryptorImpl#encryptBytes";
     public static final String RUN_ENCODING_PER_BUYER =
             "PeriodicEncodingJobWorker#runEncodingPerBuyer";
     public static final String VALIDATE_AND_PERSIST_PAYLOAD =

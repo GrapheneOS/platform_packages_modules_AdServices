@@ -38,17 +38,13 @@ import java.util.concurrent.ExecutorService;
 
 public class KAnonObliviousHttpEncryptorImpl implements ObliviousHttpEncryptor {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
-    private AdSelectionEncryptionKeyManager mEncryptionKeyManager;
     private ExecutorService mLightweightExecutor;
     private ObliviousHttpRequestContext mObliviousRequestContext;
 
     public KAnonObliviousHttpEncryptorImpl(
-            AdSelectionEncryptionKeyManager encryptionKeyManager,
             ExecutorService lightweightExecutor) {
-        Objects.requireNonNull(encryptionKeyManager);
         Objects.requireNonNull(lightweightExecutor);
 
-        mEncryptionKeyManager = encryptionKeyManager;
         mLightweightExecutor = lightweightExecutor;
     }
 
@@ -65,9 +61,9 @@ public class KAnonObliviousHttpEncryptorImpl implements ObliviousHttpEncryptor {
             long keyFetchTimeoutMs,
             @Nullable Uri unusedCoordinatorUri,
             DevContext devContext) {
-        return mEncryptionKeyManager
-                .getLatestOhttpKeyConfigOfType(JOIN, keyFetchTimeoutMs, null, devContext)
-                .transform(key -> createAndSerializeRequest(key, plainText), mLightweightExecutor);
+        return FluentFuture.from(
+                com.google.common.util.concurrent.Futures.immediateFailedFuture(
+                        new UnsupportedOperationException("Encryption is disabled")));
     }
 
     /** Decrypt given bytes. */

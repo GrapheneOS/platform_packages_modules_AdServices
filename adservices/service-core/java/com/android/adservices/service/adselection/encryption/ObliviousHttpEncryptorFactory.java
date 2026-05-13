@@ -19,11 +19,6 @@ package com.android.adservices.service.adselection.encryption;
 import android.content.Context;
 
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AdSelectionServerDatabase;
-import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.common.cache.CacheProviderFactory;
-import com.android.adservices.service.common.httpclient.AdServicesHttpsClient;
-import com.android.adservices.service.stats.AdServicesLoggerImpl;
 
 /** A factory class used to create an instance of {@link KAnonObliviousHttpEncryptorImpl}. */
 public class ObliviousHttpEncryptorFactory {
@@ -34,18 +29,6 @@ public class ObliviousHttpEncryptorFactory {
     }
     /** Returns an instance of {@link KAnonObliviousHttpEncryptorImpl} */
     public ObliviousHttpEncryptor getKAnonObliviousHttpEncryptor() {
-        AdServicesHttpsClient adServicesHttpsClient =
-                new AdServicesHttpsClient(
-                        AdServicesExecutors.getBlockingExecutor(),
-                        CacheProviderFactory.create(mContext, FlagsFactory.getFlags()));
-        AdSelectionEncryptionKeyManager encryptionKeyManager =
-                new AdSelectionEncryptionKeyManager(
-                        AdSelectionServerDatabase.getInstance().encryptionKeyDao(),
-                        FlagsFactory.getFlags(),
-                        adServicesHttpsClient,
-                        AdServicesExecutors.getLightWeightExecutor(),
-                        AdServicesLoggerImpl.getInstance());
-        return new KAnonObliviousHttpEncryptorImpl(
-                encryptionKeyManager, AdServicesExecutors.getLightWeightExecutor());
+        return new KAnonObliviousHttpEncryptorImpl(AdServicesExecutors.getLightWeightExecutor());
     }
 }
