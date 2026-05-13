@@ -16,8 +16,6 @@
 
 package com.android.adservices.service.adselection;
 
-import static com.android.adservices.service.adselection.ReportImpressionScriptEngine.INTERACTION_KEY_ARG_NAME;
-import static com.android.adservices.service.adselection.ReportImpressionScriptEngine.INTERACTION_REPORTING_URI_ARG_NAME;
 import static com.android.adservices.service.common.JsonUtils.getStringFromJson;
 
 import android.annotation.NonNull;
@@ -34,6 +32,8 @@ import org.json.JSONObject;
 @AutoValue
 public abstract class InteractionUriRegistrationInfo {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
+    public static final String INTERACTION_KEY_ARG_NAME = "interaction_key";
+    public static final String INTERACTION_REPORTING_URI_ARG_NAME = "interaction_reporting_uri";
     public static String EXPECTED_STRUCTURE_MISMATCH =
             "InteractionUriRegistrationInfo does not match expected structure!";
 
@@ -49,11 +49,9 @@ public abstract class InteractionUriRegistrationInfo {
      * Deserializes a {@link InteractionUriRegistrationInfo} from a {@code JSONObject}
      *
      * @throws IllegalArgumentException if {@code JSONObject} fails to meet these conditions: 1.
-     *     {@code JSONObject} has keys with String values named: {@link
-     *     ReportImpressionScriptEngine#INTERACTION_KEY_ARG_NAME} and {@link
-     *     ReportImpressionScriptEngine#INTERACTION_REPORTING_URI_ARG_NAME} 2. The value of key
-     *     {@link ReportImpressionScriptEngine#INTERACTION_REPORTING_URI_ARG_NAME} properly parses
-     *     into a Uri
+     *     {@code JSONObject} has keys with String values named: {@link #INTERACTION_KEY_ARG_NAME}
+     *     and {@link #INTERACTION_REPORTING_URI_ARG_NAME} 2. The value of key {@link
+     *     #INTERACTION_REPORTING_URI_ARG_NAME} properly parses into a Uri
      */
     @NonNull
     public static InteractionUriRegistrationInfo fromJson(@NonNull JSONObject jsonObject)

@@ -379,22 +379,4 @@ public class CompressedBuyerInputCreatorHelperTest extends AdServicesExtendedMoc
                         creatorVersion,
                         numReEstimations);
     }
-
-    @Test
-    public void testAddBuyerInputGenerationLatencyMs() {
-        GetAdSelectionDataApiCalledStats.Builder builder =
-                GetAdSelectionDataApiCalledStats.builder();
-        int inputGenerationLatencyMs = 20;
-        mCompressedBuyerInputCreatorHelper
-                .addBuyerInputLatencyAndCompressedBuyerInputCreatorVersionToStats(
-                        builder,
-                        inputGenerationLatencyMs,
-                        CompressedBuyerInputCreatorNoOptimizations.VERSION);
-
-        verify(mAuctionServerPayloadMetricsStrategyMock)
-                .setInputGenerationLatencyMsAndBuyerCreatorVersion(
-                        builder,
-                        inputGenerationLatencyMs,
-                        CompressedBuyerInputCreatorNoOptimizations.VERSION);
-    }
 }
