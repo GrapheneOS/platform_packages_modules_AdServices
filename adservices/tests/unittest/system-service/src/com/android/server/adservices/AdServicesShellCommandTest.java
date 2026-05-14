@@ -17,7 +17,6 @@ package com.android.server.adservices;
 
 import static com.android.server.adservices.AdServicesShellCommand.CMD_IS_SYSTEM_SERVICE_ENABLED;
 import static com.android.server.adservices.AdServicesShellCommand.DEFAULT_TIMEOUT_MILLIS;
-import static com.android.server.adservices.AdServicesShellCommand.SHELL_PACKAGE;
 import static com.android.server.adservices.AdServicesShellCommand.TIMEOUT_OFFSET_MILLIS;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -430,8 +429,7 @@ public final class AdServicesShellCommandTest extends AdServicesExtendedMockitoT
     @Test
     public void testExec_validAdServicesShellCommand_secondaryUser_noArgs() throws Exception {
         when(mMockContext.getUser()).thenReturn(UserHandle.SYSTEM);
-        when(mMockContext.createPackageContextAsUser(
-                        eq(SHELL_PACKAGE), anyInt(), eq(UserHandle.SYSTEM)))
+        when(mMockContext.createContextAsUser(eq(UserHandle.SYSTEM), anyInt()))
                 .thenReturn(mMockContext);
         int secondaryUser = 10;
         mocker.mockGetCurrentUser(secondaryUser);
@@ -446,9 +444,7 @@ public final class AdServicesShellCommandTest extends AdServicesExtendedMockitoT
         expect.withMessage("result").that(result).isEqualTo(0);
         expect.withMessage("out").that(getOut()).contains(out);
         expect.withMessage("err").that(getErr()).isEmpty();
-        verify(mMockContext)
-                .createPackageContextAsUser(
-                        eq(SHELL_PACKAGE), anyInt(), eq(UserHandle.of(secondaryUser)));
+        verify(mMockContext).createContextAsUser(eq(UserHandle.of(secondaryUser)), anyInt());
     }
 
     private void expectHelpOutputHasAllCommands(String helpOutput) {

@@ -24,7 +24,6 @@ import android.adservices.shell.ShellCommandParam;
 import android.adservices.shell.ShellCommandResult;
 import android.app.ActivityManager;
 import android.content.Context;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Binder;
 import android.os.Process;
 import android.os.RemoteException;
@@ -65,9 +64,6 @@ class AdServicesShellCommand extends BasicShellCommandHandler {
     @VisibleForTesting static final String CMD_HELP = "help";
 
     private static final String TIMEOUT_ARG = "--timeout";
-
-    @VisibleForTesting static final String SHELL_PACKAGE = "com.android.shell";
-
     // Default timeout value to wait for the shell command output when we bind to the adservices
     // process.
     @VisibleForTesting static final long DEFAULT_TIMEOUT_MILLIS = 5_000L;
@@ -118,7 +114,7 @@ class AdServicesShellCommand extends BasicShellCommandHandler {
     private int runAdServicesShellCommand(Context context, String[] args) {
         // Shell always runs on System User (User 0), if secondary user (Eg. User 10) is running
         // then change the context to the secondary user.
-        Context curUserContext = getShellContextForUser(context, ActivityManager.getCurrentUser());
+        Context curUserContext = getContextForUser(context, ActivityManager.getCurrentUser());
         IShellCommand service = mInjector.getShellCommandService(curUserContext);
         if (service == null) {
             getErrPrintWriter().println("Failed to connect to shell command service");
@@ -271,14 +267,11 @@ class AdServicesShellCommand extends BasicShellCommandHandler {
         showIsSystemServerEnabledHelpCommand(pw);
     }
 
-    private Context getShellContextForUser(Context context, int userId) {
-        try {
-            return context.createPackageContextAsUser(
-                    SHELL_PACKAGE, /* flags= */ 0, UserHandle.of(userId));
-        } catch (NameNotFoundException e) {
-            // Should not happen since this should be being called from shell
-            throw new RuntimeException(e);
+    private Context getContextForUser(Context context, int userId) {
+        if (userId == context.getUser().getIdentifier()) {
+            return context;
         }
+        return context.createContextAsUser(UserHandle.of(userId), /* flags= */ 0);
     }
 
     // Needed because Binder.getCallingUid() is native and cannot be mocked
