@@ -35,13 +35,13 @@ android_library {
         "-Aroom.schemaLocation=packages/modules/AdServices/adservices/libraries/cobalt/schemas",
     ],
     libs: [
-        "androidx.room_room-runtime",
         "auto_value_annotations",
         "framework-annotations-lib",
     ],
     static_libs: [
         "adservices-cobalt-proto-lite",
         "androidx.annotation_annotation",
+        "androidx.room_room-runtime",
         "androidx.sqlite_sqlite",
         "guava",
         "libprotobuf-java-lite",
