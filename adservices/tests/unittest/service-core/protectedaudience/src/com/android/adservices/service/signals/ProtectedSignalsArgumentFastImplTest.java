@@ -187,8 +187,7 @@ public class ProtectedSignalsArgumentFastImplTest {
 
     private boolean isValidJson(String jsonString) {
         try {
-            JsonParser.parseString(jsonString);
-            return true;
+            return JsonParser.parseString(jsonString) != null;
         } catch (JsonSyntaxException e) {
             return false;
         }
