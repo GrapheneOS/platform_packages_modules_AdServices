@@ -27,14 +27,12 @@ import static com.android.adservices.service.stats.AdsRelevanceStatusUtils.JS_RU
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.CallerMetadata;
 import android.annotation.NonNull;
-import android.annotation.Nullable;
 import android.content.Context;
 
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.data.adselection.DBAdSelection;
 import com.android.adservices.data.customaudience.DBCustomAudience;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.AdBiddingOutcome;
 import com.android.adservices.service.common.BinderFlagReader;
 import com.android.adservices.service.common.compat.FileCompatUtils;
 import com.android.adservices.shared.util.Clock;
@@ -43,7 +41,6 @@ import com.android.internal.annotations.VisibleForTesting;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * Class for logging the run ad selection process. It provides the functions to collect and log the
@@ -349,8 +346,7 @@ public class AdSelectionExecutionLogger extends ApiServiceLatencyCalculator {
      * records the end state of the bidding process and log the generated {@link
      * RunAdBiddingProcessReportedStats} into the {@link AdServicesLogger}.
      */
-    public void endBiddingProcess(@Nullable List<AdBiddingOutcome> result, int resultCode)
-            throws IllegalStateException {
+    public void endBiddingProcess(int resultCode) throws IllegalStateException {
         sLogger.v("End the BiddingProcess with resultCode %d.", resultCode);
         // The start of the get-buyers-custom-audience must be set as the start of the bidding
         // process.
@@ -372,14 +368,6 @@ public class AdSelectionExecutionLogger extends ApiServiceLatencyCalculator {
             }
             this.mRunAdBiddingEndTimestamp = getServiceElapsedTimestamp();
             this.mBiddingStageEndTimestamp = mRunAdBiddingEndTimestamp;
-            this.mNumOfCAsPostBidding =
-                    result.stream()
-                            .filter(Objects::nonNull)
-                            .map(a -> a.getCustomAudienceBiddingInfo())
-                            .filter(Objects::nonNull)
-                            .map(a -> a.getCustomAudienceSignals().hashCode())
-                            .collect(Collectors.toSet())
-                            .size();
             sLogger.v(
                     "Ends of a successful run-ad-bidding process with num of CAs post "
                             + "bidding %d. with end timestamp: %d ",
@@ -395,28 +383,12 @@ public class AdSelectionExecutionLogger extends ApiServiceLatencyCalculator {
     }
 
     /** start the run-ad-scoring process. */
-    public void startRunAdScoring(List<AdBiddingOutcome> adBiddingOutcomes)
-            throws IllegalStateException {
+    public void startRunAdScoring() throws IllegalStateException {
         if (mRunAdScoringStartTimestamp > 0L) {
             throw new IllegalStateException(REPEATED_START_RUN_AD_SCORING);
         }
         sLogger.v("Start the run-ad-scoring process.");
         this.mRunAdScoringStartTimestamp = getServiceElapsedTimestamp();
-        this.mNumOfRmktAdsEnteringScoring =
-                adBiddingOutcomes.stream()
-                        .filter(Objects::nonNull)
-                        .map(AdBiddingOutcome::getAdWithBid)
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.toSet())
-                        .size();
-        this.mNumOfCAsEnteringScoring =
-                adBiddingOutcomes.stream()
-                        .filter(Objects::nonNull)
-                        .map(a -> a.getCustomAudienceBiddingInfo())
-                        .filter(Objects::nonNull)
-                        .map(a -> a.getCustomAudienceSignals().hashCode())
-                        .collect(Collectors.toSet())
-                        .size();
     }
 
     /** start the get-ad-selection-logic process. */

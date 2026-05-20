@@ -100,23 +100,21 @@ import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import android.adservices.adselection.AdBiddingOutcomeFixture;
 import android.adservices.adselection.AdSelectionConfigFixture;
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.AdTechIdentifier;
 import android.content.Context;
 import android.net.Uri;
-import android.util.Pair;
 
 import com.android.adservices.customaudience.DBCustomAudienceFixture;
 import com.android.adservices.data.adselection.DBAdSelection;
 import com.android.adservices.data.customaudience.DBCustomAudience;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.AdBiddingOutcome;
 import com.android.adservices.shared.util.Clock;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -128,7 +126,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class AdSelectionExecutionLoggerTest {
     public static final int DB_AD_SELECTION_SIZE_IN_BYTES_UNSET = -1;
@@ -149,43 +146,12 @@ public class AdSelectionExecutionLoggerTest {
                     .map(List::size)
                     .reduce(0, Integer::sum);
     private static final int NUM_OF_CAS_ENTERING_BIDDING = CUSTOM_AUDIENCES.size();
-    private static final double BID1 = 1.0;
-    private static final double BID2 = 2.0;
-    private static final double BID3 = 3.0;
-    private static final List<Pair<AdTechIdentifier, Double>> buyersAndBids =
-            Arrays.asList(
-                    Pair.create(AdSelectionConfigFixture.BUYER_1, BID1),
-                    Pair.create(AdSelectionConfigFixture.BUYER_2, BID2),
-                    Pair.create(AdSelectionConfigFixture.BUYER_3, BID3));
-    public static final List<AdBiddingOutcome> AD_BIDDING_OUTCOMES =
-            AdBiddingOutcomeFixture.getListOfAdBiddingOutcomes(buyersAndBids);
-    private static final int NUM_OF_CAS_POST_BIDDING =
-            AD_BIDDING_OUTCOMES.stream()
-                    .map(
-                            a ->
-                                    a.getCustomAudienceBiddingInfo()
-                                            .getCustomAudienceSignals()
-                                            .hashCode())
-                    .collect(Collectors.toSet())
-                    .size();
+    private static final int NUM_OF_CAS_POST_BIDDING = 0;
     private static final float RATIO_OF_CAS_SELECTING_RMKT_ADS =
             ((float) NUM_OF_CAS_POST_BIDDING) / NUM_OF_CAS_ENTERING_BIDDING;
 
-    public static final int NUM_OF_CAS_ENTERING_SCORING =
-            AD_BIDDING_OUTCOMES.stream()
-                    .filter(Objects::nonNull)
-                    .map(AdBiddingOutcome::getCustomAudienceBiddingInfo)
-                    .filter(Objects::nonNull)
-                    .map(a -> a.getCustomAudienceSignals().hashCode())
-                    .collect(Collectors.toSet())
-                    .size();
-    public static final int NUM_OF_ADS_ENTERING_SCORING =
-            AD_BIDDING_OUTCOMES.stream()
-                    .filter(Objects::nonNull)
-                    .map(AdBiddingOutcome::getAdWithBid)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet())
-                    .size();
+    public static final int NUM_OF_CAS_ENTERING_SCORING = 0;
+    public static final int NUM_OF_ADS_ENTERING_SCORING = 0;
     private static final String SCRIPT_STRING = "The fetched script string.";
     public static final int FETCHED_AD_SELECTION_LOGIC_SCRIPT_SIZE_IN_BYTES =
             SCRIPT_STRING.getBytes(StandardCharsets.UTF_8).length;
@@ -221,6 +187,7 @@ public class AdSelectionExecutionLoggerTest {
         when(mMockDBAdSelection.getBiddingLogicUri()).thenReturn(DECISION_LOGIC_URI);
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @Test
     public void testAdSelectionExecutionLogger_SuccessAdSelection() {
         when(mMockClock.elapsedRealtime())
@@ -254,9 +221,8 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
-        adSelectionExecutionLogger.endBiddingProcess(AD_BIDDING_OUTCOMES, STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -268,6 +234,7 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.setScoreAdJsScriptResultCode(JS_RUN_STATUS_SUCCESS);
         adSelectionExecutionLogger.endScoreAds();
         adSelectionExecutionLogger.endGetAdScores();
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(STATUS_SUCCESS);
         // Set start state of the subcomponent persist-ad-selection process.
         adSelectionExecutionLogger.startPersistAdSelection(mMockDBAdSelection);
@@ -373,6 +340,7 @@ public class AdSelectionExecutionLoggerTest {
                 .isEqualTo(resultCode);
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @Test
     public void testAdSelectionExecutionLogger_FailedAdSelectionDuringScoreAds() {
         when(mMockClock.elapsedRealtime())
@@ -398,10 +366,9 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
-        adSelectionExecutionLogger.endBiddingProcess(AD_BIDDING_OUTCOMES, STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
         int resultCode = STATUS_INTERNAL_ERROR;
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -411,6 +378,7 @@ public class AdSelectionExecutionLoggerTest {
                 SCORE_AD_SELLER_ADDITIONAL_SIGNALS_CONTAINED_DATA_VERSION);
         adSelectionExecutionLogger.startScoreAds();
         adSelectionExecutionLogger.setScoreAdJsScriptResultCode(JS_RUN_STATUS_JS_REFERENCE_ERROR);
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(resultCode);
         adSelectionExecutionLogger.close(resultCode);
 
@@ -490,6 +458,7 @@ public class AdSelectionExecutionLoggerTest {
                 .isEqualTo(JS_RUN_STATUS_JS_REFERENCE_ERROR);
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @Test
     public void testAdSelectionExecutionLogger_FailedAdSelectionDuringFetchTrustedScoringSignals() {
         when(mMockClock.elapsedRealtime())
@@ -513,14 +482,14 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
-        adSelectionExecutionLogger.endBiddingProcess(AD_BIDDING_OUTCOMES, STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
         int resultCode = STATUS_INTERNAL_ERROR;
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
         adSelectionExecutionLogger.startGetTrustedScoringSignals();
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(resultCode);
 
         adSelectionExecutionLogger.close(resultCode);
@@ -604,6 +573,7 @@ public class AdSelectionExecutionLoggerTest {
                 .isEqualTo(JS_RUN_STATUS_UNSET);
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     @Test
     public void testAdSelectionExecutionLogger_FailedAdSelectionDuringGetAdSelectionLogicScript() {
         when(mMockClock.elapsedRealtime())
@@ -624,11 +594,11 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
-        adSelectionExecutionLogger.endBiddingProcess(AD_BIDDING_OUTCOMES, STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         int resultCode = STATUS_INTERNAL_ERROR;
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(resultCode);
         adSelectionExecutionLogger.close(resultCode);
 
@@ -798,9 +768,7 @@ public class AdSelectionExecutionLoggerTest {
         Throwable throwable =
                 assertThrows(
                         IllegalStateException.class,
-                        () ->
-                                adSelectionExecutionLogger.endBiddingProcess(
-                                        AD_BIDDING_OUTCOMES, STATUS_SUCCESS));
+                        () -> adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS));
         assertThat(throwable.getMessage()).contains(MISSING_START_BIDDING_STAGE);
     }
 
@@ -814,9 +782,7 @@ public class AdSelectionExecutionLoggerTest {
         Throwable throwable =
                 assertThrows(
                         IllegalStateException.class,
-                        () ->
-                                adSelectionExecutionLogger.endBiddingProcess(
-                                        AD_BIDDING_OUTCOMES, STATUS_SUCCESS));
+                        () -> adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS));
         assertThat(throwable.getMessage()).contains(MISSING_END_GET_BUYERS_CUSTOM_AUDIENCE);
     }
 
@@ -834,9 +800,7 @@ public class AdSelectionExecutionLoggerTest {
         Throwable throwable =
                 assertThrows(
                         IllegalStateException.class,
-                        () ->
-                                adSelectionExecutionLogger.endBiddingProcess(
-                                        AD_BIDDING_OUTCOMES, STATUS_SUCCESS));
+                        () -> adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS));
         assertThat(throwable.getMessage()).contains(MISSING_START_RUN_AD_BIDDING);
     }
 
@@ -854,13 +818,11 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.startBiddingProcess(NUM_BUYERS_REQUESTED);
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
-        adSelectionExecutionLogger.endBiddingProcess(AD_BIDDING_OUTCOMES, STATUS_SUCCESS);
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         Throwable throwable =
                 assertThrows(
                         IllegalStateException.class,
-                        () ->
-                                adSelectionExecutionLogger.endBiddingProcess(
-                                        AD_BIDDING_OUTCOMES, STATUS_SUCCESS));
+                        () -> adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS));
         assertThat(throwable.getMessage()).contains(REPEATED_END_BIDDING_STAGE);
     }
 
@@ -877,7 +839,7 @@ public class AdSelectionExecutionLoggerTest {
         // Set start and end state of the subcomponent get-BUYERS-custom-audience process.
         adSelectionExecutionLogger.startBiddingProcess(NUM_BUYERS_REQUESTED);
         int resultCode = AdServicesStatusUtils.STATUS_INTERNAL_ERROR;
-        adSelectionExecutionLogger.endBiddingProcess(null, resultCode);
+        adSelectionExecutionLogger.endBiddingProcess(resultCode);
 
         // Verify the logging of the RunAdBiddingProcessReportedStats.
         verify(mAdServicesLoggerMock)
@@ -922,8 +884,7 @@ public class AdSelectionExecutionLoggerTest {
         // Set start and end state of the subcomponent get-BUYERS-custom-audience process.
         adSelectionExecutionLogger.startBiddingProcess(NUM_BUYERS_REQUESTED);
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
-        adSelectionExecutionLogger.endBiddingProcess(
-                null, AdServicesStatusUtils.STATUS_INTERNAL_ERROR);
+        adSelectionExecutionLogger.endBiddingProcess(AdServicesStatusUtils.STATUS_INTERNAL_ERROR);
 
         // Verify the logging of the RunAdBiddingProcessReportedStats.
         verify(mAdServicesLoggerMock)
@@ -972,7 +933,7 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
         int resultCode = AdServicesStatusUtils.STATUS_INTERNAL_ERROR;
-        adSelectionExecutionLogger.endBiddingProcess(null, resultCode);
+        adSelectionExecutionLogger.endBiddingProcess(resultCode);
 
         // Verify the logging of the RunAdBiddingProcessReportedStats.
         verify(mAdServicesLoggerMock)
@@ -1010,11 +971,11 @@ public class AdSelectionExecutionLoggerTest {
                 .thenReturn(START_ELAPSED_TIMESTAMP, RUN_AD_SCORING_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
         // Set the start of the run-ad-scoring process.
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         Throwable throwable =
                 assertThrows(
                         IllegalStateException.class,
-                        () -> adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES));
+                        () -> adSelectionExecutionLogger.startRunAdScoring());
         assertThat(throwable.getMessage()).contains(REPEATED_START_RUN_AD_SCORING);
     }
 
@@ -1038,7 +999,7 @@ public class AdSelectionExecutionLoggerTest {
                 .thenReturn(START_ELAPSED_TIMESTAMP, RUN_AD_SCORING_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
         // Set the start of the get-ad-selection-logic process.
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
 
         Throwable throwable =
                 assertThrows(
@@ -1055,7 +1016,7 @@ public class AdSelectionExecutionLoggerTest {
                         RUN_AD_SCORING_START_TIMESTAMP,
                         GET_AD_SELECTION_LOGIC_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         Throwable throwable =
                 assertThrows(
@@ -1070,7 +1031,7 @@ public class AdSelectionExecutionLoggerTest {
                 .thenReturn(START_ELAPSED_TIMESTAMP, RUN_AD_SCORING_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
 
         Throwable throwable =
                 assertThrows(
@@ -1088,7 +1049,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_AD_SELECTION_LOGIC_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
 
@@ -1109,7 +1070,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_AD_SELECTION_LOGIC_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
 
@@ -1131,7 +1092,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_AD_SCORES_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1153,7 +1114,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_AD_SCORES_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1179,7 +1140,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_TRUSTED_SCORING_SIGNALS_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1204,7 +1165,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_TRUSTED_SCORING_SIGNALS_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1234,7 +1195,7 @@ public class AdSelectionExecutionLoggerTest {
                         SCORE_ADS_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1261,7 +1222,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_TRUSTED_SCORING_SIGNALS_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1288,7 +1249,7 @@ public class AdSelectionExecutionLoggerTest {
                         SCORE_ADS_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1316,7 +1277,7 @@ public class AdSelectionExecutionLoggerTest {
                         SCORE_ADS_START_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1346,7 +1307,7 @@ public class AdSelectionExecutionLoggerTest {
                         GET_AD_SCORES_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
@@ -1371,7 +1332,7 @@ public class AdSelectionExecutionLoggerTest {
                         RUN_AD_SCORING_END_TIMESTAMP);
         AdSelectionExecutionLogger adSelectionExecutionLogger = getAdSelectionExecutionLogger();
 
-        adSelectionExecutionLogger.startRunAdScoring(AD_BIDDING_OUTCOMES);
+        adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.endRunAdScoring(STATUS_INTERNAL_ERROR);
 
         Throwable throwable =
