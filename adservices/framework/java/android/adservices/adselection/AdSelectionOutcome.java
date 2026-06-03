@@ -18,6 +18,7 @@ package android.adservices.adselection;
 
 import android.adservices.common.AdTechIdentifier;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -54,11 +55,11 @@ public class AdSelectionOutcome {
     /** Represents an AdSelectionOutcome with empty results. */
     @NonNull public static final AdSelectionOutcome NO_OUTCOME = new AdSelectionOutcome();
 
-    /** @hide */
+    @Hide
     public static final String UNSET_AD_SELECTION_ID_MESSAGE =
             "Non-zero ad selection ID must be set";
 
-    /** @hide */
+    @Hide
     public static final int UNSET_AD_SELECTION_ID = 0;
 
     private final long mAdSelectionId;
@@ -183,9 +184,8 @@ public class AdSelectionOutcome {
 
         /**
          * Sets the winning seller.
-         *
-         * @hide
          */
+        @Hide
         @NonNull
         public AdSelectionOutcome.Builder setWinningSeller(
                 @NonNull AdTechIdentifier winningSeller) {

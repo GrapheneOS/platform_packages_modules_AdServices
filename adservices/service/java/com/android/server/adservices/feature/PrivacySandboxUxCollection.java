@@ -16,11 +16,12 @@
 
 package com.android.server.adservices.feature;
 
+import android.annotation.Hide;
+
 /**
  * Privacy sandbox UX types.
- *
- * @hide
  */
+@Hide
 public enum PrivacySandboxUxCollection {
     UNSUPPORTED_UX,
     U18_UX,

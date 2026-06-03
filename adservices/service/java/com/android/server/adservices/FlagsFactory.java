@@ -16,11 +16,12 @@
 
 package com.android.server.adservices;
 
+import android.annotation.Hide;
+
 /**
  * Factory class to create AdServices System Service Flags
- *
- * @hide
  */
+@Hide
 public class FlagsFactory {
     /** AdServices System Service Flags backed by PH. */
     public static Flags getFlags() {

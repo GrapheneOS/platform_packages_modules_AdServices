@@ -18,6 +18,7 @@ package android.adservices.common;
 
 import static android.adservices.common.AdServicesStatusUtils.StatusCode;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
@@ -96,7 +97,7 @@ public final class EnableAdServicesResponse implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         Objects.requireNonNull(dest);
@@ -123,9 +124,8 @@ public final class EnableAdServicesResponse implements Parcelable {
 
     /**
      * Builder for {@link EnableAdServicesResponse} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @StatusCode
         private int mStatusCode = AdServicesStatusUtils.STATUS_UNSET;

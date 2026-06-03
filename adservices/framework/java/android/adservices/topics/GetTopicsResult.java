@@ -21,6 +21,7 @@ import static android.adservices.common.AdServicesStatusUtils.STATUS_SUCCESS;
 import android.adservices.common.AdServicesResponse;
 import android.adservices.common.AdServicesStatusUtils;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -36,13 +37,12 @@ import java.util.Objects;
 
 /**
  * Represent the result from the getTopics API.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.topics, are being
  *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
  *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
  *     documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class GetTopicsResult extends AdServicesResponse {
     private final List<Long> mTaxonomyVersions;
@@ -94,13 +94,13 @@ public final class GetTopicsResult extends AdServicesResponse {
                 }
             };
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         out.writeInt(mStatusCode);
@@ -362,13 +362,12 @@ public final class GetTopicsResult extends AdServicesResponse {
 
     /**
      * Builder for {@link GetTopicsResult} objects.
-     *
-     * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.topics, are
      *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
      *     them, as calls will be rejected in future Android releases. Please refer to official
      *     Privacy Sandbox documentation for deprecation and roadmap details:
      *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         private @AdServicesStatusUtils.StatusCode int mResultCode;

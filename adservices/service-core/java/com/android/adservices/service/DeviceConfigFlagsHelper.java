@@ -18,15 +18,16 @@ package com.android.adservices.service;
 
 import static com.android.adservices.service.CommonFlagsConstants.NAMESPACE_ADSERVICES;
 
+import android.annotation.Hide;
 import android.provider.DeviceConfig;
 
 // NOTE: not package-protected because it's used by {@code MddFlags}. It could also be moved to
 // shared code (and take the namespace in the constructor), but it's too simple for that.
+
 /**
  * Helper class that abstract calls to DeviceConfig for adservices namespace.
- *
- * @hide
  */
+@Hide
 @SuppressWarnings("AvoidDeviceConfigUsage") // Helper / infra class
 public final class DeviceConfigFlagsHelper {
 

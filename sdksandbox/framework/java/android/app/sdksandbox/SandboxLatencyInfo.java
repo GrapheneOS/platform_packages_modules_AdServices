@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -29,9 +30,8 @@ import java.util.Objects;
 
 /**
  * To be used to send sandbox latency information via callback
- *
- * @hide
  */
+@Hide
 public final class SandboxLatencyInfo implements Parcelable {
     @IntDef(
             prefix = "METHOD_",

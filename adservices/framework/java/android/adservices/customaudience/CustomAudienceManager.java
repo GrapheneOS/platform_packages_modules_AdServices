@@ -24,6 +24,7 @@ import android.adservices.common.FledgeErrorResponse;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.app.sdksandbox.SandboxedSdkContext;
@@ -58,12 +59,12 @@ import java.util.concurrent.Executor;
 @RequiresApi(Build.VERSION_CODES.S)
 public class CustomAudienceManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
+
     /**
      * Constant that represents the service name for {@link CustomAudienceManager} to be used in
      * {@link android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String CUSTOM_AUDIENCE_SERVICE = "custom_audience_service";
 
     @NonNull private Context mContext;
@@ -85,9 +86,8 @@ public class CustomAudienceManager {
 
     /**
      * Create a service binder CustomAudienceManager
-     *
-     * @hide
      */
+    @Hide
     public CustomAudienceManager(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -102,10 +102,9 @@ public class CustomAudienceManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public CustomAudienceManager initialize(@NonNull Context context) {
         Objects.requireNonNull(context);
 

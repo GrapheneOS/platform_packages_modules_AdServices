@@ -18,6 +18,7 @@ package com.android.adservices.service.adid;
 
 import android.adservices.adid.IGetAdIdCallback;
 import android.adservices.common.UpdateAdIdRequest;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.WorkerThread;
 
@@ -32,9 +33,8 @@ import javax.annotation.concurrent.ThreadSafe;
  * Worker class to handle AdId API Implementation.
  *
  * <p>This class is thread safe.
- *
- * @hide
  */
+@Hide
 @ThreadSafe
 @WorkerThread
 public class AdIdWorker {

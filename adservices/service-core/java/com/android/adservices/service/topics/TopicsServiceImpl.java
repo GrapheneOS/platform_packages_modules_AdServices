@@ -28,6 +28,7 @@ import android.adservices.topics.GetTopicsParam;
 import android.adservices.topics.GetTopicsResult;
 import android.adservices.topics.IGetTopicsCallback;
 import android.adservices.topics.ITopicsService;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Build;
 import android.os.RemoteException;
@@ -42,9 +43,8 @@ import com.android.adservices.service.stats.ApiCallStats;
 
 /**
  * Implementation of {@link ITopicsService}.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 public class TopicsServiceImpl extends ITopicsService.Stub {
 

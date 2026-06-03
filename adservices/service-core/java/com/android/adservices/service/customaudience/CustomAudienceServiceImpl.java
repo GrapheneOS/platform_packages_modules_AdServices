@@ -43,6 +43,7 @@ import android.adservices.customaudience.ICustomAudienceCallback;
 import android.adservices.customaudience.ICustomAudienceService;
 import android.adservices.customaudience.ScheduleCustomAudienceUpdateCallback;
 import android.adservices.customaudience.ScheduleCustomAudienceUpdateInput;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.os.Build;
@@ -99,9 +100,8 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
 
     /**
      * Adds a user to a custom audience.
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void joinCustomAudience(
             @NonNull CustomAudience customAudience,
@@ -131,9 +131,8 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
 
     /**
      * Adds the user to the {@link CustomAudience} fetched from a {@code fetchUri}
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void fetchAndJoinCustomAudience(
             @NonNull FetchAndJoinCustomAudienceInput input,
@@ -190,9 +189,8 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
 
     /**
      * Attempts to remove a user from a custom audience.
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void leaveCustomAudience(
             @NonNull String ownerPackageName,
@@ -225,9 +223,8 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
      * Adds a custom audience override with the given information.
      *
      * <p>If the owner does not match the calling package name, fail silently.
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void overrideCustomAudienceRemoteInfo(
             @NonNull String owner,
@@ -263,9 +260,8 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
 
     /**
      * Removes a custom audience override with the given information.
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void removeCustomAudienceRemoteInfoOverride(
             @NonNull String owner,
@@ -298,9 +294,8 @@ public class CustomAudienceServiceImpl extends ICustomAudienceService.Stub {
 
     /**
      * Resets all custom audience overrides for a given caller.
-     *
-     * @hide
      */
+    @Hide
     @Override
     public void resetAllCustomAudienceOverrides(@NonNull CustomAudienceOverrideCallback callback) {
         DevContext devContext = mDevContextFilter.createDevContext();

@@ -36,6 +36,7 @@ import android.adservices.appsetid.GetAppSetIdParam;
 import android.adservices.appsetid.IAppSetIdService;
 import android.adservices.appsetid.IGetAppSetIdCallback;
 import android.adservices.common.CallerMetadata;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -61,9 +62,8 @@ import java.util.concurrent.Executor;
 
 /**
  * Implementation of {@link IAppSetIdService}.
- *
- * @hide
  */
+@Hide
 public class AppSetIdServiceImpl extends IAppSetIdService.Stub {
     private final Context mContext;
     private final AppSetIdWorker mAppSetIdWorker;

@@ -16,6 +16,7 @@
 
 package android.adservices.measurement;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -28,9 +29,8 @@ import java.util.Objects;
 /**
  * Internal source registration request object to communicate from {@link MeasurementManager} to
  * {@link IMeasurementService}.
- *
- * @hide
  */
+@Hide
 public class SourceRegistrationRequestInternal implements Parcelable {
     /** Holds input to measurement source registration calls. */
     @NonNull private final SourceRegistrationRequest mSourceRegistrationRequest;

@@ -42,6 +42,7 @@ import android.adservices.measurement.SourceRegistrationRequestInternal;
 import android.adservices.measurement.StatusParam;
 import android.adservices.measurement.WebSourceRegistrationRequestInternal;
 import android.adservices.measurement.WebTriggerRegistrationRequestInternal;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.os.Build;
@@ -61,9 +62,8 @@ import java.util.Objects;
 
 /**
  * Implementation of {@link IMeasurementService}.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 public class MeasurementServiceImpl extends IMeasurementService.Stub {
     private final Clock mClock;

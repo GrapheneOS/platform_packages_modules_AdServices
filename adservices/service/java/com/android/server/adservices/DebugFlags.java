@@ -16,6 +16,8 @@
 
 package com.android.server.adservices;
 
+import android.annotation.Hide;
+
 import com.android.adservices.service.CommonDebugFlags;
 
 /**
@@ -23,9 +25,8 @@ import com.android.adservices.service.CommonDebugFlags;
  *
  * <p>{@link DebugFlags} extends {@link CommonDebugFlags} to share common debug flags between system
  * server and service. This class contains system server only debug flags.
- *
- * @hide
  */
+@Hide
 public final class DebugFlags extends CommonDebugFlags {
 
     private static final DebugFlags sInstance = new DebugFlags();

@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -43,9 +44,8 @@ import java.util.Map;
  * SandboxedSdkContext#getSystemService(String)} the code inside {@link
  * SandboxedSdkContext#getSystemService(String)} will use the registered {@link ServiceMutator} to
  * set the correct context.
- *
- * @hide
  */
+@Hide
 // TODO(b/242889021): limit this class only to Android T, on U+ we should implement the proper
 //  platform support.
 public final class SdkSandboxSystemServiceRegistry {

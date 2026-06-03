@@ -22,6 +22,7 @@ import static android.adservices.common.FrequencyCapFilters.AD_EVENT_TYPE_INVALI
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.FrequencyCapFilters;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
@@ -39,28 +40,28 @@ import java.util.Objects;
  * <p>Histogram overrides replace actual ad counter histograms used in ad selection. Overrides may
  * only be set in debuggable apps on phones running a debuggable OS build with developer options
  * enabled. Overrides are only available from the calling app.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 // TODO(b/265204820): Unhide for frequency cap dev override API review
 public class SetAdCounterHistogramOverrideRequest {
-    /** @hide */
+
+    @Hide
     public static final String NULL_HISTOGRAM_TIMESTAMPS_MESSAGE =
             "List of histogram timestamps must not be null";
 
-    /** @hide */
+    @Hide
     public static final String NULL_BUYER_MESSAGE = "Buyer must not be null";
 
-    /** @hide */
+    @Hide
     public static final String NULL_CUSTOM_AUDIENCE_OWNER_MESSAGE =
             "Custom audience owner must not be null";
 
-    /** @hide */
+    @Hide
     public static final String NULL_CUSTOM_AUDIENCE_NAME_MESSAGE =
             "Custom audience name must not be null";
 

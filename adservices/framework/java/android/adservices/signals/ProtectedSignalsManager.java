@@ -22,6 +22,7 @@ import android.adservices.common.FledgeErrorResponse;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresApi;
 import android.annotation.RequiresPermission;
@@ -56,12 +57,12 @@ import java.util.concurrent.Executor;
 @RequiresApi(Build.VERSION_CODES.S)
 public class ProtectedSignalsManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
+
     /**
      * Constant that represents the service name for {@link ProtectedSignalsManager} to be used in
      * {@link android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String PROTECTED_SIGNALS_SERVICE = "protected_signals_service";
 
     @NonNull private Context mContext;
@@ -85,9 +86,8 @@ public class ProtectedSignalsManager {
 
     /**
      * Create a service binder ProtectedSignalsManager
-     *
-     * @hide
      */
+    @Hide
     public ProtectedSignalsManager(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -102,10 +102,9 @@ public class ProtectedSignalsManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public ProtectedSignalsManager initialize(@NonNull Context context) {
         Objects.requireNonNull(context);
 

@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox.verifier;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import com.android.server.sdksandbox.verifier.SerialDexLoader.DexSymbols;
@@ -38,9 +39,8 @@ import java.util.zip.ZipFile;
 
 /**
  * DEX parser for SDK verification
- *
- * @hide
  */
+@Hide
 public class DexParserImpl implements DexParser {
 
     @Override

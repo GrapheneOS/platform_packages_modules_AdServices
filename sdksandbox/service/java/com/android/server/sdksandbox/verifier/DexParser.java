@@ -16,6 +16,8 @@
 
 package com.android.server.sdksandbox.verifier;
 
+import android.annotation.Hide;
+
 import com.android.server.sdksandbox.verifier.SerialDexLoader.DexSymbols;
 
 import java.io.File;
@@ -25,9 +27,8 @@ import java.util.Map;
 
 /**
  * Interface for DEX parsing, needed for SDK verification
- *
- * @hide
  */
+@Hide
 public interface DexParser {
 
     /**

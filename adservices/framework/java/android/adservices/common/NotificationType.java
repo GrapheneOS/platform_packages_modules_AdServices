@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 
 import com.android.adservices.flags.Flags;
@@ -30,13 +31,12 @@ import java.lang.annotation.RetentionPolicy;
  *
  * <p>Can be {@link #NOTIFICATION_NONE}, {@link #NOTIFICATION_ONGOING}, or {@link
  * #NOTIFICATION_REGULAR}
- *
- * @hide he Rubidium (Rb) Relevance APIs, including those in android.adservices.common, are being
  *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
  *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
  *     documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class NotificationType {
     /** Don't show any notification during the enrollment. */
@@ -53,9 +53,8 @@ public final class NotificationType {
 
     /**
      * Result codes that are common across various APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(value = {NOTIFICATION_NONE, NOTIFICATION_ONGOING, NOTIFICATION_REGULAR})
     @Retention(RetentionPolicy.SOURCE)
     public @interface NotificationTypeCode {}

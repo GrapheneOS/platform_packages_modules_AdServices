@@ -19,6 +19,7 @@ package com.android.server.sdksandbox;
 import static android.app.sdksandbox.SdkSandboxManager.REQUEST_SURFACE_PACKAGE_SDK_NOT_LOADED;
 import static android.app.sdksandbox.SdkSandboxManager.SDK_SANDBOX_PROCESS_NOT_AVAILABLE;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.app.sdksandbox.ILoadSdkCallback;
@@ -64,7 +65,7 @@ class LoadSdkSession {
     private static final String PROPERTY_SDK_PROVIDER_CLASS_NAME =
             "android.sdksandbox.PROPERTY_SDK_PROVIDER_CLASS_NAME";
 
-    /** @hide */
+    @Hide
     @IntDef(value = {LOAD_PENDING, LOADED, LOAD_FAILED, UNLOADED})
     @Retention(RetentionPolicy.SOURCE)
     public @interface LoadStatus {}

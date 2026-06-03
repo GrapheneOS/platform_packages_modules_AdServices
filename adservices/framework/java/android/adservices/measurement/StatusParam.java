@@ -16,6 +16,7 @@
 
 package android.adservices.measurement;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -25,9 +26,8 @@ import java.util.Objects;
 /**
  * Class to hold parameters needed for getting the Measurement API status. This is an internal class
  * for communication between the {@link MeasurementManager} and {@link IMeasurementService} impl.
- *
- * @hide
  */
+@Hide
 public final class StatusParam implements Parcelable {
     private final String mAppPackageName;
     private final String mSdkPackageName;

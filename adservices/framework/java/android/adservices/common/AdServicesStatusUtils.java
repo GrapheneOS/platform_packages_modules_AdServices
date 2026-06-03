@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.LimitExceededException;
@@ -36,13 +37,12 @@ import java.util.concurrent.TimeoutException;
  * Utility class containing status codes and functions used by various response objects.
  *
  * <p>Those status codes are internal only.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.common, are being
  *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
  *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
  *     documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class AdServicesStatusUtils {
 
@@ -472,9 +472,8 @@ public final class AdServicesStatusUtils {
 
     /**
      * Result codes that are common across various APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = {"STATUS_"},
             value = {

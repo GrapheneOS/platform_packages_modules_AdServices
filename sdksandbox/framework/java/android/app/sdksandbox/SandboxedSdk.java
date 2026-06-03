@@ -19,6 +19,7 @@ package android.app.sdksandbox;
 import static android.app.sdksandbox.flags.Flags.FLAG_SDK_SANDBOX_API_DEPRECATION;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.pm.SharedLibraryInfo;
@@ -89,8 +90,8 @@ public final class SandboxedSdk implements Parcelable {
      * @param sharedLibraryInfo The SDK's library info. This contains the name, version and other
      *     details about the sdk.
      * @throws IllegalStateException if a base sharedLibraryInfo has already been set.
-     * @hide
      */
+    @Hide
     public void attachSharedLibraryInfo(@NonNull SharedLibraryInfo sharedLibraryInfo) {
         if (mSharedLibraryInfo != null) {
             throw new IllegalStateException("SharedLibraryInfo already set");

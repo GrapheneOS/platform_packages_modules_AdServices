@@ -16,6 +16,7 @@
 
 package com.android.server.adservices;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.annotation.UserIdInt;
 import android.util.SparseArray;
@@ -36,9 +37,8 @@ import java.nio.file.Paths;
 
 /**
  * Manager to handle User Instance. This is to ensure that each user profile is isolated.
- *
- * @hide
  */
+@Hide
 public class UserInstanceManager {
 
     private final Object mLock = new Object();

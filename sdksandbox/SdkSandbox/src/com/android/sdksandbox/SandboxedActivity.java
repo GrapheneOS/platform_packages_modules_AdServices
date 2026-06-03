@@ -18,6 +18,7 @@ package com.android.sdksandbox;
 
 import static android.app.sdksandbox.SdkSandboxManager.EXTRA_SANDBOXED_ACTIVITY_HANDLER;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.app.Activity;
 import android.app.sdksandbox.SandboxedSdkContext;
@@ -38,9 +39,8 @@ import com.android.internal.annotations.VisibleForTesting;
  *
  * <p>It should be created when an {@link android.content.Intent} with action name ({@link
  * SdkSandboxManager#ACTION_START_SANDBOXED_ACTIVITY}) is started.
- *
- * @hide
  */
+@Hide
 public class SandboxedActivity extends Activity {
     private static final String TAG = "SandboxedActivity";
     private final Injector mInjector;

@@ -16,6 +16,7 @@
 package android.adservices.exceptions;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import com.android.adservices.flags.Flags;
@@ -41,7 +42,7 @@ public class AdServicesException extends Exception {
         super(message);
     }
 
-    /** @hide */
+    @Hide
     public AdServicesException() {
         super();
     }

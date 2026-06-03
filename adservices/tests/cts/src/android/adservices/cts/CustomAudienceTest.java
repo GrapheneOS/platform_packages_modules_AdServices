@@ -33,6 +33,7 @@ import android.adservices.customaudience.CustomAudience;
 import android.adservices.customaudience.CustomAudienceFixture;
 import android.adservices.customaudience.TrustedBiddingData;
 import android.adservices.customaudience.TrustedBiddingDataFixture;
+import android.annotation.Hide;
 import android.net.Uri;
 import android.os.Parcel;
 import android.platform.test.annotations.RequiresFlagsEnabled;
@@ -290,7 +291,7 @@ public final class CustomAudienceTest extends CtsAdServicesDeviceTestCase {
         }
     }
 
-    /** @hide */
+    @Hide
     @Test
     public void testParcelValidCustomAudienceSuccessWithPriority() {
         CustomAudience validCustomAudience =

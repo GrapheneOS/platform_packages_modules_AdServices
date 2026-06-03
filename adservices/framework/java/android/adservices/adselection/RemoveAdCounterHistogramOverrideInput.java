@@ -23,6 +23,7 @@ import static android.adservices.common.FrequencyCapFilters.AD_EVENT_TYPE_INVALI
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.FrequencyCapFilters;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -39,13 +40,12 @@ import java.util.Objects;
  * <p>Histogram overrides replace actual ad counter histograms used in ad selection. Overrides may
  * only be set in debuggable apps on phones running a debuggable OS build with developer options
  * enabled. Overrides are only available from the calling app.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class RemoveAdCounterHistogramOverrideInput implements Parcelable {
     @FrequencyCapFilters.AdEventType private final int mAdEventType;
@@ -124,7 +124,7 @@ public final class RemoveAdCounterHistogramOverrideInput implements Parcelable {
         return mBuyer;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;

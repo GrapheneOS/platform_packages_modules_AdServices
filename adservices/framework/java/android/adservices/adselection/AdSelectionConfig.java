@@ -18,6 +18,7 @@ package android.adservices.adselection;
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.AdTechIdentifier;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.net.Uri;
 import android.os.Parcel;
@@ -51,11 +52,11 @@ import java.util.Objects;
 // TODO(b/233280314): investigate on adSelectionConfig optimization by merging mCustomAudienceBuyers
 //  and mPerBuyerSignals.
 public final class AdSelectionConfig implements Parcelable {
+
     /**
      * {@link AdSelectionConfig} with empty values for each field.
-     *
-     * @hide
      */
+    @Hide
     @NonNull public static final AdSelectionConfig EMPTY = new AdSelectionConfig();
 
     @NonNull private final AdTechIdentifier mSeller;
@@ -177,8 +178,8 @@ public final class AdSelectionConfig implements Parcelable {
 
     /**
      * @return a new builder instance created from this object's cloned data
-     * @hide
      */
+    @Hide
     @NonNull
     public AdSelectionConfig.Builder cloneToBuilder() {
         return new AdSelectionConfig.Builder()

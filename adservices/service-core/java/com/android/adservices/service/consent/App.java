@@ -16,6 +16,7 @@
 
 package com.android.adservices.service.consent;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
@@ -27,9 +28,8 @@ import com.android.adservices.service.common.compat.PackageManagerCompatUtils;
 
 /**
  * POJO Represents a App.
- *
- * @hide
  */
+@Hide
 public class App {
 
     private final String mPackageName;

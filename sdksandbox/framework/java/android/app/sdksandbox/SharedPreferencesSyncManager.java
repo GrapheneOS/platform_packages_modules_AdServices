@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -41,9 +42,8 @@ import java.util.Set;
  *
  * <p>This class is a singleton since we want to maintain sync between app process and sandbox
  * process.
- *
- * @hide
  */
+@Hide
 public class SharedPreferencesSyncManager {
 
     private static final String TAG = "SdkSandboxSyncManager";

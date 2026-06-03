@@ -23,6 +23,7 @@ import android.adservices.common.OutcomeReceiverConverter;
 import android.adservices.exceptions.AdServicesException;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -59,7 +60,8 @@ import java.util.concurrent.Executor;
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 @SuppressWarnings("NewApi")
 public class MeasurementManager {
-    /** @hide */
+
+    @Hide
     public static final String MEASUREMENT_SERVICE = "measurement_service";
 
     /**
@@ -73,7 +75,7 @@ public class MeasurementManager {
      */
     public static final int MEASUREMENT_API_STATE_ENABLED = 1;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(
             prefix = "MEASUREMENT_API_STATE_",
@@ -101,9 +103,8 @@ public class MeasurementManager {
 
     /**
      * Create MeasurementManager.
-     *
-     * @hide
      */
+    @Hide
     public MeasurementManager(Context context) {
         // In case the MeasurementManager is initiated from inside a sdk_sandbox process the
         // fields will be immediately rewritten by the initialize method below.
@@ -114,8 +115,8 @@ public class MeasurementManager {
      * Creates MeasurementManager
      *
      * @param compatibleManager the underlying implementation that can be mocked for tests
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     public MeasurementManager(@NonNull MeasurementCompatibleManager compatibleManager) {
         Objects.requireNonNull(compatibleManager);
@@ -128,10 +129,9 @@ public class MeasurementManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public MeasurementManager initialize(@NonNull Context context) {
         mImpl = MeasurementCompatibleManager.get(context);
         return this;
@@ -460,10 +460,9 @@ public class MeasurementManager {
     /**
      * If the service is in an APK (as opposed to the system service), unbind it from the service to
      * allow the APK process to die.
-     *
-     * @hide Not sure if we'll need this functionality in the final API. For now, we need it for
      *     performance testing to simulate "cold-start" situations.
      */
+    @Hide
     @VisibleForTesting
     public void unbindFromService() {
         mImpl.unbindFromService();

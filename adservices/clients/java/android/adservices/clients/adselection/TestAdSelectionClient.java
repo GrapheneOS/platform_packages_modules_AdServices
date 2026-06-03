@@ -22,6 +22,7 @@ import android.adservices.adselection.AddAdSelectionOverrideRequest;
 import android.adservices.adselection.RemoveAdSelectionFromOutcomesOverrideRequest;
 import android.adservices.adselection.RemoveAdSelectionOverrideRequest;
 import android.adservices.adselection.TestAdSelectionManager;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.os.Build;
@@ -57,9 +58,8 @@ public class TestAdSelectionClient {
      * and returns a Void future
      *
      * <p>This method is only available when Developer mode is enabled and the app is debuggable.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> overrideAdSelectionConfigRemoteInfo(
             @NonNull AddAdSelectionOverrideRequest request) {
@@ -89,9 +89,8 @@ public class TestAdSelectionClient {
      * AdSelectionManager}, and returns a Void future
      *
      * <p>This method is only available when Developer mode is enabled and the app is debuggable.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> removeAdSelectionConfigRemoteInfoOverride(
             @NonNull RemoveAdSelectionOverrideRequest request) {
@@ -121,9 +120,8 @@ public class TestAdSelectionClient {
      * AdSelectionManager}, and returns a Void future
      *
      * <p>This method is only available when Developer mode is enabled and the app is debuggable.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> resetAllAdSelectionConfigRemoteOverrides() {
         return CallbackToFutureAdapter.getFuture(
@@ -151,9 +149,8 @@ public class TestAdSelectionClient {
      * AdSelectionManager}, and returns a Void future
      *
      * <p>This method is only available when Developer mode is enabled and the app is debuggable.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> overrideAdSelectionFromOutcomesConfigRemoteInfo(
             @NonNull AddAdSelectionFromOutcomesOverrideRequest request) {
@@ -183,9 +180,8 @@ public class TestAdSelectionClient {
      * AdSelectionManager}, and returns a Void future
      *
      * <p>This method is only available when Developer mode is enabled and the app is debuggable.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> removeAdSelectionFromOutcomesConfigRemoteInfoOverride(
             @NonNull RemoveAdSelectionFromOutcomesOverrideRequest request) {
@@ -215,9 +211,8 @@ public class TestAdSelectionClient {
      * AdSelectionManager}, and returns a Void future
      *
      * <p>This method is only available when Developer mode is enabled and the app is debuggable.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> resetAllAdSelectionFromOutcomesConfigRemoteOverrides() {
         return CallbackToFutureAdapter.getFuture(

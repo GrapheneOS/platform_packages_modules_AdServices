@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.util.SparseArray;
 
 import com.android.internal.annotations.GuardedBy;
@@ -26,9 +27,8 @@ import java.util.Objects;
 
 /**
  * Class for methods used to store and fetch SDK storage information
- *
- * @hide
  */
+@Hide
 public class SandboxesStorageMetrics {
     private static final int MAX_ENTRIES_PER_UID = 5;
     public final Object mLock = new Object();

@@ -15,6 +15,7 @@
  */
 package android.adservices.appsetid;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 
@@ -35,7 +36,7 @@ import java.util.Objects;
 public class AppSetId {
     @NonNull private final String mAppSetId;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         SCOPE_APP,

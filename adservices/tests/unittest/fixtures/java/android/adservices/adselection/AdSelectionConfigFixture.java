@@ -19,6 +19,7 @@ package android.adservices.adselection;
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.CommonFixture;
+import android.annotation.Hide;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -125,8 +126,8 @@ public class AdSelectionConfigFixture {
     /**
      * @return returns a pre-loaded builder, where the internal members of the object can be changed
      *     for the unit tests, this version of Ad Selection builder includes contextual Ads as well
-     * @hide
      */
+    @Hide
     public static AdSelectionConfig.Builder anAdSelectionConfigWithSignedContextualAdsBuilder() {
         return anAdSelectionConfigBuilder()
                 .setPerBuyerSignedContextualAds(

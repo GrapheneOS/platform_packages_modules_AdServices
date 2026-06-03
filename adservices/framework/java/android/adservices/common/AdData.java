@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -43,10 +44,12 @@ import java.util.Set;
 @Deprecated
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class AdData implements Parcelable {
-    /** @hide */
+
+    @Hide
     public static final String NUM_AD_COUNTER_KEYS_EXCEEDED_FORMAT =
             "AdData should have no more than %d ad counter keys";
-    /** @hide */
+
+    @Hide
     public static final int MAX_NUM_AD_COUNTER_KEYS = 10;
 
     @NonNull private final Uri mRenderUri;
@@ -110,7 +113,7 @@ public final class AdData implements Parcelable {
         dest.writeString(mAdRenderId);
     }
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;

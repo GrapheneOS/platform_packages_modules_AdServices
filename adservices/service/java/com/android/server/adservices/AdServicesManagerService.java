@@ -21,6 +21,7 @@ import static android.app.adservices.AdServicesManager.AD_SERVICES_SYSTEM_SERVIC
 import static com.android.adservices.service.CommonDebugFlagsConstants.KEY_ADSERVICES_SHELL_COMMAND_ENABLED;
 
 import android.adservices.common.AdServicesPermissions;
+import android.annotation.Hide;
 import android.annotation.RequiresPermission;
 import android.annotation.UserIdInt;
 import android.app.adservices.AdServicesManager;
@@ -66,7 +67,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** @hide */
+@Hide
 // TODO(b/267667963): Offload methods from binder thread to background thread.
 public final class AdServicesManagerService extends IAdServicesManager.Stub {
     // The base directory for AdServices System Service.
@@ -185,11 +186,11 @@ public final class AdServicesManagerService extends IAdServicesManager.Stub {
         }
     }
 
-    /** @hide */
+    @Hide
     public static final class Lifecycle extends SystemService implements Dumpable {
         private final AdServicesManagerService mService;
 
-        /** @hide */
+        @Hide
         public Lifecycle(Context context) {
             this(
                     SystemContextSingleton.set(context),
@@ -198,14 +199,14 @@ public final class AdServicesManagerService extends IAdServicesManager.Stub {
                             new UserInstanceManager(TopicsDao.getInstance(), ADSERVICES_BASE_DIR)));
         }
 
-        /** @hide */
+        @Hide
         @VisibleForTesting
         public Lifecycle(Context context, AdServicesManagerService service) {
             super(context);
             mService = service;
         }
 
-        /** @hide */
+        @Hide
         @Override
         public void onStart() {
             LogUtil.d("AdServicesManagerService started!");

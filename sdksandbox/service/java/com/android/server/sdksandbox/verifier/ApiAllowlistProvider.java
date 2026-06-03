@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox.verifier;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import com.android.internal.annotations.VisibleForTesting;
@@ -31,9 +32,8 @@ import java.util.Map;
 
 /**
  * Loads API allowlists that are used by the SdkDexVerifier to scan for disallowed API usages.
- *
- * @hide
  */
+@Hide
 public class ApiAllowlistProvider {
 
     private String mAllowlistResource;

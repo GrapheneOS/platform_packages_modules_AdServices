@@ -18,6 +18,7 @@ package android.adservices.adselection;
 
 import android.adservices.common.AdTechIdentifier;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -31,13 +32,12 @@ import java.util.Set;
 
 /**
  * Represent input params to the setAppInstallAdvertisers API.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class SetAppInstallAdvertisersInput implements Parcelable {
     @NonNull private final Set<AdTechIdentifier> mAdvertisers;
@@ -107,13 +107,12 @@ public final class SetAppInstallAdvertisersInput implements Parcelable {
 
     /**
      * Builder for {@link SetAppInstallAdvertisersInput} objects.
-     *
-     * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
      *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop
      *     using them, as calls will be rejected in future Android releases. Please refer to
      *     official Privacy Sandbox documentation for deprecation and roadmap details:
      *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         @Nullable private Set<AdTechIdentifier> mAdvertisers;

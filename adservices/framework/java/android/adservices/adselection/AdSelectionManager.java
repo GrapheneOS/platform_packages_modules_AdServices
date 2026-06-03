@@ -30,6 +30,7 @@ import android.adservices.common.FledgeErrorResponse;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -80,9 +81,8 @@ public class AdSelectionManager {
     /**
      * Constant that represents the service name for {@link AdSelectionManager} to be used in {@link
      * android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String AD_SELECTION_SERVICE = "ad_selection_service";
 
     private static final long AD_ID_TIMEOUT_MS = 400;
@@ -118,8 +118,8 @@ public class AdSelectionManager {
      * @param adIdManager The {@link AdIdManager} instance to use
      * @param adSelectionService The {@link AdSelectionService} instance to use
      * @return A {@link AdSelectionManager} instance
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     @NonNull
     public static AdSelectionManager get(
@@ -134,9 +134,8 @@ public class AdSelectionManager {
 
     /**
      * Create AdSelectionManager
-     *
-     * @hide
      */
+    @Hide
     public AdSelectionManager(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -154,10 +153,9 @@ public class AdSelectionManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public AdSelectionManager initialize(@NonNull Context context) {
         Objects.requireNonNull(context);
 

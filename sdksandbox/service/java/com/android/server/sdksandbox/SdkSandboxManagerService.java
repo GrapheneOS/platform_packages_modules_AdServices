@@ -33,6 +33,7 @@ import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.SANDBOX_AC
 import static com.android.server.sdksandbox.SdkSandboxStorageManager.StorageDirInfo;
 import static com.android.server.wm.ActivityInterceptorCallback.MAINLINE_SDK_SANDBOX_ORDER_ID;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -117,9 +118,8 @@ import java.util.Set;
 
 /**
  * Implementation of {@link SdkSandboxManager}.
- *
- * @hide
  */
+@Hide
 public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
 
     private static final String TAG = "SdkSandboxManager";
@@ -2069,7 +2069,7 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** @hide */
+    @Hide
     public static class Lifecycle extends SystemService {
         @VisibleForTesting(visibility = VisibleForTesting.Visibility.PRIVATE)
         SdkSandboxManagerService mService;

@@ -20,6 +20,7 @@ import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICE
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__MEASUREMENT_PUBLIC_KEY_FETCHER_PARSING_ERROR;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__MEASUREMENT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.net.Uri;
@@ -48,9 +49,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Download public encryption keys for aggregatable reports.
- *
- * @hide
  */
+@Hide
 final class AggregateEncryptionKeyFetcher {
     private final MeasurementHttpClient mNetworkConnection;
 

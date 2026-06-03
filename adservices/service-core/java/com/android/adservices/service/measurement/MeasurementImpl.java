@@ -32,6 +32,7 @@ import android.adservices.measurement.WebSourceRegistrationRequest;
 import android.adservices.measurement.WebSourceRegistrationRequestInternal;
 import android.adservices.measurement.WebTriggerRegistrationRequest;
 import android.adservices.measurement.WebTriggerRegistrationRequestInternal;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.WorkerThread;
@@ -79,9 +80,8 @@ import javax.annotation.concurrent.ThreadSafe;
 
 /**
  * This class is thread safe.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 @ThreadSafe
 @WorkerThread

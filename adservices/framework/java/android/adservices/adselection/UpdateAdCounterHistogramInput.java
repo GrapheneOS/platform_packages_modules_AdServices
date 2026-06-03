@@ -26,6 +26,7 @@ import static android.adservices.common.FrequencyCapFilters.AD_EVENT_TYPE_WIN;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.FrequencyCapFilters;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -41,13 +42,12 @@ import java.util.Objects;
  * <p>The ad counter histograms, which are historical logs of events which are associated with an ad
  * counter key and an ad event type, are used to inform frequency cap filtering when using the
  * Protected Audience APIs.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class UpdateAdCounterHistogramInput implements Parcelable {
     private static final String UNSET_CALLER_PACKAGE_NAME_MESSAGE =
@@ -150,7 +150,7 @@ public final class UpdateAdCounterHistogramInput implements Parcelable {
         dest.writeString(mCallerPackageName);
     }
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;

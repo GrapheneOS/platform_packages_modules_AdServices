@@ -15,6 +15,7 @@
  */
 package android.adservices.measurement;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.net.Uri;
 import android.os.Parcel;
@@ -28,9 +29,8 @@ import java.util.Objects;
 /**
  * Class to hold deletion related request. This is an internal class for communication between the
  * {@link MeasurementManager} and {@link IMeasurementService} impl.
- *
- * @hide
  */
+@Hide
 public final class DeletionParam implements Parcelable {
     private final List<Uri> mOriginUris;
     private final List<Uri> mDomainUris;

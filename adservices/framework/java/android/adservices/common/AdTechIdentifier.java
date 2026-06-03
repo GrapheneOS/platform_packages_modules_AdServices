@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -37,7 +38,8 @@ import java.util.Objects;
 @Deprecated
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class AdTechIdentifier implements Parcelable {
-    /** @hide */
+
+    @Hide
     public static final AdTechIdentifier UNSET_AD_TECH_IDENTIFIER =
             AdTechIdentifier.fromString("", false);
 
@@ -140,8 +142,8 @@ public final class AdTechIdentifier implements Parcelable {
      * @param validate Construction-time validation is run on the string if and only if this is
      *     true.
      * @return An {@link AdTechIdentifier} class wrapping the given domain.
-     * @hide
      */
+    @Hide
     @NonNull
     public static AdTechIdentifier fromString(@NonNull String source, boolean validate) {
         return new AdTechIdentifier(source, validate);

@@ -31,6 +31,7 @@ import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.SANDBOX_AP
 import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.SANDBOX_API_CALLED__RESULT_CODE__RESULT_CODE_UNSPECIFIED;
 import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.SANDBOX_API_CALLED__RESULT_CODE__SDK_SANDBOX_PROCESS_NOT_AVAILABLE;
 
+import android.annotation.Hide;
 import android.app.sdksandbox.SandboxLatencyInfo;
 import android.os.Binder;
 import android.util.Log;
@@ -39,9 +40,8 @@ import com.android.sdksandbox.service.stats.SdkSandboxStatsLog;
 
 /**
  * Helper class to handle StatsD metrics logging logic.
- *
- * @hide
  */
+@Hide
 class SdkSandboxStatsdLogger {
     private static final String TAG = SdkSandboxStatsdLogger.class.getSimpleName();
 

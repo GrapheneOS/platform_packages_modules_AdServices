@@ -18,6 +18,7 @@ package android.adservices.common;
 import static android.adservices.common.ConsentStatus.ConsentStatusCode;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.Parcel;
@@ -118,9 +119,8 @@ public final class AdServicesCommonStates implements Parcelable {
 
     /**
      * Builder for {@link AdServicesCommonStates} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @ConsentStatusCode private int mMeasurementState;
         @ConsentStatusCode private int mPaState;

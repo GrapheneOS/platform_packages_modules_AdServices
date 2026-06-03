@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox.verifier;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -36,9 +37,8 @@ import java.util.stream.Collectors;
 /**
  * Handles the loading of dex files for multiple apks to be verified, ensures that a single dex file
  * is loaded at any time.
- *
- * @hide
  */
+@Hide
 public class SerialDexLoader {
     private static final String TAG = "SdkSandboxVerifier";
 

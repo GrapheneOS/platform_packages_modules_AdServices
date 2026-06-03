@@ -16,6 +16,7 @@
 
 package com.android.server.adservices.data.topics;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
@@ -34,9 +35,8 @@ import java.io.PrintWriter;
 /**
  * Helper to manage the Topics API system service database. Designed as a singleton to make sure
  * that all Topics API system service usages get the same reference.
- *
- * @hide
  */
+@Hide
 public final class TopicsDbHelper extends SQLiteOpenHelper {
     /** The current version of the database. */
     @VisibleForTesting(visibility = VisibleForTesting.Visibility.PACKAGE)

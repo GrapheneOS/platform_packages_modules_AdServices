@@ -16,6 +16,8 @@
 
 package com.android.server.adservices.consent;
 
+import android.annotation.Hide;
+
 import com.android.adservices.shared.storage.AtomicFileDatastore;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.internal.util.Preconditions;
@@ -33,9 +35,8 @@ import java.util.Set;
 /**
  * Manager to handle user's consent for a certain App. We will have one AppConsentManager instance
  * per user.
- *
- * @hide
  */
+@Hide
 public class AppConsentManager {
     @VisibleForTesting public static final int DATASTORE_VERSION = 1;
     @VisibleForTesting public static final String DATASTORE_NAME = "adservices.appconsent.xml";

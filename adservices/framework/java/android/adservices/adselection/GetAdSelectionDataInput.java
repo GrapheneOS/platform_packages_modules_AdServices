@@ -18,6 +18,7 @@ package android.adservices.adselection;
 
 import android.adservices.common.AdTechIdentifier;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -31,13 +32,12 @@ import java.util.Objects;
 
 /**
  * Represent input params to the GetAdSelectionData API.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class GetAdSelectionDataInput implements Parcelable {
     @Nullable private final AdTechIdentifier mSeller;
@@ -163,13 +163,12 @@ public final class GetAdSelectionDataInput implements Parcelable {
 
     /**
      * Builder for {@link GetAdSelectionDataInput} objects.
-     *
-     * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
      *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop
      *     using them, as calls will be rejected in future Android releases. Please refer to
      *     official Privacy Sandbox documentation for deprecation and roadmap details:
      *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         @Nullable private AdTechIdentifier mSeller;
@@ -207,9 +206,8 @@ public final class GetAdSelectionDataInput implements Parcelable {
         /**
          * Sets the {@link SellerConfiguration} See {@link #getSellerConfiguration()} for more
          * details.
-         *
-         * @hide
          */
+        @Hide
         @NonNull
         public GetAdSelectionDataInput.Builder setSellerConfiguration(
                 @Nullable SellerConfiguration sellerConfiguration) {

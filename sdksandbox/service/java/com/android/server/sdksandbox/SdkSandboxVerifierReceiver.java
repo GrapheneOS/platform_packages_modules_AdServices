@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -35,9 +36,8 @@ import com.android.server.sdksandbox.verifier.SdkDexVerifier.VerificationResult;
 /**
  * Broadcast Receiver for receiving new Sdk install requests and verifying Sdk code before running
  * it in Sandbox.
- *
- * @hide
  */
+@Hide
 public class SdkSandboxVerifierReceiver extends BroadcastReceiver {
 
     private static final String TAG = "SdkSandboxVerifier";

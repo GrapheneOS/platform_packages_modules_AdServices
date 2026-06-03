@@ -20,6 +20,7 @@ import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTI
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID_MESSAGE;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import androidx.annotation.NonNull;
@@ -76,9 +77,8 @@ public final class GetAdSelectionDataOutcome {
 
     /**
      * Builder for {@link GetAdSelectionDataOutcome} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private long mAdSelectionId;
         @Nullable private byte[] mAdSelectionData;

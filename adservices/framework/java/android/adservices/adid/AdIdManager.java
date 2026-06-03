@@ -27,6 +27,7 @@ import android.adservices.common.OutcomeReceiverConverter;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -57,11 +58,11 @@ import java.util.concurrent.Executor;
  * personalized ads (formerly known as interest-based ads).
  */
 public class AdIdManager {
+
     /**
      * Service used for registering AdIdManager in the system service registry.
-     *
-     * @hide
      */
+    @Hide
     public static final String ADID_SERVICE = "adid_service";
 
     // When an app calls the AdId API directly, it sets the SDK name to empty string.
@@ -86,9 +87,8 @@ public class AdIdManager {
 
     /**
      * Create AdIdManager
-     *
-     * @hide
      */
+    @Hide
     public AdIdManager(Context context) {
         // In case the AdIdManager is initiated from inside a sdk_sandbox process the fields
         // will be immediately rewritten by the initialize method below.
@@ -101,10 +101,9 @@ public class AdIdManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public AdIdManager initialize(Context context) {
         mContext = context;
         mServiceBinder =
@@ -268,9 +267,8 @@ public class AdIdManager {
     /**
      * If the service is in an APK (as opposed to the system service), unbind it from the service to
      * allow the APK process to die.
-     *
-     * @hide
      */
+    @Hide
     // TODO: change to @VisibleForTesting
     public void unbindFromService() {
         mServiceBinder.unbindFromService();

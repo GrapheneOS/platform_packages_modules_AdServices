@@ -16,6 +16,7 @@
 
 package com.android.server.adservices.rollback;
 
+import android.annotation.Hide;
 import android.annotation.UserIdInt;
 import android.app.adservices.AdServicesManager;
 import android.util.SparseArray;
@@ -33,9 +34,8 @@ import java.util.Objects;
 /**
  * Manager to store information on handling a rollback of the AdServices module. We will have one
  * RollbackHandlingManager instance per user.
- *
- * @hide
  */
+@Hide
 public final class RollbackHandlingManager {
     static final String STORAGE_XML_IDENTIFIER = "RollbackHandlingStorageIdentifier.xml";
 

@@ -27,6 +27,7 @@ import static android.app.sdksandbox.SdkSandboxManager.SDK_SANDBOX_SERVICE;
 
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
@@ -159,18 +160,16 @@ public final class SdkSandboxManager {
     /**
      * The key for an element in {@link Activity} intent extra params, the value is an {@link
      * SdkSandboxActivityHandler} registered by an SDK.
-     *
-     * @hide
      */
+    @Hide
     public static final String EXTRA_SANDBOXED_ACTIVITY_HANDLER =
             "android.app.sdksandbox.extra.SANDBOXED_ACTIVITY_HANDLER";
 
     /**
      * The key for an element in {@link Activity} intent extra params, the value is set while
      * calling {@link #startSdkSandboxActivity(Activity, IBinder)}.
-     *
-     * @hide
      */
+    @Hide
     public static final String EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME =
             "android.app.sdksandbox.extra.EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME";
 
@@ -183,7 +182,7 @@ public final class SdkSandboxManager {
         }
     }
 
-    /** @hide */
+    @Hide
     @IntDef(
             value = {
                 LOAD_SDK_NOT_FOUND,
@@ -211,7 +210,7 @@ public final class SdkSandboxManager {
      */
     public static final int REQUEST_SURFACE_PACKAGE_SDK_NOT_LOADED = 701;
 
-    /** @hide */
+    @Hide
     @IntDef(
             prefix = "REQUEST_SURFACE_PACKAGE_",
             value = {
@@ -237,7 +236,7 @@ public final class SdkSandboxManager {
      */
     public static final int SDK_SANDBOX_STATE_ENABLED_PROCESS_ISOLATION = 2;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "SDK_SANDBOX_STATUS_", value = {
             SDK_SANDBOX_STATE_DISABLED,
@@ -314,7 +313,7 @@ public final class SdkSandboxManager {
     private final ArrayMap<String, AppOwnedSdkSandboxInterface> mAppOwnedSdkSandboxInterfaces =
             new ArrayMap<>();
 
-    /** @hide */
+    @Hide
     public SdkSandboxManager(@NonNull Context context, @NonNull ISdkSandboxManager binder) {
         mContext = Objects.requireNonNull(context, "context should not be null");
         mService = Objects.requireNonNull(binder, "binder should not be null");
@@ -827,7 +826,7 @@ public final class SdkSandboxManager {
         void onSdkSandboxDied();
     }
 
-    /** @hide */
+    @Hide
     public static @SandboxLatencyInfo.ResultCode int getResultCodeForLoadSdkException(
             LoadSdkException exception) {
         return switch (exception.getLoadSdkErrorCode()) {
@@ -846,7 +845,7 @@ public final class SdkSandboxManager {
         };
     }
 
-    /** @hide */
+    @Hide
     private static class SdkSandboxProcessDeathCallbackProxy
             extends ISdkSandboxProcessDeathCallback.Stub {
         private final Executor mExecutor;
@@ -917,7 +916,7 @@ public final class SdkSandboxManager {
         return mSyncManager.getSharedPreferencesSyncKeys();
     }
 
-    /** @hide */
+    @Hide
     private static class LoadSdkReceiverProxy extends ILoadSdkCallback.Stub {
         private final Executor mExecutor;
         private final OutcomeReceiver<SandboxedSdk, LoadSdkException> mCallback;
@@ -962,7 +961,7 @@ public final class SdkSandboxManager {
         }
     }
 
-    /** @hide */
+    @Hide
     private static class RequestSurfacePackageReceiverProxy
             extends IRequestSurfacePackageCallback.Stub {
         private final Executor mExecutor;
@@ -1019,9 +1018,8 @@ public final class SdkSandboxManager {
 
     /**
      * Return the AdServicesManager
-     *
-     * @hide
      */
+    @Hide
     public IBinder getAdServicesManager() {
         try {
             return mService.getAdServicesManager();

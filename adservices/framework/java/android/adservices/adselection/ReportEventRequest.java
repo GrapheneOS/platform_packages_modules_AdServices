@@ -20,6 +20,7 @@ import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTI
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID_MESSAGE;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -60,7 +61,7 @@ public class ReportEventRequest {
     private static final String INVALID_REPORTING_DESTINATIONS_MESSAGE =
             "Invalid reporting destinations bitfield!";
 
-    /** @hide */
+    @Hide
     public static final long REPORT_EVENT_MAX_INTERACTION_DATA_SIZE_B = 64 * 1024; // 64 KB
 
     private static final String EVENT_DATA_SIZE_MAX_EXCEEDED =
@@ -167,7 +168,7 @@ public class ReportEventRequest {
         return mReportingDestinations;
     }
 
-    /** @hide */
+    @Hide
     @IntDef(
             flag = true,
             prefix = {"FLAG_REPORTING_DESTINATION"},

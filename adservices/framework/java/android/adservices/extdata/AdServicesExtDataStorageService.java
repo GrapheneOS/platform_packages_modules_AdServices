@@ -17,6 +17,7 @@
 package android.adservices.extdata;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -42,11 +43,11 @@ import java.util.Objects;
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADEXT_DATA_SERVICE_APIS_ENABLED)
 public abstract class AdServicesExtDataStorageService extends Service {
+
     /**
      * Supported data field IDs.
-     *
-     * @hide
      */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(
             prefix = "FIELD_",

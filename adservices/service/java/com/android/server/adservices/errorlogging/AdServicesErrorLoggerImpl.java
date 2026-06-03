@@ -16,6 +16,8 @@
 
 package com.android.server.adservices.errorlogging;
 
+import android.annotation.Hide;
+
 import com.android.adservices.shared.errorlogging.AbstractAdServicesErrorLogger;
 import com.android.adservices.shared.errorlogging.AdServicesErrorLogger;
 import com.android.adservices.shared.errorlogging.StatsdAdServicesErrorLogger;
@@ -26,9 +28,8 @@ import com.android.server.adservices.FlagsFactory;
 
 /**
  * AdServices System server error logger implementation of {@link AbstractAdServicesErrorLogger}.
- *
- * @hide
  */
+@Hide
 public final class AdServicesErrorLoggerImpl extends AbstractAdServicesErrorLogger {
     private static final AdServicesErrorLogger INSTANCE =
             new AdServicesErrorLoggerImpl(

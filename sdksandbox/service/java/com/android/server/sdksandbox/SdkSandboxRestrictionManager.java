@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -32,9 +33,8 @@ import java.util.List;
 
 /**
  * Class for handling restrictions
- *
- * @hide
  */
+@Hide
 // TODO(b/308607306): Extract restrictions related code from {@link SdkSandboxManagerService} to
 // this class
 class SdkSandboxRestrictionManager {

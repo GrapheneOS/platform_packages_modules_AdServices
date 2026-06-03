@@ -18,6 +18,7 @@ package com.android.adservices.data.adselection;
 
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -36,9 +37,8 @@ import java.util.Set;
 
 /**
  * This POJO represents the AdSelection data in the ad_selection table entity.
- *
- * @hide
  */
+@Hide
 @Entity(
         tableName = "ad_selection",
         indices = {@Index(value = {"bidding_logic_uri"})})

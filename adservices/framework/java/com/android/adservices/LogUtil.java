@@ -16,6 +16,7 @@
 
 package com.android.adservices;
 
+import android.annotation.Hide;
 import android.util.Log;
 
 import com.google.errorprone.annotations.FormatMethod;
@@ -25,9 +26,8 @@ import java.util.Locale;
 
 /**
  * Utility class for logging to logcat with the "AdServices" tag.
- *
- * @hide
  */
+@Hide
 public class LogUtil {
 
     public static final String TAG = "adservices";

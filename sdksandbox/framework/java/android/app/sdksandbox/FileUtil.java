@@ -16,15 +16,16 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
+
 import java.io.File;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Utility class for performing file related operations
- *
- * @hide
  */
+@Hide
 public class FileUtil {
 
     public static final String TAG = "SdkSandboxManager";

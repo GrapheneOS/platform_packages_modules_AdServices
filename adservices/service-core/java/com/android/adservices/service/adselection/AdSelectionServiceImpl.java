@@ -53,6 +53,7 @@ import android.adservices.adselection.UpdateAdCounterHistogramInput;
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.CallerMetadata;
 import android.adservices.common.FledgeErrorResponse;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.os.Build;
@@ -76,9 +77,8 @@ import java.util.Objects;
 
 /**
  * Implementation of {@link AdSelectionService}.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 public class AdSelectionServiceImpl extends AdSelectionService.Stub {
 

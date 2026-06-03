@@ -17,6 +17,7 @@
 package android.adservices.measurement;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -48,18 +49,16 @@ public class DeletionRequest {
 
     /**
      * Deletion modes for matched records.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(value = {DELETION_MODE_ALL, DELETION_MODE_EXCLUDE_INTERNAL_DATA})
     @Retention(RetentionPolicy.SOURCE)
     public @interface DeletionMode {}
 
     /**
      * Matching Behaviors for params.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(value = {MATCH_BEHAVIOR_DELETE, MATCH_BEHAVIOR_PRESERVE})
     @Retention(RetentionPolicy.SOURCE)
     public @interface MatchBehavior {}

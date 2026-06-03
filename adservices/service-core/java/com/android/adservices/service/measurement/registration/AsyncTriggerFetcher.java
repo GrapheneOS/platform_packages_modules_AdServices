@@ -19,6 +19,7 @@ import static com.android.adservices.service.measurement.registration.AsyncFetch
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__ENROLLMENT_INVALID;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__MEASUREMENT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.net.Uri;
@@ -73,9 +74,8 @@ import java.util.UUID;
 
 /**
  * Download and decode Trigger registration.
- *
- * @hide
  */
+@Hide
 public class AsyncTriggerFetcher {
 
     private final MeasurementHttpClient mNetworkConnection;

@@ -22,6 +22,7 @@ import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.ComponentAdData;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -56,10 +57,11 @@ import java.util.concurrent.Executor;
 @Deprecated
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class CustomAudience implements Parcelable {
-    /** @hide */
+
+    @Hide
     public static final int FLAG_AUCTION_SERVER_REQUEST_DEFAULT = 0;
 
-    /** @hide */
+    @Hide
     public static final double PRIORITY_DEFAULT = 0.0;
 
     /**
@@ -81,7 +83,7 @@ public final class CustomAudience implements Parcelable {
     @AuctionServerRequestFlag private final int mAuctionServerRequestFlags;
     private final double mPriority;
 
-    /** @hide */
+    @Hide
     @IntDef(
             flag = true,
             prefix = {"FLAG_AUCTION_SERVER_REQUEST"},
@@ -208,7 +210,7 @@ public final class CustomAudience implements Parcelable {
                 + '}';
     }
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;

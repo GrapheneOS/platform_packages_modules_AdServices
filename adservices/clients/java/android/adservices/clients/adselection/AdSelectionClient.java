@@ -27,6 +27,7 @@ import android.adservices.adselection.ReportEventRequest;
 import android.adservices.adselection.ReportImpressionRequest;
 import android.adservices.adselection.SetAppInstallAdvertisersRequest;
 import android.adservices.adselection.UpdateAdCounterHistogramRequest;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -169,9 +170,8 @@ public class AdSelectionClient {
     /**
      * Invokes {@link AdSelectionManager#updateAdCounterHistogram(UpdateAdCounterHistogramRequest,
      * Executor, OutcomeReceiver)} and returns a {@link ListenableFuture} for the resulting call.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public ListenableFuture<Void> updateAdCounterHistogram(
             @NonNull UpdateAdCounterHistogramRequest request) {

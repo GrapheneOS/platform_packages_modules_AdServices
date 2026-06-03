@@ -16,6 +16,7 @@
 
 package android.app.adservices.topics;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -24,9 +25,8 @@ import java.util.Objects;
 
 /**
  * Represents a Topic.
- *
- * @hide
  */
+@Hide
 public final class TopicParcel implements Parcelable {
     private final long mTaxonomyVersion;
     private final long mModelVersion;

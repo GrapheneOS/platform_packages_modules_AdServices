@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.adservices.adid.AdId;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.Parcel;
@@ -63,7 +64,7 @@ public final class UpdateAdIdRequest implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         Objects.requireNonNull(out);

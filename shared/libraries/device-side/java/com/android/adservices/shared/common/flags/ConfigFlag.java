@@ -18,15 +18,16 @@ package com.android.adservices.shared.common.flags;
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
+import android.annotation.Hide;
+
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
 /**
  * Annotation used to indicate a constant defines the default value of a flag used for configuration
  * purposes.
- *
- * @hide
  */
+@Hide
 @Retention(SOURCE)
 @Target({FIELD})
 public @interface ConfigFlag {}

@@ -23,6 +23,7 @@ import static android.adservices.common.FrequencyCapFilters.AD_EVENT_TYPE_WIN;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.FrequencyCapFilters;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.OutcomeReceiver;
 
@@ -48,19 +49,20 @@ import java.util.concurrent.Executor;
 @Deprecated
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public class UpdateAdCounterHistogramRequest {
-    /** @hide */
+
+    @Hide
     public static final String UNSET_AD_EVENT_TYPE_MESSAGE = "Ad event type must be set";
 
-    /** @hide */
+    @Hide
     public static final String DISALLOW_AD_EVENT_TYPE_WIN_MESSAGE =
             "Win event types cannot be manually updated";
 
-    /** @hide */
+    @Hide
     public static final String INVALID_AD_EVENT_TYPE_MESSAGE =
             "Ad event type must be one of AD_EVENT_TYPE_IMPRESSION, AD_EVENT_TYPE_VIEW, or"
                     + " AD_EVENT_TYPE_CLICK";
 
-    /** @hide */
+    @Hide
     public static final String UNSET_CALLER_ADTECH_MESSAGE = "Caller ad tech must not be null";
 
     private final long mAdSelectionId;

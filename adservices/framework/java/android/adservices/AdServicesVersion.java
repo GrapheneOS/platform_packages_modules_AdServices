@@ -16,6 +16,7 @@
 
 package android.adservices;
 
+import android.annotation.Hide;
 import android.annotation.SuppressLint;
 
 /**
@@ -25,9 +26,7 @@ import android.annotation.SuppressLint;
  */
 public class AdServicesVersion {
 
-    /**
-     * @hide
-     */
+    @Hide
     public AdServicesVersion() {}
 
     /**

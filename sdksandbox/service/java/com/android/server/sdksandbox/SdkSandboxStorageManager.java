@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.sdksandbox.LogUtil;
@@ -57,9 +58,8 @@ import java.util.UUID;
 
 /**
  * Helper class to handle all logics related to sdk data
- *
- * @hide
  */
+@Hide
 public class SdkSandboxStorageManager {
     private static final String TAG = "SdkSandboxManager";
 
@@ -538,9 +538,8 @@ public class SdkSandboxStorageManager {
      *
      * <p>This class helps in organizing the sdk-subdirectories in groups so that they are easier to
      * process.
-     *
-     * @hide
      */
+    @Hide
     public static class SubDirectories {
 
         public static final String SHARED_DIR = "shared";
@@ -810,9 +809,8 @@ public class SdkSandboxStorageManager {
      *
      * <p>Every sdk sub-directory has two data directories. One is credentially encrypted storage
      * and another is device encrypted.
-     *
-     * @hide
      */
+    @Hide
     public static class StorageDirInfo {
         @Nullable final String mCeData;
         @Nullable final String mDeData;

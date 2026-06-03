@@ -24,6 +24,7 @@ import static android.adservices.common.AdServicesCommonManager.validateModule;
 import static android.adservices.common.AdServicesCommonManager.validateModuleState;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.Parcel;
@@ -78,7 +79,7 @@ public final class UpdateAdServicesModuleStatesParams implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         Objects.requireNonNull(out);
@@ -101,9 +102,8 @@ public final class UpdateAdServicesModuleStatesParams implements Parcelable {
     /**
      * Returns the Adservices module state map associated with this result. Keys represent modules
      * and values represent module states.
-     *
-     * @hide
      */
+    @Hide
     public SparseIntArray getModuleStates() {
         return mAdServicesModuleStates;
     }

@@ -21,6 +21,7 @@ import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTI
 
 import android.adservices.common.AdTechIdentifier;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -35,13 +36,12 @@ import java.util.Objects;
 
 /**
  * Represents input params to the PersistAdSelectionResult API.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class PersistAdSelectionResultInput implements Parcelable {
     private final long mAdSelectionId;
@@ -158,13 +158,12 @@ public final class PersistAdSelectionResultInput implements Parcelable {
 
     /**
      * Builder for {@link PersistAdSelectionResultInput} objects.
-     *
-     * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
      *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop
      *     using them, as calls will be rejected in future Android releases. Please refer to
      *     official Privacy Sandbox documentation for deprecation and roadmap details:
      *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         private long mAdSelectionId;

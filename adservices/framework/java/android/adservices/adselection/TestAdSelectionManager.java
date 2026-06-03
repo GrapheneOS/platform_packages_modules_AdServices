@@ -23,6 +23,7 @@ import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_
 import android.adservices.common.FledgeErrorResponse;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.os.Build;
@@ -385,8 +386,8 @@ public class TestAdSelectionManager {
      * an {@link Exception} which indicates the error.
      *
      * @throws IllegalStateException if this API is not enabled for the caller
-     * @hide
      */
+    @Hide
     // TODO(b/265204820): Unhide for frequency cap dev override API review
     @RequiresPermission(
             anyOf = {
@@ -448,8 +449,8 @@ public class TestAdSelectionManager {
      * an {@link Exception} which indicates the error.
      *
      * @throws IllegalStateException if this API is not enabled for the caller
-     * @hide
      */
+    @Hide
     // TODO(b/265204820): Unhide for frequency cap dev override API review
     @RequiresPermission(
             anyOf = {
@@ -508,8 +509,8 @@ public class TestAdSelectionManager {
      * an {@link Exception} which indicates the error.
      *
      * @throws IllegalStateException if this API is not enabled for the caller
-     * @hide
      */
+    @Hide
     // TODO(b/265204820): Unhide for frequency cap dev override API review
     @RequiresPermission(
             anyOf = {

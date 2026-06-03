@@ -16,6 +16,7 @@
 
 package android.adservices.cobalt;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
@@ -31,11 +32,11 @@ import java.util.Objects;
  */
 @SystemApi
 public final class EncryptedCobaltEnvelopeParams implements Parcelable {
+
     /**
      * Whether data is from a development or production device.
-     *
-     * @hide
      */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         ENVIRONMENT_DEV,

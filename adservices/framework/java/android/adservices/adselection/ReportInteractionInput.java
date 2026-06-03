@@ -20,6 +20,7 @@ import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTI
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID_MESSAGE;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -34,13 +35,12 @@ import java.util.Objects;
 
 /**
  * Input object wrapping the required arguments needed to report an interaction.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class ReportInteractionInput implements Parcelable {
 
@@ -203,13 +203,12 @@ public final class ReportInteractionInput implements Parcelable {
 
     /**
      * Builder for {@link ReportInteractionInput} objects.
-     *
-     * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
      *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop
      *     using them, as calls will be rejected in future Android releases. Please refer to
      *     official Privacy Sandbox documentation for deprecation and roadmap details:
      *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         private long mAdSelectionId = UNSET_AD_SELECTION_ID;

@@ -24,6 +24,7 @@ import android.adservices.common.CallerMetadata;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.annotation.TestApi;
@@ -70,9 +71,8 @@ public final class TopicsManager {
     /**
      * Constant that represents the service name for {@link TopicsManager} to be used in {@link
      * android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String TOPICS_SERVICE = "topics_service";
 
     // When an app calls the Topics API directly, it sets the SDK name to empty string.
@@ -103,9 +103,8 @@ public final class TopicsManager {
 
     /**
      * Create TopicsManager
-     *
-     * @hide
      */
+    @Hide
     public TopicsManager(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             throw new ServiceUnavailableException(SERVICE_UNAVAILABLE_ERROR_MESSAGE);
@@ -121,10 +120,9 @@ public final class TopicsManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public TopicsManager initialize(Context context) {
         mContext = context;
         mServiceBinder =

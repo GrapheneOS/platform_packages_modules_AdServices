@@ -19,6 +19,7 @@ package com.android.adservices.service.topics;
 import static com.android.adservices.ResultCode.RESULT_OK;
 
 import android.adservices.topics.GetTopicsResult;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.WorkerThread;
 import android.content.Context;
@@ -52,9 +53,8 @@ import javax.annotation.concurrent.ThreadSafe;
  * Worker class to handle Topics API Implementation.
  *
  * <p>This class is thread safe.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 @ThreadSafe
 @WorkerThread

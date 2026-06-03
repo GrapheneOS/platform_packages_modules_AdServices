@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Objects;
 
 // TODO(b/239403323): Add unit tests for this class.
+
 /**
  * Class to encapsulate change in {@link SharedPreferences}.
  *
@@ -41,9 +43,8 @@ import java.util.Objects;
  * <p>The data associated with the keys are sent as a {@link Bundle} which can be retrieved using
  * {@link #getData()}. If a key is present in list returned in {@link #getKeysInUpdate} but missing
  * in the {@link Bundle}, then that key has been removed in the update.
- *
- * @hide
  */
+@Hide
 public final class SharedPreferencesUpdate implements Parcelable {
 
     private final ArrayList<SharedPreferencesKey> mKeysToSync;

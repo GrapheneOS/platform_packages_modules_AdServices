@@ -16,15 +16,16 @@
 
 package com.android.server.adservices.data.topics;
 
+import android.annotation.Hide;
+
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.util.List;
 
 /**
  * Container class for Topics API table definitions and constants.
- *
- * @hide
  */
+@Hide
 public final class TopicsTables {
     /**
      * A dummy model version which is used where the real model version is not needed, for example

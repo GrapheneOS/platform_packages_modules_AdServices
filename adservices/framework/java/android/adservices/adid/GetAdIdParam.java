@@ -18,6 +18,7 @@ package android.adservices.adid;
 
 import static android.adservices.adid.AdIdManager.EMPTY_SDK;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -25,9 +26,8 @@ import android.os.Parcelable;
 
 /**
  * Represent input params to the getAdId API.
- *
- * @hide
  */
+@Hide
 public final class GetAdIdParam implements Parcelable {
     private final String mSdkPackageName;
     private final String mAppPackageName;

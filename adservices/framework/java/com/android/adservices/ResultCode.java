@@ -17,13 +17,13 @@
 package com.android.adservices;
 
 import android.adservices.common.AdServicesStatusUtils;
+import android.annotation.Hide;
 
 /**
  * Result Code for log call result.
- *
- * @hide
  * @deprecated use {@link AdServicesStatusUtils} instead.
  */
+@Hide
 public class ResultCode {
     /** Result code for success */
     public static final int RESULT_OK = 0;

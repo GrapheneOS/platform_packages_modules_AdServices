@@ -17,6 +17,7 @@ package com.android.adservices.service.measurement.registration;
 
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_MEASUREMENT_REGISTRATIONS;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -55,9 +56,8 @@ import java.util.regex.Pattern;
 
 /**
  * Common handling for Response Based Registration
- *
- * @hide
  */
+@Hide
 public class FetcherUtil {
     static final Pattern HEX_PATTERN = Pattern.compile("\\p{XDigit}+");
     static final String DEFAULT_HEX_STRING = "0x0";

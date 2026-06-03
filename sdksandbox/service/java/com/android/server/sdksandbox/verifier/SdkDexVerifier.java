@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox.verifier;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -49,9 +50,8 @@ import java.util.Map;
 /**
  * Verifies the SDK being installed against the APIs allowlist. Verification runs on DEX files of
  * the SDK package.
- *
- * @hide
  */
+@Hide
 public class SdkDexVerifier {
 
     private final Object mPlatformApiAllowlistsLock = new Object();

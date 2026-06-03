@@ -27,6 +27,7 @@ import static android.adservices.common.AndroidRCommonUtil.invokeCallbackOnError
 import android.adservices.adid.AdId;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
@@ -66,7 +67,8 @@ import java.util.concurrent.Executor;
  */
 @SystemApi
 public class AdServicesCommonManager {
-    /** @hide */
+
+    @Hide
     public static final String AD_SERVICES_COMMON_SERVICE = "ad_services_common_service";
 
     private final Context mContext;
@@ -89,9 +91,8 @@ public class AdServicesCommonManager {
 
     /**
      * Result codes that are common across various APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(value = {NOTIFICATION_NONE, NOTIFICATION_ONGOING, NOTIFICATION_REGULAR})
     @Retention(RetentionPolicy.SOURCE)
     public @interface NotificationType {}
@@ -110,9 +111,8 @@ public class AdServicesCommonManager {
 
     /**
      * Result codes that are common across various modules.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = {""},
             value = {USER_CHOICE_UNKNOWN, USER_CHOICE_OPTED_IN, USER_CHOICE_OPTED_OUT})
@@ -133,9 +133,8 @@ public class AdServicesCommonManager {
 
     /**
      * Result codes that are common across various modules.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = {""},
             value = {MODULE_STATE_UNKNOWN, MODULE_STATE_ENABLED, MODULE_STATE_DISABLED})
@@ -168,9 +167,8 @@ public class AdServicesCommonManager {
 
     /**
      * ModuleCode IntDef.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             value = {
                 MODULE_MEASUREMENT,
@@ -187,8 +185,8 @@ public class AdServicesCommonManager {
      * Returns {@code module} or throws an {@link IllegalArgumentException} if it's invalid.
      *
      * @param module module to validate
-     * @hide
      */
+    @Hide
     @Module
     public static int validateModule(@Module int module) {
         return switch (module) {
@@ -207,8 +205,8 @@ public class AdServicesCommonManager {
      * Returns {@code moduleState} or throws an {@link IllegalArgumentException} if it's invalid.
      *
      * @param moduleState module state to validate
-     * @hide
      */
+    @Hide
     @ModuleState
     public static int validateModuleState(@ModuleState int moduleState) {
         return switch (moduleState) {
@@ -219,9 +217,8 @@ public class AdServicesCommonManager {
 
     /**
      * Result codes that are common across various APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(value = {ADS_PERSONALZATION_ENABLED, ADS_PERSONALZATION_DISABLED})
     @Retention(RetentionPolicy.SOURCE)
     public @interface AdsPersonalizationStatus {}
@@ -236,9 +233,8 @@ public class AdServicesCommonManager {
 
     /**
      * Create AdServicesCommonManager.
-     *
-     * @hide
      */
+    @Hide
     public AdServicesCommonManager(@NonNull Context context) {
         mContext = context;
         mAdServicesCommonServiceBinder =

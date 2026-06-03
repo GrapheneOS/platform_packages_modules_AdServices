@@ -18,6 +18,7 @@ package android.adservices.customaudience;
 
 import android.adservices.common.AdSelectionSignals;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -35,13 +36,12 @@ import java.util.Objects;
  * CustomAudience}.
  *
  * <p>Refer to {@link FetchAndJoinCustomAudienceRequest} for more information about the parameters.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.customaudience, are
  *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
  *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
  *     Sandbox documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class FetchAndJoinCustomAudienceInput implements Parcelable {
     @NonNull private final Uri mFetchUri;
@@ -238,13 +238,12 @@ public final class FetchAndJoinCustomAudienceInput implements Parcelable {
 
     /**
      * Builder for {@link FetchAndJoinCustomAudienceInput} objects.
-     *
-     * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.customaudience,
      *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop
      *     using them, as calls will be rejected in future Android releases. Please refer to
      *     official Privacy Sandbox documentation for deprecation and roadmap details:
      *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
     @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         @NonNull private Uri mFetchUri;

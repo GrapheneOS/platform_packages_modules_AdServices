@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -146,8 +147,8 @@ public final class AdSelectionSignals implements Parcelable {
      * @param validate Construction-time validation is run on the string if and only if this is
      *     true.
      * @return An AdSelectionSignals object wrapping the given String.
-     * @hide
      */
+    @Hide
     @NonNull
     public static AdSelectionSignals fromString(@NonNull String source, boolean validate) {
         return new AdSelectionSignals(source, validate);
@@ -155,16 +156,16 @@ public final class AdSelectionSignals implements Parcelable {
 
     /**
      * @return the signal's String form data size in bytes.
-     * @hide
      */
+    @Hide
     public int getSizeInBytes() {
         return this.mSignals.getBytes(StandardCharsets.UTF_8).length;
     }
 
     /**
      * @return whether the signal contains an "adCost" JSON field.
-     * @hide
      */
+    @Hide
     public boolean containsAdCost() {
         try {
             JSONObject json = new JSONObject(mSignals);
@@ -176,8 +177,8 @@ public final class AdSelectionSignals implements Parcelable {
 
     /**
      * @return whether the signal contains an "dataVersion" JSON field.
-     * @hide
      */
+    @Hide
     public boolean containsDataVersion() {
         try {
             JSONObject json = new JSONObject(mSignals);

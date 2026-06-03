@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -31,13 +32,12 @@ import java.util.Objects;
 /**
  * Represents the user's choice for the modules in AdServices. Can be unknown, opted-in, or
  * opted-out.
- *
- * @hide The Rubidium (Rb) Relevance APIs, including those in android.adservices.common, are being
  *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
  *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
  *     documentation for deprecation and roadmap details:
  *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
 @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class AdServicesModuleUserChoice implements Parcelable {
 
@@ -52,9 +52,8 @@ public final class AdServicesModuleUserChoice implements Parcelable {
 
     /**
      * Result codes that are common across various modules.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = {""},
             value = {USER_CHOICE_UNKNOWN, USER_CHOICE_OPTED_IN, USER_CHOICE_OPTED_OUT})

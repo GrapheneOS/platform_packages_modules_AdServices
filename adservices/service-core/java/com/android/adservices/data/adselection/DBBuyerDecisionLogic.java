@@ -16,6 +16,7 @@
 
 package com.android.adservices.data.adselection;
 
+import android.annotation.Hide;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -28,9 +29,8 @@ import java.util.Objects;
 
 /**
  * This POJO represents the BuyerDecisionLogic in the buyer_decision_logic table.
- *
- * @hide
  */
+@Hide
 @Entity(tableName = "buyer_decision_logic")
 public final class DBBuyerDecisionLogic {
     @ColumnInfo(name = "bidding_logic_uri")

@@ -16,12 +16,13 @@
 
 package com.android.server.adservices;
 
+import android.annotation.Hide;
+
 /**
  * AdServices System Service Feature Flags interface. This Flags interface hold the default values
  * of AdServices System Service Flags.
- *
- * @hide
  */
+@Hide
 public interface Flags {
     /**
      * Whether to enable the AdServices System Service. By default, the AdServices System Service is
