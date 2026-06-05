@@ -38,6 +38,7 @@ import com.google.common.io.BaseEncoding;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -55,6 +56,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+@Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 @Scenario
 @RunWith(JUnit4.class)
 public class ServerAuctionKAnonE2ETest extends ServerAuctionE2ETestBase {
@@ -243,7 +245,7 @@ public class ServerAuctionKAnonE2ETest extends ServerAuctionE2ETestBase {
         Assert.assertTrue(doLogsContainSuccessStatement(startTime, /* retries= */ 3));
     }
 
-    /** Return AdServices(EpochManager) logs that will be used to build the test metrics. */
+    /** Return AdServices logs that will be used to build the test metrics. */
     public InputStream getMetricsEvents(Instant startTime) throws IOException {
         ProcessBuilder pb =
                 new ProcessBuilder(

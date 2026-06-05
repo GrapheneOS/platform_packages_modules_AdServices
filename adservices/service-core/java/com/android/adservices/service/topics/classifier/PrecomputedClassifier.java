@@ -27,18 +27,17 @@ import com.android.adservices.service.stats.EpochComputationClassifierStats;
 import com.android.adservices.service.stats.EpochComputationClassifierStats.ClassifierType;
 import com.android.adservices.service.stats.EpochComputationClassifierStats.OnDeviceClassifierStatus;
 import com.android.adservices.service.stats.EpochComputationClassifierStats.PrecomputedClassifierStatus;
-import com.android.adservices.service.topics.CacheManager;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.Ints;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import javax.annotation.concurrent.NotThreadSafe;
 
@@ -63,7 +62,6 @@ public class PrecomputedClassifier implements Classifier {
     private static final String BUILD_ID_FIELD = "build_id";
 
     private final ModelManager mModelManager;
-    private final CacheManager mCacheManager;
 
     // Used to mark whether the assets are loaded
     private boolean mLoaded;
@@ -78,10 +76,8 @@ public class PrecomputedClassifier implements Classifier {
 
     PrecomputedClassifier(
             @NonNull ModelManager modelManager,
-            @NonNull CacheManager cacheManager,
             @NonNull AdServicesLogger logger) {
         mModelManager = modelManager;
-        mCacheManager = cacheManager;
         mLoaded = false;
         mLogger = logger;
     }
@@ -185,10 +181,7 @@ public class PrecomputedClassifier implements Classifier {
         mAppTopics = mModelManager.retrieveAppClassificationTopics();
 
         // Load blocked topic IDs.
-        mBlockedTopicIds =
-                mCacheManager.getTopicsWithRevokedConsent().stream()
-                        .map(Topic::getTopic)
-                        .collect(Collectors.toList());
+        mBlockedTopicIds = Collections.emptyList();
 
         // Load classifier assets metadata.
         ImmutableMap<String, ImmutableMap<String, String>> classifierAssetsMetadata =

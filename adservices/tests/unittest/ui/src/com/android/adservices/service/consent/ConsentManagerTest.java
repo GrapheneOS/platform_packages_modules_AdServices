@@ -75,7 +75,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_IMMEDIATE
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_REPORTING_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_VERBOSE_DEBUG_REPORTING_FALLBACK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.PERIODIC_SIGNALS_ENCODING_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.any;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.anyBoolean;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.anyInt;
@@ -141,7 +140,6 @@ import com.android.adservices.data.enrollment.EnrollmentDao;
 import com.android.adservices.data.signals.EncodedPayloadDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.topics.Topic;
-import com.android.adservices.data.topics.TopicsTables;
 import com.android.adservices.download.MddJob;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
@@ -171,11 +169,6 @@ import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.AppUpdateManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
-import com.android.adservices.service.topics.CacheManager;
-import com.android.adservices.service.topics.EpochJob;
-import com.android.adservices.service.topics.EpochManager;
 import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.service.ui.data.UxStatesDao;
 import com.android.adservices.service.ui.enrollment.collection.PrivacySandboxEnrollmentChannelCollection;
@@ -204,7 +197,6 @@ import org.mockito.verification.VerificationMode;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -225,7 +217,6 @@ import java.util.stream.Collectors;
 @SpyStatic(DeleteExpiredJobService.class)
 @SpyStatic(DeleteUninstalledJobService.class)
 @SpyStatic(DeviceRegionProvider.class)
-@SpyStatic(EpochJob.class)
 @SpyStatic(EventFallbackReportingJobService.class)
 @SpyStatic(EventReportingJobService.class)
 @SpyStatic(DebugReportingFallbackJobService.class)
@@ -263,10 +254,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
     @Mock private FrequencyCapDao mFrequencyCapDaoMock;
     @Mock private EncodedPayloadDao mEncodedPayloadDaoMock;
     @Mock private UiStatsLogger mUiStatsLoggerMock;
-    @Mock private AppUpdateManager mAppUpdateManagerMock;
-    @Mock private CacheManager mCacheManagerMock;
-    @Mock private BlockedTopicsManager mBlockedTopicsManagerMock;
-    @Mock private EpochManager mMockEpochManager;
     @Mock private JobScheduler mJobSchedulerMock;
     @Mock private IAdServicesManager mMockIAdServicesManager;
     @Mock private AppSearchConsentManager mAppSearchConsentManagerMock;
@@ -321,7 +308,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
         doReturn(true).when(mMockFlags).getFledgeScheduleCustomAudienceUpdateEnabled();
 
         doReturn(mAdServicesLoggerImplMock).when(AdServicesLoggerImpl::getInstance);
-        doNothing().when(EpochJob::schedule);
         doReturn(true)
                 .when(() -> MaintenanceJobService.scheduleIfNeeded(any(Context.class), eq(false)));
         doNothing().when(MddJob::scheduleAllMddJobs);
@@ -352,7 +338,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
         doNothing()
                 .when(() -> DebugReportingFallbackJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing().when(() -> AttributionJobService.scheduleIfNeeded(any(), anyBoolean()));
-        doNothing().when(EpochJob::schedule);
         doNothing().when(MddJob::scheduleAllMddJobs);
         doNothing().when(() -> EventReportingJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing()
@@ -666,7 +651,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
         mConsentManager.enable(mSpyContext);
 
         verify(() -> BackgroundJobsManager.scheduleAllBackgroundJobs(any(Context.class)));
-        verify(EpochJob::schedule);
         verify(MddJob::scheduleAllMddJobs, times(3));
         verify(
                 () -> EncryptionKeyJobService.scheduleIfNeeded(any(Context.class), eq(false)),
@@ -720,7 +704,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
         mConsentManager.enable(mSpyContext);
 
         verify(() -> BackgroundJobsManager.scheduleAllBackgroundJobs(any(Context.class)));
-        verify(EpochJob::schedule, never());
         verify(
                 () -> MaintenanceJobService.scheduleIfNeeded(any(Context.class), eq(false)),
                 never());
@@ -789,7 +772,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
         verify(() -> UiStatsLogger.logOptOutSelected());
 
         verify(mJobSchedulerMock).cancel(MAINTENANCE_JOB.getJobId());
-        verify(mJobSchedulerMock).cancel(TOPICS_EPOCH_JOB.getJobId());
         verify(mJobSchedulerMock).cancel(MEASUREMENT_EVENT_MAIN_REPORTING_JOB.getJobId());
         verify(mJobSchedulerMock).cancel(MEASUREMENT_DELETE_EXPIRED_JOB.getJobId());
         verify(mJobSchedulerMock).cancel(MEASUREMENT_DELETE_UNINSTALLED_JOB.getJobId());
@@ -3067,56 +3049,6 @@ public final class ConsentManagerTest extends AdServicesExtendedMockitoTestCase 
                         .setRegion(2)
                         .build();
         Mockito.verify(mStatsdAdServicesLoggerMock).logConsentMigrationStats(consentMigrationStats);
-    }
-
-    @Test
-    public void testTopicsProxyCalls() {
-        Topic topic = Topic.create(1, 1, 1);
-        ArrayList<String> tablesToBlock = new ArrayList<>();
-        tablesToBlock.add(TopicsTables.BlockedTopicsContract.TABLE);
-
-        TopicsWorker topicsWorker =
-                spy(
-                        new TopicsWorker(
-                                mMockEpochManager,
-                                mCacheManagerMock,
-                                mBlockedTopicsManagerMock,
-                                mAppUpdateManagerMock,
-                                mMockFlags));
-        doReturn(topicsWorker).when(mTopicsWorksSupplierMock).get();
-
-        ConsentManager consentManager =
-                new ConsentManager(
-                        mTopicsWorksSupplierMock,
-                        mAppConsentDaoSupplierMock,
-                        mEnrollmentDaoSupplierMock,
-                        mMeasurementImplSupplierMock,
-                        mCustomAudienceDaoMock,
-                        mAppInstallDaoMock,
-                        mProtectedSignalsDaoMock,
-                        mFrequencyCapDaoMock,
-                        mEncodedPayloadDaoMock,
-                        mAdServicesManager,
-                        mConsentDatastore,
-                        mAppSearchConsentManagerMock,
-                        mUserProfileIdManagerMock,
-                        mUxStatesDaoMock,
-                        mMockFlags,
-                        mFakeDebugFlags,
-                        Flags.PPAPI_ONLY,
-                        true);
-        doNothing().when(mBlockedTopicsManagerMock).blockTopic(any());
-        doNothing().when(mBlockedTopicsManagerMock).unblockTopic(any());
-        // The actual usage is to invoke clearAllTopicsData() from TopicsWorker
-        doNothing().when(topicsWorker).clearAllTopicsData(any());
-
-        consentManager.revokeConsentForTopic(topic);
-        consentManager.restoreConsentForTopic(topic);
-        consentManager.resetTopics();
-
-        verify(mBlockedTopicsManagerMock).blockTopic(topic);
-        verify(mBlockedTopicsManagerMock).unblockTopic(topic);
-        verify(topicsWorker).clearAllTopicsData(tablesToBlock);
     }
 
     @Test

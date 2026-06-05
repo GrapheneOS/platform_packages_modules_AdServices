@@ -111,7 +111,6 @@ public final class MddJobServiceTest extends AdServicesJobServiceTestCase {
 
     @Before
     public void setup() {
-        // Mock JobScheduler invocation in EpochJobService
         assertThat(JOB_SCHEDULER).isNotNull();
         assertWithMessage("Job already scheduled before setup!")
                 .that(JOB_SCHEDULER.getPendingJob(MDD_WIFI_CHARGING_PERIODIC_TASK_JOB_ID))

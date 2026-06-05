@@ -24,7 +24,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MDD_CHARGING_PERIODIC
 import static com.android.adservices.spe.AdServicesJobInfo.MDD_MAINTENANCE_PERIODIC_TASK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MDD_WIFI_CHARGING_PERIODIC_TASK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_ASYNC_REGISTRATION_FALLBACK_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -236,7 +235,6 @@ public final class AdServicesJobServiceTest extends AdServicesExtendedMockitoTes
     @Test
     public void testShouldRescheduleWithLegacyMethod_otherJob() {
         when(mMockFlags.getSpeOnPilotJobsEnabled()).thenReturn(false);
-        when(mMockFlags.getSpeOnEpochJobEnabled()).thenReturn(false);
         when(mMockFlags.getSpeOnBackgroundFetchJobEnabled()).thenReturn(false);
         when(mMockFlags.getSpeOnAsyncRegistrationFallbackJobEnabled()).thenReturn(false);
 
@@ -247,13 +245,6 @@ public final class AdServicesJobServiceTest extends AdServicesExtendedMockitoTes
     }
 
     private void testShouldRescheduleWithLegacyMethod_secondBatch(boolean isSpeEnabled) {
-        when(mMockFlags.getSpeOnEpochJobEnabled()).thenReturn(isSpeEnabled);
-
-        expect.that(
-                        mSpyAdServicesJobService.shouldRescheduleWithLegacyMethod(
-                                TOPICS_EPOCH_JOB.getJobId()))
-                .isEqualTo(!isSpeEnabled);
-
         when(mMockFlags.getSpeOnBackgroundFetchJobEnabled()).thenReturn(isSpeEnabled);
 
         expect.that(

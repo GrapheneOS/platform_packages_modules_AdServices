@@ -58,10 +58,7 @@ public class TopicsScheduleEpochJobSettingReportedStatsLogger {
                 FlagsFactory.getFlags());
     }
 
-    /**
-     * Logs {@link TopicsScheduleEpochJobSettingReportedStats} in
-     * {@code EpochJobService.scheduleIfNeeded()}.
-     */
+    /** Logs {@link TopicsScheduleEpochJobSettingReportedStats} in scheduleIfNeeded(). */
     @SuppressWarnings("FutureReturnValueIgnored") // TODO(b/331285831): fix this
     public void logScheduleIfNeeded() {
         if (!mTopicsEpochJobBatteryConstraintLoggingEnabled) {
@@ -81,8 +78,8 @@ public class TopicsScheduleEpochJobSettingReportedStatsLogger {
     }
 
     /**
-     * Logs {@link TopicsScheduleEpochJobSettingReportedStats} when
-     * {@code EpochJobService.rescheduleEpochJob} is skipped because of some reasons.
+     * Logs {@link TopicsScheduleEpochJobSettingReportedStats} when reschedule epoch job is skipped
+     * because of some reasons.
      *
      * @param skipReason The reason of skipping reschedule epoch job.
      */
@@ -102,14 +99,12 @@ public class TopicsScheduleEpochJobSettingReportedStatsLogger {
     }
 
     /**
-     * Sets the previous epoch job configuration when the epoch job is rescheduled successfully in
-     * {@code EpochJobService.rescheduleEpochJob}.
+     * Sets the previous epoch job configuration when the epoch job is rescheduled successfully.
      *
      * @param previousScheduledEpochJobRequireBatteryNotLow The battery not low configuration of
-     *                                                      previous epoch job.
+     *     previous epoch job.
      */
-    public void setPreviousEpochJobStatus(
-            boolean previousScheduledEpochJobRequireBatteryNotLow) {
+    public void setPreviousEpochJobStatus(boolean previousScheduledEpochJobRequireBatteryNotLow) {
         if (!mTopicsEpochJobBatteryConstraintLoggingEnabled) {
             return;
         }

@@ -30,7 +30,6 @@ import com.android.adservices.service.Flags;
 import com.android.adservices.service.Flags.ClassifierType;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
-import com.android.adservices.service.topics.CacheManager;
 import com.android.internal.annotations.VisibleForTesting;
 
 import com.google.common.base.Supplier;
@@ -76,14 +75,12 @@ public class ClassifierManager implements Classifier {
                                                 new OnDeviceClassifier(
                                                         new Random(),
                                                         ModelManager.getInstance(),
-                                                        CacheManager.getInstance(),
                                                         ClassifierInputManager.getInstance(),
                                                         AdServicesLoggerImpl.getInstance())),
                                 Suppliers.memoize(
                                         () ->
                                                 new PrecomputedClassifier(
                                                         ModelManager.getInstance(),
-                                                        CacheManager.getInstance(),
                                                         AdServicesLoggerImpl.getInstance())));
             }
         }

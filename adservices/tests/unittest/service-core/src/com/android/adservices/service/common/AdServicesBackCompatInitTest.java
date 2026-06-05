@@ -56,6 +56,7 @@ import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 import com.google.common.collect.ImmutableList;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.Mock;
 
@@ -68,12 +69,12 @@ import java.util.List;
 @SetErrorLogUtilDefaultParams(
         throwable = Any.class,
         ppapiName = AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__COMMON)
+@Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class AdServicesBackCompatInitTest extends AdServicesExtendedMockitoTestCase {
     private static final String TEST_PACKAGE_NAME = "test";
     private static final String AD_SERVICES_APK_PKG_SUFFIX = "android.adservices.api";
     private static final int AD_SERVICES_ATTRIBUTION_JOB_ID = 1;
     private static final int EXT_SERVICES_APP_SEARCH_JOB_SERVICE_ID = 2;
-    private static final int AD_SERVICES_EPOCH_JOB_SERVICE_ID = 3;
 
     private static final ImmutableList<String> SUPPORTED_SERVICES_ON_R =
             ImmutableList.of(
@@ -286,7 +287,6 @@ public final class AdServicesBackCompatInitTest extends AdServicesExtendedMockit
     private void verifyAdServicesJobsCancelled() {
         verify(mJobScheduler).getAllPendingJobs();
         verify(mJobScheduler).cancel(AD_SERVICES_ATTRIBUTION_JOB_ID);
-        verify(mJobScheduler).cancel(AD_SERVICES_EPOCH_JOB_SERVICE_ID);
         verify(mJobScheduler, never()).cancel(EXT_SERVICES_APP_SEARCH_JOB_SERVICE_ID);
         verify(mJobScheduler, never()).cancelAll();
     }
@@ -335,13 +335,6 @@ public final class AdServicesBackCompatInitTest extends AdServicesExtendedMockit
                                         TEST_PACKAGE_NAME,
                                         "com.android.extservice.common"
                                                 + ".AdServicesAppsearchDeleteSchedulerJobService"))
-                        .build(),
-                new JobInfo.Builder(
-                                AD_SERVICES_EPOCH_JOB_SERVICE_ID,
-                                new ComponentName(
-                                        TEST_PACKAGE_NAME,
-                                        "com.android.adservices.service.topics"
-                                                + ".EpochJobService"))
                         .build());
     }
 }

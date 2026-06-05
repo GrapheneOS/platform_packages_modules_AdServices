@@ -516,7 +516,7 @@ public class AdsRelevanceStatusUtils {
     @Retention(RetentionPolicy.SOURCE)
     public @interface ServerAuctionEncryptionKeySource {}
 
-    /** The status when forcing reschedule Topics API EpochJob. */
+    /** The status when forcing reschedule Topics API job. */
     @IntDef(
             prefix = {"TOPICS_RESCHEDULE_EPOCH_JOB_STATUS_"},
             value = {
@@ -528,7 +528,7 @@ public class AdsRelevanceStatusUtils {
     @Retention(RetentionPolicy.SOURCE)
     public @interface TopicsRescheduleEpochJobStatus {}
 
-    /** The Epoch job setting of the Topics API EpochJob. */
+    /** The job setting of the Topics API job. */
     @IntDef(
             prefix = {"TOPICS_EPOCH_JOB_BATTERY_CONSTRAINT_"},
             value = {

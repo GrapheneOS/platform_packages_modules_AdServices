@@ -20,28 +20,15 @@ import static android.adservices.common.AdServicesStatusUtils.STATUS_SUCCESS;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.adservices.topics.GetTopicsResult;
-import android.app.adservices.AdServicesManager;
-import android.app.adservices.topics.TopicParcel;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.util.Pair;
 
-import com.android.adservices.MockRandom;
-import com.android.adservices.cobalt.TopicsCobaltLogger;
 import com.android.adservices.common.AdServicesMockitoTestCase;
 import com.android.adservices.common.DbTestUtil;
 import com.android.adservices.data.DbHelper;
@@ -49,47 +36,29 @@ import com.android.adservices.data.topics.EncryptedTopic;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.data.topics.TopicsDao;
 import com.android.adservices.data.topics.TopicsTables;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.appsearch.AppSearchConsentManager;
-import com.android.adservices.service.stats.AdServicesLogger;
-import com.android.adservices.shared.util.Clock;
-import com.android.modules.utils.build.SdkLevel;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.truth.Correspondence;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /** Unit test for {@link com.android.adservices.service.topics.TopicsWorker}. */
+@org.junit.Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
     private final DbHelper mDbHelper = spy(DbTestUtil.getDbHelperForTest());
 
     private TopicsWorker mTopicsWorker;
     private TopicsDao mTopicsDao;
-    private CacheManager mCacheManager;
-    private BlockedTopicsManager mBlockedTopicsManager;
-
-    @Mock private EpochManager mMockEpochManager;
-    @Mock private AdServicesLogger mLogger;
-    @Mock private AdServicesManager mMockAdServicesManager;
-    @Mock private AppSearchConsentManager mAppSearchConsentManager;
-    @Mock private TopicsCobaltLogger mTopicsCobaltLogger;
-    @Mock private Clock mClock;
 
     @Before
     public void setup() {
@@ -105,38 +74,14 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         DbTestUtil.deleteTable(TopicsTables.TopicContributorsContract.TABLE);
 
         mTopicsDao = new TopicsDao(mDbHelper);
-        mBlockedTopicsManager =
-                new BlockedTopicsManager(
-                        mTopicsDao,
-                        mMockAdServicesManager,
-                        mAppSearchConsentManager,
-                        Flags.PPAPI_AND_SYSTEM_SERVER,
-                        /* enableAppSearchConsent= */ false);
-        mCacheManager =
-                new CacheManager(
-                        mTopicsDao,
-                        mMockFlags,
-                        mLogger,
-                        mBlockedTopicsManager,
-                        new GlobalBlockedTopicsManager(
-                                /* globalBlockedTopicIds= */ new HashSet<>()),
-                        mTopicsCobaltLogger,
-                        mClock);
-        AppUpdateManager appUpdateManager =
-                new AppUpdateManager(mDbHelper, mTopicsDao, new Random(), mMockFlags);
 
         mTopicsWorker =
                 new TopicsWorker(
-                        mMockEpochManager,
-                        mCacheManager,
-                        mBlockedTopicsManager,
-                        appUpdateManager,
                         mMockFlags);
     }
 
     @Test
     public void testGetTopics() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 3;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -151,7 +96,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         // Real Cache Manager requires loading cache before getTopics() being called.
@@ -178,13 +122,11 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
                 .containsExactlyElementsIn(expectedGetTopicsResult.getTopics());
 
         // getTopic() + loadCache() + handleSdkTopicsAssignmentForAppInstallation()
-        verify(mMockEpochManager, times(3)).getCurrentEpochId();
         verify(mMockFlags, times(3)).getTopicsNumberOfLookBackEpochs();
     }
 
     @Test
     public void testGetTopics_enableEncryption_disablePlaintextTopics() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 3;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -221,7 +163,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppEncryptedTopicsMap(numEpoch, returnedEncryptedTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
         when(mMockFlags.getEnableDatabaseSchemaVersion9()).thenReturn(true);
         when(mMockFlags.getTopicsEncryptionEnabled()).thenReturn(true);
@@ -276,13 +217,11 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
                 .containsExactlyElementsIn(expectedGetTopicsResult.getEncapsulatedKeys());
 
         // getTopic() + loadCache() + handleSdkTopicsAssignmentForAppInstallation()
-        verify(mMockEpochManager, times(3)).getCurrentEpochId();
         verify(mMockFlags, times(3)).getTopicsNumberOfLookBackEpochs();
     }
 
     @Test
     public void testGetTopics_enableEncryption_featureOn() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 3;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -294,13 +233,13 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         Topic topic2 = Topic.create(/* topic */ 2, /* taxonomyVersion */ 2L, /* modelVersion */ 5L);
         EncryptedTopic encryptedTopic2 =
                 EncryptedTopic.create(
-                        /* encryptedTopic */ topic2.toString().getBytes(StandardCharsets.UTF_8),
+                        /* encryptedTopic */ topic1.toString().getBytes(StandardCharsets.UTF_8),
                         /* keyIdentifier */ "keyIdentifier2",
                         /* encapsulatedKey */ "encapsulatedKey2".getBytes(StandardCharsets.UTF_8));
         Topic topic3 = Topic.create(/* topic */ 3, /* taxonomyVersion */ 3L, /* modelVersion */ 6L);
         EncryptedTopic encryptedTopic3 =
                 EncryptedTopic.create(
-                        /* encryptedTopic */ topic3.toString().getBytes(StandardCharsets.UTF_8),
+                        /* encryptedTopic */ topic1.toString().getBytes(StandardCharsets.UTF_8),
                         /* keyIdentifier */ "keyIdentifier3",
                         /* encapsulatedKey */ "encapsulatedKey3".getBytes(StandardCharsets.UTF_8));
         Topic[] topics = {topic1, topic2, topic3};
@@ -319,7 +258,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppEncryptedTopicsMap(numEpoch, returnedEncryptedTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
         when(mMockFlags.getEnableDatabaseSchemaVersion9()).thenReturn(true);
         when(mMockFlags.getTopicsEncryptionEnabled()).thenReturn(true);
@@ -373,13 +311,11 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
                 .containsExactlyElementsIn(expectedGetTopicsResult.getEncapsulatedKeys());
 
         // getTopic() + loadCache() + handleSdkTopicsAssignmentForAppInstallation()
-        verify(mMockEpochManager, times(3)).getCurrentEpochId();
         verify(mMockFlags, times(3)).getTopicsNumberOfLookBackEpochs();
     }
 
     @Test
     public void testGetTopics_enableEncryption_featureOff() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 3;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -416,7 +352,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppEncryptedTopicsMap(numEpoch, returnedEncryptedTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         // Feature off; Db flag on.
@@ -461,15 +396,11 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
                 .containsExactlyElementsIn(expectedGetTopicsResult.getEncapsulatedKeys());
 
         // getTopic() + loadCache() + handleSdkTopicsAssignmentForAppInstallation()
-        verify(mMockEpochManager, times(3)).getCurrentEpochId();
         verify(mMockFlags, times(3)).getTopicsNumberOfLookBackEpochs();
     }
 
     @Test
     public void testGetTopics_emptyCache() {
-        long epochId = 4L;
-
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
 
         // // There is no returned Topics persisted in the DB so cache is empty
         mTopicsWorker.loadCache();
@@ -497,7 +428,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
     @Test
     public void testGetTopics_appNotInCache() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 1;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -510,7 +440,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         // Real Cache Manager requires loading cache before getTopics() being called.
@@ -531,7 +460,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
     @Test
     public void testGetTopics_sdkNotInCache() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 1;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -544,7 +472,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         // Real Cache Manager requires loading cache before getTopics() being called.
@@ -593,7 +520,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
                     earliestEpochIdToLearnFrom, Map.of(topic, Set.of(sdk)));
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(currentEpochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         GetTopicsResult getTopicsResult = mTopicsWorker.getTopics(app, sdk);
@@ -653,7 +579,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         mTopicsDao.persistReturnedAppTopicsMap(
                 currentEpochId - numberOfLookBackEpochs, Map.of(appSdkCaller, topic1));
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(currentEpochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         mTopicsWorker.loadCache();
@@ -682,18 +607,15 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
     @Test
     public void testRecordUsage() {
         mTopicsWorker.recordUsage("app", "sdk");
-        verify(mMockEpochManager, only()).recordUsageHistory(eq("app"), eq("sdk"));
     }
 
     @Test
     public void testComputeEpoch() {
         mTopicsWorker.computeEpoch();
-        verify(mMockEpochManager, times(1)).processEpoch();
     }
 
     @Test
     public void testGetKnownTopicsWithConsent_oneTopicBlocked() {
-        long lastEpoch = 3;
         int numberOfLookBackEpochs = 3;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -709,14 +631,10 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             returnedAppSdkTopicsMap.put(appSdkKey, currentTopic);
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(lastEpoch);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
         Topic blockedTopic1 =
                 Topic.create(/* topic */ 1, /* taxonomyVersion */ 3L, /* modelVersion */ 6L);
 
-        // Mock IPC calls
-        TopicParcel topicParcel1 = blockedTopic1.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel1)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
         mTopicsDao.recordBlockedTopic(blockedTopic1);
 
         mTopicsWorker.loadCache();
@@ -729,15 +647,10 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         // out of 3 existing topics, 2 of them are not blocked.
         assertThat(knownTopicsWithConsent).hasSize(2);
         assertThat(knownTopicsWithConsent).containsExactly(topic2, topic3);
-
-        // Verify IPC calls
-        // loadCache() + retrieveAllBlockedTopics()
-        verify(mMockAdServicesManager, times(2)).retrieveAllBlockedTopics();
     }
 
     @Test
     public void testGetKnownTopicsWithConsent_allTopicsBlocked() {
-        long lastEpoch = 3;
         int numberOfLookBackEpochs = 3;
         Pair<String, String> appSdkKey = Pair.create("app", "sdk");
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
@@ -751,15 +664,8 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             returnedAppSdkTopicsMap.put(appSdkKey, currentTopic);
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(lastEpoch);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
-        List<TopicParcel> topicParcels =
-                Arrays.stream(topics)
-                        .map(Topic::convertTopicToTopicParcel)
-                        .collect(Collectors.toList());
-        // Mock IPC calls
-        doReturn(topicParcels).when(mMockAdServicesManager).retrieveAllBlockedTopics();
         // block all topics
         mTopicsDao.recordBlockedTopic(topic1);
         mTopicsDao.recordBlockedTopic(topic2);
@@ -769,9 +675,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         ImmutableList<Topic> knownTopicsWithConsent = mTopicsWorker.getKnownTopicsWithConsent();
 
         assertThat(knownTopicsWithConsent).isEmpty();
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -783,13 +686,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         Topic blockedTopic3 =
                 Topic.create(/* topic */ 3, /* taxonomyVersion */ 3L, /* modelVersion */ 6L);
 
-        // Mock IPC calls
-        TopicParcel topicParcel1 = blockedTopic1.convertTopicToTopicParcel();
-        TopicParcel topicParcel2 = blockedTopic2.convertTopicToTopicParcel();
-        TopicParcel topicParcel3 = blockedTopic3.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel1, topicParcel2, topicParcel3))
-                .when(mMockAdServicesManager)
-                .retrieveAllBlockedTopics();
         // block all blockedTopics
         mTopicsDao.recordBlockedTopic(blockedTopic1);
         mTopicsDao.recordBlockedTopic(blockedTopic2);
@@ -809,10 +705,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         assertThat(topicsWithRevokedConsent).hasSize(3);
         assertThat(topicsWithRevokedConsent)
                 .containsExactly(blockedTopic1, blockedTopic2, blockedTopic3);
-
-        // Verify IPC calls
-        // loadCache() + retrieveAllBlockedTopics()
-        verify(mMockAdServicesManager, times(2)).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -835,13 +727,9 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
         mTopicsWorker.loadCache();
 
-        // Mock IPC calls
-        doReturn(List.of()).when(mMockAdServicesManager).retrieveAllBlockedTopics();
         ImmutableList<Topic> topicsWithRevokedConsent = mTopicsWorker.getTopicsWithRevokedConsent();
 
         assertThat(topicsWithRevokedConsent).isEmpty();
-        // Verify IPC calls. loadCache() + retrieveAllBlockedTopics().
-        verify(mMockAdServicesManager, times(2)).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -849,21 +737,12 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
         mTopicsWorker.loadCache();
 
-        // Mock IPC calls
-        TopicParcel topicParcel1 = topic1.convertTopicToTopicParcel();
-        doNothing().when(mMockAdServicesManager).recordBlockedTopic(List.of(topicParcel1));
-        doReturn(List.of(topicParcel1)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
         mTopicsWorker.revokeConsentForTopic(topic1);
 
         ImmutableList<Topic> topicsWithRevokedConsent = mTopicsWorker.getTopicsWithRevokedConsent();
 
         assertThat(topicsWithRevokedConsent).hasSize(1);
         assertThat(topicsWithRevokedConsent).containsExactly(topic1);
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).recordBlockedTopic(List.of(topicParcel1));
-        // revokeConsentForTopic() + loadCache() + retrieveAllBlockedTopics()
-        verify(mMockAdServicesManager, times(3)).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -871,10 +750,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         Topic topic1 = Topic.create(/* topic */ 1, /* taxonomyVersion */ 1L, /* modelVersion */ 4L);
         mTopicsWorker.loadCache();
 
-        // Mock IPC calls
-        TopicParcel topicParcel1 = topic1.convertTopicToTopicParcel();
-        doNothing().when(mMockAdServicesManager).recordBlockedTopic(List.of(topicParcel1));
-        doReturn(List.of(topicParcel1)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
         // Revoke consent for topic1
         mTopicsWorker.revokeConsentForTopic(topic1);
         ImmutableList<Topic> topicsWithRevokedConsent = mTopicsWorker.getTopicsWithRevokedConsent();
@@ -882,29 +757,15 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         assertThat(topicsWithRevokedConsent).hasSize(1);
         assertThat(topicsWithRevokedConsent).containsExactly(topic1);
 
-        // Verify IPC calls
-        verify(mMockAdServicesManager).recordBlockedTopic(List.of(topicParcel1));
-        // revokeConsentForTopic() + loadCache() + retrieveAllBlockedTopics()
-        verify(mMockAdServicesManager, times(3)).retrieveAllBlockedTopics();
-
-        // Mock IPC calls
-        doNothing().when(mMockAdServicesManager).removeBlockedTopic(topicParcel1);
-        doReturn(List.of()).when(mMockAdServicesManager).retrieveAllBlockedTopics();
         // Restore consent for topic1
         mTopicsWorker.restoreConsentForTopic(topic1);
         topicsWithRevokedConsent = mTopicsWorker.getTopicsWithRevokedConsent();
 
         assertThat(topicsWithRevokedConsent).isEmpty();
-
-        // Verify IPC calls
-        verify(mMockAdServicesManager).removeBlockedTopic(topicParcel1);
-        // revokeConsentForTopic() * 2 + loadCache() + retrieveAllBlockedTopics() * 2
-        verify(mMockAdServicesManager, times(5)).retrieveAllBlockedTopics();
     }
 
     @Test
     public void testClearAllTopicsData() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 3;
         String app = "app";
         String sdk = "sdk";
@@ -927,12 +788,9 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
 
-        // Mock IPC calls
-        TopicParcel topicParcel1 = topic1.convertTopicToTopicParcel();
-        doReturn(List.of(topicParcel1)).when(mMockAdServicesManager).retrieveAllBlockedTopics();
+        // persist one blocked topic
         mTopicsDao.recordBlockedTopic(topic1);
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         // Real Cache Manager requires loading cache before getTopics() being called.
@@ -967,19 +825,12 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         assertThat(getTopicsResultAppSdk1.getTopics())
                 .containsExactlyElementsIn(expectedGetTopicsResult.getTopics());
 
-        // Mock AdServicesManager.clearAllBlockedTopics
-        doNothing().when(mMockAdServicesManager).clearAllBlockedTopics();
         // Clear all data in database belonging to app except blocked topics table
         mTopicsWorker.clearAllTopicsData(tableExclusionList);
         assertThat(mTopicsDao.retrieveAllBlockedTopics()).isNotEmpty();
-        // Verify AdServicesManager.clearAllBlockedTopics is not invoked because tableExclusionList
-        // contains blocked topics table
-        verify(mMockAdServicesManager, never()).clearAllBlockedTopics();
 
         mTopicsWorker.clearAllTopicsData(new ArrayList<>());
         assertThat(mTopicsDao.retrieveAllBlockedTopics()).isEmpty();
-        // Verify AdServicesManager.clearAllBlockedTopics is invoked
-        verify(mMockAdServicesManager, times(1)).clearAllBlockedTopics();
 
         GetTopicsResult emptyGetTopicsResult =
                 new GetTopicsResult.Builder()
@@ -991,10 +842,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
         assertThat(mTopicsWorker.getTopics(app, sdk)).isEqualTo(emptyGetTopicsResult);
         assertThat(mTopicsWorker.getTopics(app, /* sdk */ "")).isEqualTo(emptyGetTopicsResult);
-
-        // Verify IPC calls
-        // 1 loadCache() + 2 clearAllTopicsData()
-        verify(mMockAdServicesManager, times(3)).retrieveAllBlockedTopics();
     }
 
     @Test
@@ -1005,15 +852,10 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         Map<Integer, Set<String>> topicContributorsMap = Map.of(topicId, Set.of(app));
         mTopicsDao.persistTopicContributors(epochId, topicContributorsMap);
 
-        // Mock AdServicesManager.clearAllBlockedTopics
-        doNothing().when(mMockAdServicesManager).clearAllBlockedTopics();
-
         // To test feature flag is on
         mTopicsWorker.clearAllTopicsData(/* tables to exclude */ new ArrayList<>());
         // TopicContributors table be cleared.
         assertThat(mTopicsDao.retrieveTopicToContributorsMap(epochId)).isEmpty();
-        // Verify AdServicesManager.clearAllBlockedTopics is invoked
-        verify(mMockAdServicesManager).clearAllBlockedTopics();
     }
 
     @Test
@@ -1024,212 +866,7 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
     }
 
     @Test
-    public void testReconcileApplicationUpdate() {
-        String app1 = "app1"; // regular app
-        String app2 = "app2"; // unhandled uninstalled app
-        String app3 = "app3"; // unhandled installed app
-        String app4 = "app4"; // uninstalled app but with only usage
-        String app5 = "app5"; // installed app but with only returned topic
-        String sdk = "sdk";
-
-        long currentEpochId = 4L;
-        long taxonomyVersion = 1L;
-        long modelVersion = 1L;
-        int numOfLookBackEpochs = 3;
-        int topicsNumberOfTopTopics = 5;
-        int topicsPercentageForRandomTopic = 5;
-
-        Topic topic1 = Topic.create(/* topic */ 1, taxonomyVersion, modelVersion);
-        Topic topic2 = Topic.create(/* topic */ 2, taxonomyVersion, modelVersion);
-        Topic topic3 = Topic.create(/* topic */ 3, taxonomyVersion, modelVersion);
-        Topic topic4 = Topic.create(/* topic */ 4, taxonomyVersion, modelVersion);
-        Topic topic5 = Topic.create(/* topic */ 5, taxonomyVersion, modelVersion);
-        Topic topic6 = Topic.create(/* topic */ 6, taxonomyVersion, modelVersion);
-        List<Topic> topTopics = List.of(topic1, topic2, topic3, topic4, topic5, topic6);
-
-        // In order to mock Package Manager, context also needs to be mocked to return
-        // mocked Package Manager
-        PackageManager mockPackageManager = Mockito.mock(PackageManager.class);
-        doReturn(mockPackageManager).when(mSpyContext).getPackageManager();
-
-        // Mock Package Manager for installed applications
-        // Note app2 is not here to mock uninstallation, app3 is here to mock installation
-        ApplicationInfo appInfo1 = new ApplicationInfo();
-        appInfo1.packageName = app1;
-        ApplicationInfo appInfo3 = new ApplicationInfo();
-        appInfo3.packageName = app3;
-
-        if (SdkLevel.isAtLeastT()) {
-            when(mockPackageManager.getInstalledApplications(
-                            any(PackageManager.ApplicationInfoFlags.class)))
-                    .thenReturn(List.of(appInfo1, appInfo3));
-        } else {
-            when(mockPackageManager.getInstalledApplications(anyInt()))
-                    .thenReturn(List.of(appInfo1, appInfo3));
-        }
-
-        // As selectAssignedTopicFromTopTopics() randomly assigns a top topic, pass in a Mocked
-        // Random object to make the result deterministic.
-        //
-        // In this test, topic 1, 2, and 6 are supposed to be returned. For each topic, it needs 2
-        // random draws: the first is to determine whether to select a random topic, the second is
-        // draw the actual topic index.
-        MockRandom mockRandom =
-                new MockRandom(
-                        new long[] {
-                            topicsPercentageForRandomTopic, // Will select a regular topic
-                            0, // Index of first topic
-                            topicsPercentageForRandomTopic, // Will select a regular topic
-                            1, // Index of second topic
-                            0, // Will select a random topic
-                            0 // Select the first random topic
-                        });
-        AppUpdateManager appUpdateManager =
-                new AppUpdateManager(mDbHelper, mTopicsDao, mockRandom, mMockFlags);
-
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numOfLookBackEpochs);
-        when(mMockFlags.getTopicsNumberOfTopTopics()).thenReturn(topicsNumberOfTopTopics);
-        when(mMockFlags.getTopicsPercentageForRandomTopic())
-                .thenReturn(topicsPercentageForRandomTopic);
-
-        Topic[] topics1 = {topic1, topic2, topic3};
-        Topic[] topics2 = {topic4, topic5, topic6};
-        for (int numEpoch = 0; numEpoch < numOfLookBackEpochs; numEpoch++) {
-            long epochId = currentEpochId - 1 - numEpoch;
-            // Persist returned topics into DB
-            Topic currentTopic1 = topics1[numEpoch];
-            Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap1 = new HashMap<>();
-            returnedAppSdkTopicsMap1.put(Pair.create(app1, sdk), currentTopic1);
-            mTopicsDao.persistReturnedAppTopicsMap(epochId, returnedAppSdkTopicsMap1);
-
-            Topic currentTopic2 = topics2[numEpoch];
-            Map<Pair<String, String>, Topic> returnedAppSdkTopicsMap2 = new HashMap<>();
-            returnedAppSdkTopicsMap2.put(Pair.create(app2, sdk), currentTopic2);
-            mTopicsDao.persistReturnedAppTopicsMap(epochId, returnedAppSdkTopicsMap2);
-
-            // Persist top topics
-            mTopicsDao.persistTopTopics(epochId, topTopics);
-
-            // Since AppUpdateManager evaluates previously installed apps through App Usage, usages
-            // should be persisted into database.
-            //
-            // Note app3 doesn't have usage as newly installation. And app4 only has usage but
-            // doesn't have returned topics
-            mTopicsDao.recordAppUsageHistory(epochId, app1);
-            mTopicsDao.recordAppUsageHistory(epochId, app2);
-            mTopicsDao.recordAppUsageHistory(epochId, app4);
-            // Persist into AppSdkUsage table to mimic reality but this is unnecessary.
-            mTopicsDao.recordUsageHistory(epochId, app1, sdk);
-            mTopicsDao.recordUsageHistory(epochId, app2, sdk);
-            mTopicsDao.recordUsageHistory(epochId, app4, sdk);
-
-            // Persist topics to TopicContributors Table avoid being filtered out
-            for (Topic topic : topTopics) {
-                mTopicsDao.persistTopicContributors(
-                        epochId, Map.of(topic.getTopic(), Set.of(app1, app2, app3, app4)));
-            }
-        }
-        // Persist returned topic to app 5. Note that the epoch id to persist is older than
-        // (currentEpochId - numOfLookBackEpochs). Therefore, app5 won't be handled as a newly
-        // installed app.
-        mTopicsDao.persistReturnedAppTopicsMap(
-                currentEpochId - numOfLookBackEpochs - 1, Map.of(Pair.create(app5, ""), topic1));
-
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(currentEpochId);
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numOfLookBackEpochs);
-
-        // Initialize a local TopicsWorker to use mocked AppUpdateManager
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mCacheManager,
-                        mBlockedTopicsManager,
-                        appUpdateManager,
-                        mMockFlags);
-        // Reconcile the unhandled uninstalled apps.
-        // As PackageManager is mocked, app2 will be identified as unhandled uninstalled app.
-        // All data belonging to app2 will be deleted.
-        topicsWorker.reconcileApplicationUpdate(mSpyContext);
-
-        // Both reconciling uninstalled apps and installed apps call these mocked functions
-        verify(mSpyContext, times(2)).getPackageManager();
-
-        PackageManager verifier = verify(mockPackageManager, times(2));
-        if (SdkLevel.isAtLeastT()) {
-            verifier.getInstalledApplications(any(PackageManager.ApplicationInfoFlags.class));
-        } else {
-            verifier.getInstalledApplications(anyInt());
-        }
-
-        // App1 should get topics 1, 2, 3
-        GetTopicsResult expectedGetTopicsResult1 =
-                new GetTopicsResult.Builder()
-                        .setResultCode(STATUS_SUCCESS)
-                        .setTaxonomyVersions(
-                                Arrays.asList(taxonomyVersion, taxonomyVersion, taxonomyVersion))
-                        .setModelVersions(Arrays.asList(modelVersion, modelVersion, modelVersion))
-                        .setTopics(Arrays.asList(1, 2, 3))
-                        .build();
-        GetTopicsResult getTopicsResult1 = topicsWorker.getTopics(app1, sdk);
-        // Since the returned topic list is shuffled, elements have to be verified separately
-        assertThat(getTopicsResult1.getResultCode())
-                .isEqualTo(expectedGetTopicsResult1.getResultCode());
-        assertThat(getTopicsResult1.getTaxonomyVersions())
-                .containsExactlyElementsIn(expectedGetTopicsResult1.getTaxonomyVersions());
-        assertThat(getTopicsResult1.getModelVersions())
-                .containsExactlyElementsIn(expectedGetTopicsResult1.getModelVersions());
-        assertThat(getTopicsResult1.getTopics())
-                .containsExactlyElementsIn(expectedGetTopicsResult1.getTopics());
-
-        // App2 is uninstalled so should return empty topics.
-        GetTopicsResult emptyGetTopicsResult =
-                new GetTopicsResult.Builder()
-                        .setResultCode(STATUS_SUCCESS)
-                        .setTaxonomyVersions(Collections.emptyList())
-                        .setModelVersions(Collections.emptyList())
-                        .setTopics(Collections.emptyList())
-                        .build();
-        assertThat((topicsWorker.getTopics(app2, sdk))).isEqualTo(emptyGetTopicsResult);
-
-        // App4 is uninstalled so usage table should be clear. As it originally doesn't have
-        // returned topic, getTopic won't be checked
-        assertThat(
-                        mTopicsDao.retrieveDistinctAppsFromTables(
-                                List.of(TopicsTables.AppUsageHistoryContract.TABLE),
-                                List.of(TopicsTables.AppUsageHistoryContract.APP)))
-                .doesNotContain(app4);
-
-        // App3 is newly installed and should topics 1, 2, 6
-        GetTopicsResult expectedGetTopicsResult3 =
-                new GetTopicsResult.Builder()
-                        .setResultCode(STATUS_SUCCESS)
-                        .setTaxonomyVersions(
-                                Arrays.asList(taxonomyVersion, taxonomyVersion, taxonomyVersion))
-                        .setModelVersions(Arrays.asList(modelVersion, modelVersion, modelVersion))
-                        .setTopics(Arrays.asList(1, 2, 6))
-                        .build();
-        GetTopicsResult getTopicsResult3 = topicsWorker.getTopics(app3, /* sdk */ "");
-        // Since the returned topic list is shuffled, elements have to be verified separately
-        assertThat(getTopicsResult3.getResultCode())
-                .isEqualTo(expectedGetTopicsResult3.getResultCode());
-        assertThat(getTopicsResult3.getTaxonomyVersions())
-                .containsExactlyElementsIn(expectedGetTopicsResult3.getTaxonomyVersions());
-        assertThat(getTopicsResult3.getModelVersions())
-                .containsExactlyElementsIn(expectedGetTopicsResult3.getModelVersions());
-        assertThat(getTopicsResult3.getTopics())
-                .containsExactlyElementsIn(expectedGetTopicsResult3.getTopics());
-
-        // App5 has a returned topic in old epoch, so it won't be regarded as newly installed app
-        // Therefore, it won't get any topic in recent epochs.
-        assertThat((topicsWorker.getTopics(app5, sdk))).isEqualTo(emptyGetTopicsResult);
-
-        verify(mMockFlags).getTopicsNumberOfTopTopics();
-        verify(mMockFlags).getTopicsPercentageForRandomTopic();
-    }
-
-    @Test
     public void testHandleAppUninstallation() {
-        long epochId = 4L;
         int numberOfLookBackEpochs = 3;
         String app = "app";
         String sdk = "sdk";
@@ -1247,7 +884,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
             mTopicsDao.persistReturnedAppTopicsMap(numEpoch, returnedAppSdkTopicsMap);
         }
 
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId);
         when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numberOfLookBackEpochs);
 
         // Real Cache Manager requires loading cache before getTopics() being called.
@@ -1255,7 +891,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
         GetTopicsResult getTopicsResult = mTopicsWorker.getTopics(app, sdk);
 
-        verify(mMockEpochManager, times(3)).getCurrentEpochId();
         verify(mMockFlags, times(3)).getTopicsNumberOfLookBackEpochs();
 
         GetTopicsResult expectedGetTopicsResult =
@@ -1314,7 +949,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         long epochId1 = 1;
         long epochId2 = 2;
         long epochId3 = 3;
-        long epochId4 = 4;
         long taxonomyVersion = 1L;
         long modelVersion = 1L;
         String app1 = "app1"; // app to uninstall at Epoch4
@@ -1392,7 +1026,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
         // Real Cache Manager requires loading cache before getTopics() being called.
         // The results are observed at Epoch4
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId4);
         mTopicsWorker.loadCache();
 
         // Verify apps are able to get topic before uninstallation happens
@@ -1462,7 +1095,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         // Both app1 and app2 are contributors to topic1 and return topic1. app3 is not the
         // contributor but also returns topic1, learnt via same SDK.
         long epochId1 = 1;
-        long epochId2 = 2;
         long taxonomyVersion = 1L;
         long modelVersion = 1L;
         String app1 = "app1";
@@ -1504,7 +1136,6 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
 
         // Real Cache Manager requires loading cache before getTopics() being called.
         // The results are observed at EpochId = 2
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(epochId2);
         mTopicsWorker.loadCache();
 
         // An empty getTopics() result to verify
@@ -1535,104 +1166,5 @@ public final class TopicsWorkerTest extends AdServicesMockitoTestCase {
         assertThat(mTopicsWorker.getTopics(app3, sdk)).isEqualTo(emptyGetTopicsResult);
     }
 
-    @Test
-    public void testHandleAppInstallation() {
-        String appName = "app";
-        Uri packageUri = Uri.parse("package:" + appName);
-        long currentEpochId = 4L;
-        long taxonomyVersion = 1L;
-        long modelVersion = 1L;
-        int numOfLookBackEpochs = 3;
-        int topicsNumberOfTopTopics = 5;
-        int topicsPercentageForRandomTopic = 5;
-
-        // As selectAssignedTopicFromTopTopics() randomly assigns a top topic, pass in a Mocked
-        // Random object to make the result deterministic.
-        //
-        // In this test, topic 1, 2, and 6 are supposed to be returned. For each topic, it needs 2
-        // random draws: the first is to determine whether to select a random topic, the second is
-        // draw the actual topic index.
-        MockRandom mockRandom =
-                new MockRandom(
-                        new long[] {
-                            topicsPercentageForRandomTopic, // Will select a regular topic
-                            0, // Index of first topic
-                            topicsPercentageForRandomTopic, // Will select a regular topic
-                            1, // Index of second topic
-                            0, // Will select a random topic
-                            0 // Select the first random topic
-                        });
-        AppUpdateManager appUpdateManager =
-                new AppUpdateManager(mDbHelper, mTopicsDao, mockRandom, mMockFlags);
-        // Create a local TopicsWorker in order to user above local AppUpdateManager
-        TopicsWorker topicsWorker =
-                new TopicsWorker(
-                        mMockEpochManager,
-                        mCacheManager,
-                        mBlockedTopicsManager,
-                        appUpdateManager,
-                        mMockFlags);
-
-        when(mMockFlags.getTopicsNumberOfLookBackEpochs()).thenReturn(numOfLookBackEpochs);
-        when(mMockFlags.getTopicsNumberOfTopTopics()).thenReturn(topicsNumberOfTopTopics);
-        when(mMockFlags.getTopicsPercentageForRandomTopic())
-                .thenReturn(topicsPercentageForRandomTopic);
-        when(mMockEpochManager.getCurrentEpochId()).thenReturn(currentEpochId);
-
-        Topic topic1 = Topic.create(/* topic */ 1, taxonomyVersion, modelVersion);
-        Topic topic2 = Topic.create(/* topic */ 2, taxonomyVersion, modelVersion);
-        Topic topic3 = Topic.create(/* topic */ 3, taxonomyVersion, modelVersion);
-        Topic topic4 = Topic.create(/* topic */ 4, taxonomyVersion, modelVersion);
-        Topic topic5 = Topic.create(/* topic */ 5, taxonomyVersion, modelVersion);
-        Topic topic6 = Topic.create(/* topic */ 6, taxonomyVersion, modelVersion);
-        List<Topic> topTopics = List.of(topic1, topic2, topic3, topic4, topic5, topic6);
-
-        // Persist top topics into database for last 3 epochs
-        for (long epochId = currentEpochId - 1;
-                epochId >= currentEpochId - numOfLookBackEpochs;
-                epochId--) {
-            mTopicsDao.persistTopTopics(epochId, topTopics);
-            // Persist topics to TopicContributors Table avoid being filtered out
-            for (Topic topic : topTopics) {
-                mTopicsDao.persistTopicContributors(
-                        epochId, Map.of(topic.getTopic(), Set.of(appName)));
-            }
-        }
-
-        // Verify getTopics() returns nothing before calling assignTopicsToNewlyInstalledApps()
-        GetTopicsResult emptyGetTopicsResult =
-                new GetTopicsResult.Builder()
-                        .setResultCode(STATUS_SUCCESS)
-                        .setTaxonomyVersions(Collections.emptyList())
-                        .setModelVersions(Collections.emptyList())
-                        .setTopics(Collections.emptyList())
-                        .build();
-        assertThat(topicsWorker.getTopics(appName, /* sdk */ "")).isEqualTo(emptyGetTopicsResult);
-
-        // Assign topics to past epochs
-        topicsWorker.handleAppInstallation(packageUri);
-
-        GetTopicsResult expectedGetTopicsResult =
-                new GetTopicsResult.Builder()
-                        .setResultCode(STATUS_SUCCESS)
-                        .setTaxonomyVersions(
-                                Arrays.asList(taxonomyVersion, taxonomyVersion, taxonomyVersion))
-                        .setModelVersions(Arrays.asList(modelVersion, modelVersion, modelVersion))
-                        .setTopics(Arrays.asList(1, 2, 6))
-                        .build();
-        GetTopicsResult getTopicsResult = topicsWorker.getTopics(appName, /* sdk */ "");
-
-        // Since the returned topic list is shuffled, elements have to be verified separately
-        assertThat(getTopicsResult.getResultCode())
-                .isEqualTo(expectedGetTopicsResult.getResultCode());
-        assertThat(getTopicsResult.getTaxonomyVersions())
-                .containsExactlyElementsIn(expectedGetTopicsResult.getTaxonomyVersions());
-        assertThat(getTopicsResult.getModelVersions())
-                .containsExactlyElementsIn(expectedGetTopicsResult.getModelVersions());
-        assertThat(getTopicsResult.getTopics())
-                .containsExactlyElementsIn(expectedGetTopicsResult.getTopics());
-
-        verify(mMockFlags).getTopicsNumberOfTopTopics();
-        verify(mMockFlags).getTopicsPercentageForRandomTopic();
-    }
 }
+

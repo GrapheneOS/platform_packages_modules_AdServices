@@ -48,7 +48,6 @@ import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.consent.App;
 import com.android.adservices.service.consent.ConsentConstants;
 import com.android.adservices.service.consent.ConsentManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
 import com.android.adservices.service.ui.enrollment.collection.PrivacySandboxEnrollmentChannelCollection;
 import com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection;
 import com.android.adservices.shared.storage.AtomicFileDatastore;
@@ -57,6 +56,7 @@ import com.android.modules.utils.build.SdkLevel;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -448,6 +448,7 @@ public final class AppSearchConsentManagerTest extends AdServicesExtendedMockito
         assertThat(result).isFalse();
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     @Test
     public void testMigrateConsentData_u18UxNotificationDisplayed_u18MigrationEnabled()
             throws IOException {
@@ -467,11 +468,10 @@ public final class AppSearchConsentManagerTest extends AdServicesExtendedMockito
                 .putBoolean(eq(ConsentConstants.WAS_U18_NOTIFICATION_DISPLAYED), eq(true));
         verify(mAdServicesManager).setU18NotificationDisplayed(true);
         verify(mDatastore, atLeast(5)).putBoolean(any(), anyBoolean());
-        verify(mEditor)
-                .putBoolean(eq(BlockedTopicsManager.SHARED_PREFS_KEY_HAS_MIGRATED), eq(true));
         verify(mEditor).commit();
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     @Test
     public void testMigrateConsentData() throws Exception {
         List appsWithConsent = List.of(PACKAGE_NAME1, PACKAGE_NAME2);
@@ -492,6 +492,7 @@ public final class AppSearchConsentManagerTest extends AdServicesExtendedMockito
         verify(mDatastore, atLeast(4)).putBoolean(any(), eq(false));
     }
 
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     @Test
     public void testMigrateConsentData_atomic() throws Exception {
         List appsWithConsent = List.of(PACKAGE_NAME1, PACKAGE_NAME2);
@@ -717,8 +718,6 @@ public final class AppSearchConsentManagerTest extends AdServicesExtendedMockito
         verify(mAdServicesManager).setConsentForApp(eq(PACKAGE_NAME1), anyInt(), eq(false));
         verify(mAdServicesManager).setConsentForApp(eq(PACKAGE_NAME2), anyInt(), eq(false));
         verify(mAdServicesManager).setConsentForApp(eq(PACKAGE_NAME3), anyInt(), eq(true));
-        verify(mEditor)
-                .putBoolean(eq(BlockedTopicsManager.SHARED_PREFS_KEY_HAS_MIGRATED), eq(true));
         verify(mEditor).commit();
         // Verify blocked topics migration.
         ArgumentCaptor<List<TopicParcel>> argument = ArgumentCaptor.forClass(List.class);

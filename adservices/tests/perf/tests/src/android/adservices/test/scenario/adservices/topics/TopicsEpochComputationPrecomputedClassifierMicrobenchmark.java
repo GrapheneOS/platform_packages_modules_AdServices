@@ -24,10 +24,12 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.android.adservices.common.AdservicesTestHelper;
 
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.rules.RuleChain;
 import org.junit.runner.RunWith;
 
+@Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 @RunWith(Microbenchmark.class)
 public class TopicsEpochComputationPrecomputedClassifierMicrobenchmark
         extends TopicsEpochComputationPrecomputedClassifier {

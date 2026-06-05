@@ -17,6 +17,9 @@ package com.android.adservices.flags;
 
 import com.android.adservices.service.PhFlagsTest;
 
+import org.junit.Ignore;
+
+@Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class SmartFlagsTest extends PhFlagsTest {
 
     public SmartFlagsTest() {

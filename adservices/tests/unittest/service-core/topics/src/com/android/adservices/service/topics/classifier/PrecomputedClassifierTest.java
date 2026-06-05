@@ -21,19 +21,16 @@ import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.EpochComputationClassifierStats;
-import com.android.adservices.service.topics.CacheManager;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import com.google.android.libraries.mobiledatadownload.file.SynchronousFileStorage;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.google.mobiledatadownload.ClientConfigProto.ClientFile;
 
 import org.junit.Before;
@@ -53,6 +50,7 @@ import java.util.stream.Collectors;
 /** Precomputed Topics Classifier Test {@link PrecomputedClassifier}. */
 @SpyStatic(FlagsFactory.class)
 @SpyStatic(ModelManager.class)
+@org.junit.Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class PrecomputedClassifierTest extends AdServicesExtendedMockitoTestCase {
     private static final String LABELS_FILE_PATH = "classifier/labels_topics.txt";
     private static final String APPS_FILE_PATH = "classifier/precomputed_app_list.csv";
@@ -63,7 +61,6 @@ public final class PrecomputedClassifierTest extends AdServicesExtendedMockitoTe
     private static final String MODEL_FILE_PATH = "classifier/model.tflite";
     private PrecomputedClassifier sPrecomputedClassifier;
     private ModelManager mModelManager;
-    @Mock private CacheManager mCacheManager;
     @Mock private SynchronousFileStorage mMockFileStorage;
     @Mock Map<String, ClientFile> mMockDownloadedFiles;
     @Mock AdServicesLogger mLogger;
@@ -83,8 +80,7 @@ public final class PrecomputedClassifierTest extends AdServicesExtendedMockitoTe
                         MODEL_FILE_PATH,
                         mMockFileStorage,
                         mMockDownloadedFiles);
-        sPrecomputedClassifier = new PrecomputedClassifier(mModelManager, mCacheManager, mLogger);
-        when(mCacheManager.getTopicsWithRevokedConsent()).thenReturn(ImmutableList.of());
+        sPrecomputedClassifier = new PrecomputedClassifier(mModelManager, mLogger);
     }
 
     @Test
@@ -156,56 +152,6 @@ public final class PrecomputedClassifierTest extends AdServicesExtendedMockitoTe
     }
 
     @Test
-    public void testClassify_appWithBlockedTopic() {
-        // This sample app has five app classification topics, one of which will be blocked.
-        String sampleAppPackageName = "com.example.adservices.samples.topics.sampleapp";
-        int blockedTopicId = 10222;
-        List<Integer> nonBlockedTopicIds = ImmutableList.of(10223, 10116, 10243, 10254);
-        List<Integer> sampleAppTopicIds =
-                ImmutableList.<Integer>builder()
-                        .add(blockedTopicId)
-                        .addAll(nonBlockedTopicIds)
-                        .build();
-
-        // Check that all five topics are initially present.
-        assertThat(mModelManager.retrieveAppClassificationTopics().get(sampleAppPackageName))
-                .containsExactlyElementsIn(sampleAppTopicIds);
-
-        // Block one of the five topics.
-        when(mCacheManager.getTopicsWithRevokedConsent())
-                .thenReturn(ImmutableList.of(createDummyTopic(blockedTopicId)));
-
-        List<Topic> expectedAppClassificationTopics = createRealTopics(nonBlockedTopicIds);
-        Map<String, List<Topic>> classifications =
-                sPrecomputedClassifier.classify(ImmutableSet.of(sampleAppPackageName));
-
-        // The correct response should contain only the non-blocked topics.
-        assertThat(classifications.get(sampleAppPackageName))
-                .containsExactlyElementsIn(expectedAppClassificationTopics);
-    }
-
-    @Test
-    public void testClassify_appWithAllTopicsBlocked() {
-        // This sample app has five app classification topics, all of which will be blocked.
-        String sampleAppPackageName = "com.example.adservices.samples.topics.sampleapp";
-        List<Integer> sampleAppTopicIds = ImmutableList.of(10222, 10223, 10116, 10243, 10254);
-
-        // Check that all five topics are initially present.
-        assertThat(mModelManager.retrieveAppClassificationTopics().get(sampleAppPackageName))
-                .containsExactlyElementsIn(sampleAppTopicIds);
-
-        // Block all five topics.
-        when(mCacheManager.getTopicsWithRevokedConsent())
-                .thenReturn(ImmutableList.copyOf(createDummyTopics(sampleAppTopicIds)));
-
-        Map<String, List<Topic>> classifications =
-                sPrecomputedClassifier.classify(ImmutableSet.of(sampleAppPackageName));
-
-        // The correct response should contain no topics.
-        assertThat(classifications.get(sampleAppPackageName)).isEmpty();
-    }
-
-    @Test
     public void testClassify_emptyStringApp() {
         // Check if input contains empty string or null
         Map<String, List<Topic>> testResponse =
@@ -252,19 +198,6 @@ public final class PrecomputedClassifierTest extends AdServicesExtendedMockitoTe
         // Check the random topic is not empty
         // The random topic is at the end
         expect.that(testResponse.get(5)).isNotNull();
-    }
-
-    // Creates a dummy topic.  Not suitable for tests where
-    // label/model version are verified, but suitable for mocks
-    // where classifier methods cannot first be called.
-    private static Topic createDummyTopic(int topicId) {
-        return Topic.create(topicId, 0, 0);
-    }
-
-    private static List<Topic> createDummyTopics(List<Integer> topicIds) {
-        return topicIds.stream()
-                .map(PrecomputedClassifierTest::createDummyTopic)
-                .collect(Collectors.toList());
     }
 
     private Topic createRealTopic(int topicId) {

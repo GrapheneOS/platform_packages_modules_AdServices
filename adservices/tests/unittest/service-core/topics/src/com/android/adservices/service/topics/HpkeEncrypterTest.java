@@ -16,12 +16,8 @@
 
 package com.android.adservices.service.topics;
 
-import static com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall.Any;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__TOPICS_ENCRYPTION_INVALID_KEY_LENGTH;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__TOPICS;
-import static com.android.adservices.service.topics.EncryptionManagerTest.DECODED_PRIVATE_KEY;
-import static com.android.adservices.service.topics.EncryptionManagerTest.DECODED_PUBLIC_KEY;
-import static com.android.adservices.service.topics.EncryptionManagerTest.EMPTY_CONTEXT_INFO;
 import static com.android.adservices.service.topics.TopicsJsonMapper.KEY_MODEL_VERSION;
 import static com.android.adservices.service.topics.TopicsJsonMapper.KEY_TAXONOMY_VERSION;
 import static com.android.adservices.service.topics.TopicsJsonMapper.KEY_TOPIC_ID;
@@ -40,12 +36,17 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
 /** Unit tests for {@link HpkeEncrypter}. */
 @SetErrorLogUtilDefaultParams(
-        throwable = Any.class,
         ppapiName = AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__TOPICS)
 public final class HpkeEncrypterTest extends AdServicesExtendedMockitoTestCase {
+    private static final byte[] DECODED_PUBLIC_KEY =
+            Base64.getDecoder().decode("YqYc6zOFQFFu3eRg4nkjqN9nSbw44nsQAc1bi5EC5Ew=");
+    private static final byte[] DECODED_PRIVATE_KEY =
+            Base64.getDecoder().decode("2ZEyJDoJwkp0l/PahgjwuoCMIaV10zZ59LJGA+ltJ60=");
+    private static final byte[] EMPTY_CONTEXT_INFO = new byte[] {};
     private final HpkeEncrypter mHpkeEncrypter = new HpkeEncrypter();
 
     @Test
