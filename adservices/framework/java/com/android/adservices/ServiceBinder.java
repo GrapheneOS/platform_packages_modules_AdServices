@@ -15,6 +15,7 @@
  */
 package com.android.adservices;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.os.IBinder;
@@ -25,9 +26,8 @@ import java.util.function.Function;
  * Abstracts how to find and connect the service binder object.
  *
  * @param <T> The type of Service Binder.
- *
- * @hide
  */
+@Hide
 public abstract class ServiceBinder<T> {
 
     // TODO(b/336558146): document when it returns null or throws ServiceUnavailableException

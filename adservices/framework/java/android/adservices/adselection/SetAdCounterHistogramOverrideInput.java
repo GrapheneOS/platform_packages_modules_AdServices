@@ -25,12 +25,15 @@ import static android.adservices.common.FrequencyCapFilters.AD_EVENT_TYPE_INVALI
 
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.FrequencyCapFilters;
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
 import android.os.Parcelable;
 
 import com.android.adservices.AdServicesParcelableUtil;
+import com.android.adservices.flags.Flags;
 import com.android.internal.util.Preconditions;
 
 import java.time.Instant;
@@ -44,9 +47,13 @@ import java.util.Objects;
  * <p>Histogram overrides replace actual ad counter histograms used in ad selection. Overrides may
  * only be set in debuggable apps on phones running a debuggable OS build with developer options
  * enabled. Overrides are only available from the calling app.
- *
- * @hide
+ *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class SetAdCounterHistogramOverrideInput implements Parcelable {
     @FrequencyCapFilters.AdEventType private final int mAdEventType;
     private final int mAdCounterKey;
@@ -173,7 +180,7 @@ public final class SetAdCounterHistogramOverrideInput implements Parcelable {
         return mCustomAudienceName;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
@@ -209,7 +216,18 @@ public final class SetAdCounterHistogramOverrideInput implements Parcelable {
         dest.writeString(mCustomAudienceName);
     }
 
-    /** Builder for {@link SetAdCounterHistogramOverrideInput} objects. */
+    /**
+     * Builder for {@link SetAdCounterHistogramOverrideInput} objects.
+     *
+     * @deprecated The Rubidium (Rb) Relevance APIs, including those in
+     *     android.adservices.adselection, are being deprecated. Relevance APIs have no direct
+     *     replacement. Developers should stop using them, as calls will be rejected in future
+     *     Android releases. Please refer to official Privacy Sandbox documentation for deprecation
+     *     and roadmap details:
+     *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
+     */
+    @Deprecated
+    @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         @FrequencyCapFilters.AdEventType private int mAdEventType = AD_EVENT_TYPE_INVALID;
         private int mAdCounterKey;

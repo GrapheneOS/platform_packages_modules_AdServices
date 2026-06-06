@@ -21,6 +21,7 @@ import static android.adservices.common.AdServicesModuleUserChoice.USER_CHOICE_U
 import static android.adservices.common.Module.ModuleCode;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.Parcel;
@@ -35,8 +36,6 @@ import java.util.Objects;
 
 /**
  * The request sent from system applications to control the module user choices with AdServices.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)
@@ -79,7 +78,7 @@ public final class UpdateAdServicesUserChoicesParams implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         int length = mAdServicesUserChoiceList.size();
@@ -105,9 +104,8 @@ public final class UpdateAdServicesUserChoicesParams implements Parcelable {
      * Returns the Adservices user choice map associated with this result.
      *
      * <p>Keys represent modules and values represent module states.
-     *
-     * @hide
      */
+    @Hide
     public Map<Integer, Integer> getUserChoiceMap() {
         int length = mAdServicesUserChoiceList.size();
         Map<Integer, Integer> userChoicemap = new HashMap<>(length);

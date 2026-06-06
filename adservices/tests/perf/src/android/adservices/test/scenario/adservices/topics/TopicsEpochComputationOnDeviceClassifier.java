@@ -61,6 +61,7 @@ import java.util.concurrent.Executors;
 
 /** Crystalball test for Topics API to test epoch computation using the On Device classifier. */
 @Scenario
+@Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 @RunWith(JUnit4.class)
 public class TopicsEpochComputationOnDeviceClassifier {
     private static final String TAG = "TopicsEpochComputation";
@@ -120,7 +121,6 @@ public class TopicsEpochComputationOnDeviceClassifier {
     }
 
     @Test
-    @Ignore("b/353956086")
     public void testEpochComputation() throws Exception {
         // The Test App has 1 SDK: sdk3
         // sdk3 calls the Topics API.

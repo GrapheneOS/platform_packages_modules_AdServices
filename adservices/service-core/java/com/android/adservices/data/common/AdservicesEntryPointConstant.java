@@ -16,13 +16,14 @@
 
 package com.android.adservices.data.common;
 
+import android.annotation.Hide;
+
 /**
  * Public key value pair for Adservice entry point status
  *
  * <p>Hiding for future implementation and review for public exposure.
- *
- * @hide
  */
+@Hide
 //TODO (b/266152092): remove unnecessary hide annotations
 public class AdservicesEntryPointConstant {
     // timestamp of when AdServices entry point was first called.

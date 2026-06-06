@@ -16,6 +16,8 @@
 
 package com.android.adservices.service.profiling;
 
+import android.annotation.Hide;
+
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.common.BinderFlagReader;
 import com.android.adservices.shared.util.Trace;
@@ -26,9 +28,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * An abstraction layer used to collect all traces following the same naming convention.
- *
- * @hide
  */
+@Hide
 public class RbATraceProvider {
     private static RbATrace sTrace;
     private static final Object sLock = new Object();

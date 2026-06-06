@@ -53,6 +53,11 @@ import java.util.List;
  * 5. Ad event counting.
  *
  * @hide
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
+ *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
 interface AdSelectionService {
     /**
@@ -141,7 +146,7 @@ interface AdSelectionService {
      *
      * Otherwise, this call fails to send the response to the callback and throws a RemoteException.
      *
-     * {@hide}
+     * @hide
      */
     void selectAdsFromOutcomes(in AdSelectionFromOutcomesInput inputParams,
             in CallerMetadata callerMetadata, in AdSelectionCallback callback);
@@ -166,7 +171,7 @@ interface AdSelectionService {
      * the seller and/or buyer reporting URIs might be retried but we won't
      * guarantee the completion.
      *
-     * {@hide}
+     * @hide
      */
     void reportImpression(in ReportImpressionInput request, in ReportImpressionCallback callback);
 

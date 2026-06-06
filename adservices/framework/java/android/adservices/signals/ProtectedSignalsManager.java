@@ -18,11 +18,11 @@ package android.adservices.signals;
 
 import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_PROTECTED_SIGNALS;
 
-import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.FledgeErrorResponse;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresApi;
 import android.annotation.RequiresPermission;
@@ -38,21 +38,31 @@ import com.android.adservices.AdServicesCommon;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.ServiceBinder;
 import com.android.adservices.flags.Flags;
+import com.android.adservices.shared.common.exception.AdServicesDeprecationConstants;
 
 import java.util.Objects;
 import java.util.concurrent.Executor;
 
-/** ProtectedSignalsManager provides APIs for apps and ad-SDKs to manage their protected signals. */
-@FlaggedApi(Flags.FLAG_PROTECTED_SIGNALS_ENABLED)
+/**
+ * ProtectedSignalsManager provides APIs for apps and ad-SDKs to manage their protected signals.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.signals, are
+ *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
+ */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 @RequiresApi(Build.VERSION_CODES.S)
 public class ProtectedSignalsManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
+
     /**
      * Constant that represents the service name for {@link ProtectedSignalsManager} to be used in
      * {@link android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String PROTECTED_SIGNALS_SERVICE = "protected_signals_service";
 
     @NonNull private Context mContext;
@@ -76,9 +86,8 @@ public class ProtectedSignalsManager {
 
     /**
      * Create a service binder ProtectedSignalsManager
-     *
-     * @hide
      */
+    @Hide
     public ProtectedSignalsManager(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -93,10 +102,9 @@ public class ProtectedSignalsManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public ProtectedSignalsManager initialize(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -205,16 +213,12 @@ public class ProtectedSignalsManager {
                     new UpdateSignalsCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (RemoteException e) {
@@ -229,5 +233,10 @@ public class ProtectedSignalsManager {
         return sandboxedSdkContext == null
                 ? mContext.getPackageName()
                 : sandboxedSdkContext.getClientPackageName();
+    }
+
+    private IllegalStateException genDeprecatedException() {
+        return new IllegalStateException(
+                AdServicesDeprecationConstants.PROTECTED_SIGNALS_SERVICE_DEPRECATION_MESSAGE);
     }
 }

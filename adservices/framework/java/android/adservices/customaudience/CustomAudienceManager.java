@@ -18,15 +18,13 @@ package android.adservices.customaudience;
 
 import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_CUSTOM_AUDIENCE;
 
-import static com.android.adservices.flags.Flags.FLAG_FLEDGE_SCHEDULE_CUSTOM_AUDIENCE_UPDATE_ENABLED;
-
 import android.adservices.common.AdServicesOutcomeReceiver;
-import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.FledgeErrorResponse;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.app.sdksandbox.SandboxedSdkContext;
@@ -41,20 +39,32 @@ import androidx.annotation.RequiresApi;
 import com.android.adservices.AdServicesCommon;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.ServiceBinder;
+import com.android.adservices.flags.Flags;
+import com.android.adservices.shared.common.exception.AdServicesDeprecationConstants;
 
 import java.util.Objects;
 import java.util.concurrent.Executor;
 
-/** CustomAudienceManager provides APIs for app and ad-SDKs to join / leave custom audiences. */
+/**
+ * CustomAudienceManager provides APIs for app and ad-SDKs to join / leave custom audiences.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in
+ *     android.adservices.customaudience, are being deprecated. Relevance APIs have no direct
+ *     replacement. Developers should stop using them, as calls will be rejected in future Android
+ *     releases. Please refer to official Privacy Sandbox documentation for deprecation and roadmap
+ *     details: https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
+ */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 @RequiresApi(Build.VERSION_CODES.S)
 public class CustomAudienceManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
+
     /**
      * Constant that represents the service name for {@link CustomAudienceManager} to be used in
      * {@link android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String CUSTOM_AUDIENCE_SERVICE = "custom_audience_service";
 
     @NonNull private Context mContext;
@@ -76,9 +86,8 @@ public class CustomAudienceManager {
 
     /**
      * Create a service binder CustomAudienceManager
-     *
-     * @hide
      */
+    @Hide
     public CustomAudienceManager(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -93,10 +102,9 @@ public class CustomAudienceManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public CustomAudienceManager initialize(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -174,16 +182,12 @@ public class CustomAudienceManager {
                     new ICustomAudienceCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (RemoteException e) {
@@ -249,16 +253,12 @@ public class CustomAudienceManager {
                     new FetchAndJoinCustomAudienceCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (RemoteException e) {
@@ -308,16 +308,12 @@ public class CustomAudienceManager {
                     new ICustomAudienceCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (RemoteException e) {
@@ -488,7 +484,6 @@ public class CustomAudienceManager {
      * <p>This call fails with {@link IllegalStateException} if the provided {@code
      * shouldReplacePendingUpdates} is false, and there exists a pending update in the queue.
      */
-    @FlaggedApi(FLAG_FLEDGE_SCHEDULE_CUSTOM_AUDIENCE_UPDATE_ENABLED)
     @RequiresPermission(ACCESS_ADSERVICES_CUSTOM_AUDIENCE)
     public void scheduleCustomAudienceUpdate(
             @NonNull ScheduleCustomAudienceUpdateRequest request,
@@ -511,16 +506,12 @@ public class CustomAudienceManager {
                     new ScheduleCustomAudienceUpdateCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
 
@@ -530,12 +521,16 @@ public class CustomAudienceManager {
         }
     }
 
-
     private String getCallerPackageName() {
         SandboxedSdkContext sandboxedSdkContext =
                 SandboxedSdkContextUtils.getAsSandboxedSdkContext(mContext);
         return sandboxedSdkContext == null
                 ? mContext.getPackageName()
                 : sandboxedSdkContext.getClientPackageName();
+    }
+
+    private IllegalStateException genDeprecatedException() {
+        return new IllegalStateException(
+                AdServicesDeprecationConstants.CUSTOM_AUDIENCE_SERVICE_DEPRECATION_MESSAGE);
     }
 }

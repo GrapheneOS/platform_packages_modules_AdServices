@@ -23,6 +23,7 @@ import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.CallerMetadata;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -51,9 +52,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * MeasurementManager provides APIs to manage source and trigger registrations.
- *
- * @hide
  */
+@Hide
 @SuppressWarnings("NewApi")
 public class MeasurementCompatibleManager {
     private interface MeasurementAdIdCallback {
@@ -73,9 +73,8 @@ public class MeasurementCompatibleManager {
 
     /**
      * This is for test purposes, it helps to mock the adIdManager.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public static MeasurementCompatibleManager get(@NonNull Context context) {
         return new MeasurementCompatibleManager(context);
@@ -83,9 +82,8 @@ public class MeasurementCompatibleManager {
 
     /**
      * This is for test purposes, it helps to mock the adIdManager.
-     *
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     public static MeasurementCompatibleManager get(Context context, AdIdManager adIdManager) {
         MeasurementCompatibleManager measurementManager = MeasurementCompatibleManager.get(context);
@@ -95,9 +93,8 @@ public class MeasurementCompatibleManager {
 
     /**
      * Create MeasurementCompatibleManager.
-     *
-     * @hide
      */
+    @Hide
     private MeasurementCompatibleManager(Context context) {
         mContext = context;
         mServiceBinder =
@@ -110,9 +107,8 @@ public class MeasurementCompatibleManager {
 
     /**
      * Retrieves an {@link IMeasurementService} implementation
-     *
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     @NonNull
     public IMeasurementService getService() throws IllegalStateException {
@@ -130,9 +126,8 @@ public class MeasurementCompatibleManager {
 
     /**
      * Registers an attribution source / trigger.
-     *
-     * @hide
      */
+    @Hide
     private void register(
             @NonNull RegistrationRequest registrationRequest,
             @NonNull IMeasurementService service,
@@ -519,9 +514,8 @@ public class MeasurementCompatibleManager {
 
     /**
      * Deletes previously registered data.
-     *
-     * @hide
      */
+    @Hide
     private void deleteRegistrations(
             @NonNull DeletionParam deletionParam,
             @NonNull @CallbackExecutor Executor executor,
@@ -645,10 +639,9 @@ public class MeasurementCompatibleManager {
     /**
      * If the service is in an APK (as opposed to the system service), unbind it from the service to
      * allow the APK process to die.
-     *
-     * @hide Not sure if we'll need this functionality in the final API. For now, we need it for
      *     performance testing to simulate "cold-start" situations.
      */
+    @Hide
     @VisibleForTesting
     public void unbindFromService() {
         mServiceBinder.unbindFromService();

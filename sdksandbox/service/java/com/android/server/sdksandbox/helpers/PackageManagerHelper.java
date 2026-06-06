@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox.helpers;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
@@ -29,9 +30,8 @@ import java.util.stream.Collectors;
 
 /**
  * Helper class for operations involving {@link PackageManager}
- *
- * @hide
  */
+@Hide
 public class PackageManagerHelper {
     private static final String TAG = "SdkSandboxManager";
     private final PackageManager mPackageManager;

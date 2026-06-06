@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.util.SparseArray;
 
 import com.android.internal.annotations.GuardedBy;
@@ -26,9 +27,8 @@ import java.util.Objects;
 
 /**
  * Class for methods used to store and fetch SDK storage information
- *
- * @hide
  */
+@Hide
 public class SandboxesStorageMetrics {
     private static final int MAX_ENTRIES_PER_UID = 5;
     public final Object mLock = new Object();
@@ -48,7 +48,7 @@ public class SandboxesStorageMetrics {
             sandboxMetrics.add(new SandboxMetrics(sharedStorageKb, sdkStorageKb));
         }
 
-        /**
+        /*
          * If there are more metrics data points than we want, we remove the one that was added at
          * the beginning of the list.
          */

@@ -18,6 +18,7 @@ package android.adservices.exceptions;
 
 import static java.util.Locale.ENGLISH;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import com.android.internal.util.Preconditions;
@@ -28,17 +29,17 @@ import java.util.Objects;
 /**
  * Exception thrown by the service when the HTTP failure response that caused the API to fail
  * contains a <a href="https://httpwg.org/specs/rfc6585.html#status-429">Retry-After header</a>.
- *
- * @hide
  */
+@Hide
 public class RetryableAdServicesNetworkException extends AdServicesNetworkException {
-    /** @hide */
+
+    @Hide
     public static final Duration UNSET_RETRY_AFTER_VALUE = Duration.ZERO;
 
-    /** @hide */
+    @Hide
     public static final Duration DEFAULT_RETRY_AFTER_VALUE = Duration.ofMillis(30 * 1000);
 
-    /** @hide */
+    @Hide
     public static final String INVALID_RETRY_AFTER_MESSAGE =
             "Retry-after time duration must be strictly greater than zero.";
 
@@ -67,9 +68,8 @@ public class RetryableAdServicesNetworkException extends AdServicesNetworkExcept
      * If {@link #mRetryAfter} < {@code defaultDuration}, it gets set to {@code defaultDuration}. If
      * {@link #mRetryAfter} > {@code maxDuration}, it gets set to {@code maxDuration}. If it falls
      * in the range of both numbers, it stays the same.
-     *
-     * @hide
      */
+    @Hide
     public void setRetryAfterToValidDuration(long defaultDuration, long maxDuration) {
         // TODO: (b/298100114) this is a hack! this method should be removed after resolving the bug
         mRetryAfter =

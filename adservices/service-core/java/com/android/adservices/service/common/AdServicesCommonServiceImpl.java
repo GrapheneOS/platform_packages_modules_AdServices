@@ -89,6 +89,7 @@ import android.adservices.common.IsAdServicesEnabledResult;
 import android.adservices.common.UpdateAdIdRequest;
 import android.adservices.common.UpdateAdServicesModuleStatesParams;
 import android.adservices.common.UpdateAdServicesUserChoicesParams;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.content.Context;
@@ -134,9 +135,8 @@ import javax.annotation.Nonnull;
 
 /**
  * Implementation of {@link IAdServicesCommonService}.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 public class AdServicesCommonServiceImpl extends IAdServicesCommonService.Stub {
 

@@ -18,6 +18,7 @@ package com.android.adservices.service.common;
 
 import android.adservices.adid.AdId;
 import android.adservices.common.AdServicesPermissions;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -29,9 +30,8 @@ import com.android.adservices.service.common.compat.ProcessCompatUtils;
 /**
  * AdServicesApi permission helper. This class provides helper methods to check for permissions that
  * need to be declared by callers of the APIs provided by AdServicesApi.
- *
- * @hide
  */
+@Hide
 @SuppressWarnings("AvoidStaticContext") // Helper class
 public final class PermissionHelper {
     private PermissionHelper() {}

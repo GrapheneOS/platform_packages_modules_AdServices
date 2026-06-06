@@ -154,7 +154,6 @@ android_library {
         "-Aroom.schemaLocation=packages/modules/AdServices/adservices/service-core/schemas",
     ],
     libs: [
-        "androidx.room_room-runtime",
         "framework-annotations-lib", // For @SystemApi, etc
         "framework-adservices.impl",
         "framework-configinfrastructure.stubs.module_lib",

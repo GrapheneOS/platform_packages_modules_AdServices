@@ -19,6 +19,7 @@ package android.app.sdksandbox.sdkprovider;
 import static android.app.sdksandbox.SdkSandboxManager.EXTRA_SANDBOXED_ACTIVITY_HANDLER;
 import static android.app.sdksandbox.SdkSandboxManager.EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.Activity;
@@ -46,9 +47,8 @@ import java.util.Map;
 /**
  * It is a Singleton class to store the registered {@link SdkSandboxActivityHandler} instances and
  * their associated {@link Activity} instances.
- *
- * @hide
  */
+@Hide
 public class SdkSandboxActivityRegistry {
     private static final String TAG = "SdkSandboxActivityRegistry";
 
@@ -80,9 +80,8 @@ public class SdkSandboxActivityRegistry {
     /**
      * Returns a singleton instance of this class with a custom {@link Injector}. If the instance
      * already exists, overrides old injector with the new one.
-     *
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     public static SdkSandboxActivityRegistry getInstance(@NonNull Injector injector) {
         synchronized (sLock) {
@@ -329,9 +328,8 @@ public class SdkSandboxActivityRegistry {
 
     /**
      * Injects dependencies into {@link SdkSandboxActivityRegistry}.
-     *
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     public static class Injector {
         public SdkSandboxLocalSingleton getSdkSandboxLocalSingleton() {
@@ -345,9 +343,8 @@ public class SdkSandboxActivityRegistry {
 
     /**
      * Holds the information about {@link SdkSandboxActivityHandler}.
-     *
-     * @hide
      */
+    @Hide
     private static class HandlerInfo {
         private final SandboxedSdkContext mSdkContext;
         private final SdkSandboxActivityHandler mHandler;

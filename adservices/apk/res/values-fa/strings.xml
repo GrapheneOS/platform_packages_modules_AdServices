@@ -62,7 +62,7 @@
     <string name="notificationUI_right_control_button_text_eu" msgid="515640904971092242">"روشن کردن"</string>
     <string name="notificationUI_more_button_text" msgid="5675315920171576420">"بیشتر"</string>
     <string name="notificationUI_confirmation_accept_title" msgid="404510501246686605">"از مشارکت شما سپاس‌گزاریم"</string>
-    <string name="notificationUI_confirmation_accept_subtitle" msgid="7583794584528601080">"شما عضوی از نسخه بتای حریم خصوصی آگهی‌های Android هستید. «جعبه امن حریم خصوصی» برای دستگاه شما روشن شده است.\n\nهرزمان بخواهید می‌توانید در تنظیمات حریم خصوصی اطلاعات بیشتری کسب کنید یا نسخه بتا را خاموش کنید."</string>
+    <string name="notificationUI_confirmation_accept_subtitle" msgid="7583794584528601080">"شما عضوی از نسخه بتای حریم خصوصی آگهی‌های Android هستید. «جعبه امن حریم خصوصی» برای دستگاه شما روشن شده است.\n\nهر زمان‌که بخواهید می‌توانید در تنظیمات حریم خصوصی اطلاعات بیشتری کسب کنید یا نسخه بتا را خاموش کنید."</string>
     <string name="notificationUI_confirmation_decline_title" msgid="2937414869667970488">"انتخاب کرده‌اید که شرکت نکنید"</string>
     <string name="notificationUI_confirmation_decline_subtitle" msgid="3295085635387592533">"از پاسختان سپاس‌گزاریم. «جعبه امن حریم خصوصی» برای دستگاه خاموش شده است.\n\nاگر نظرتان تغییر کرد یا خواستید اطلاعات بیشتری کسب کنید، به تنظیمات حریم خصوصی بروید."</string>
     <string name="notificationUI_confirmation_left_control_button_text" msgid="3258790274841570794">"تنظیمات حریم خصوصی"</string>
@@ -116,7 +116,7 @@
     <string name="notificationUI_how_it_works_fledge_measurement_expanded_text1" msgid="2371400801684689406">"•  از چه داده‌هایی استفاده می‌شود"</string>
     <string name="notificationUI_how_it_works_fledge_measurement_expanded_text2" msgid="8987693356712090573">"فعالیت شما در برنامه‌ای که در این دستگاه از آن استفاده می‌کنید."</string>
     <string name="notificationUI_how_it_works_fledge_measurement_expanded_text3" msgid="7773565890104741591">"•  برنامه‌ها چگونه از این داده‌ها استفاده می‌کنند"</string>
-    <string name="notificationUI_how_it_works_fledge_measurement_expanded_text4" msgid="5573774292711029982">"برنامه‌ها می‌توانند اطلاعاتی درباره چیزهایی که می‌پسندید در Android ذخیره کنند. برای مثال، اگر از برنامه‌ای درباره تمرین دو مارتون استفاده کنید، آن برنامه ممکن است نتیجه‌گیری کند که به کفش مخصوص دویدن علاقه‌مند هستید. اگر بعداً از برنامه دیگری استفاده کنید، آن برنامه می‌تواند آگهی کفش مخصوص دویدن را که توسط سایت اول پیشنهاد شده است به شما نشان دهد."</string>
+    <string name="notificationUI_how_it_works_fledge_measurement_expanded_text4" msgid="5573774292711029982">"برنامه‌ها می‌توانند اطلاعاتی درباره چیزهایی که می‌پسندید در Android ذخیره کنند. برای مثال، اگر از برنامه‌ای درباره تمرین دو ماراتون استفاده کنید، آن برنامه ممکن است نتیجه‌گیری کند که به کفش مخصوص دویدن علاقه‌مند هستید. اگر بعداً از برنامه دیگری استفاده کنید، آن برنامه می‌تواند آگهی کفش مخصوص دویدن را که توسط سایت اول پیشنهاد شده است به شما نشان دهد."</string>
     <string name="notificationUI_how_it_works_fledge_measurement_expanded_text5" msgid="6202984450003932259">"•  چگونه می‌توانید داده‌هایتان را مدیریت کنید"</string>
     <string name="notificationUI_how_it_works_fledge_measurement_expanded_text6" msgid="1154114779682761598">"Android مرتباً داده‌های پیشنهادی برنامه‌ها را به‌طور خودکار حذف می‌کند. اگر از برنامه‌ای دوباره استفاده کنید ممکن است دوباره در فهرست پیدا شود."</string>
     <string name="notificationUI_how_it_works_fledge_measurement_expanded_text7" msgid="3723406904978281843">"به‌علاوه هرزمان خواستید در تنظیمات حریم خصوصی می‌توانید آگهی‌های پیشنهادی برنامه‌ها را خاموش کنید، نگذارید برنامه‌های به شما آگهی پیشنهاد دهند، یا همه داده‌های پیشنهاد آگهی را بازنشانی کنید."</string>
@@ -148,7 +148,7 @@
     <string name="settingsUI_main_view_info_text9" msgid="8099947772206651223">"برنامه‌ها می‌توانند از «جعبه امن حریم خصوصی» برای سنجش اثربخشی آگهی‌هایشان استفاده کنند. برای انجام این کار، تبلیغ‌کنندگان می‌توانند داده‌های مربوط به تعاملات شما بین آگهی‌ها و برنامه‌هایشان را به‌طور موقت در Android ذخیره کنند. مقدار داده‌ای که آن‌ها می‌توانند ذخیره کنند محدود است و این داده‌ها به‌طور منظم حذف خواهند شد.\n\nهرزمان خواستید با خاموش کردن «جعبه امن حریم خصوصی» می‌توانید این داده‌ها را حذف کنید."</string>
     <string name="settingsUI_topics_view_subtitle" msgid="2555242128148608108">"Android به‌طور دوره‌ای موضوع‌های اصلی موردعلاقه‌تان را براساس برنامه‌هایی که استفاده می‌کنید ارزیابی می‌کند. برنامه‌ها می‌توانند به Android درخواست بدهند که از این موضوع‌ها برای نشان دادن آگهی‌های مربوط‌تر به شما استفاده کنند.\n\nاگر موضوعی را مسدود کنید، تا زمانی‌که آن را رفع انسداد نکنید دوباره به فهرست اضافه نخواهد شد. ممکن است همچنان برخی‌از آگهی‌های مربوط را مشاهده کنید."</string>
     <string name="settingsUI_block_topic_title" msgid="542801436874037128">"مسدود کردن"</string>
-    <string name="settingsUI_unblock_topic_title" msgid="9183891456548567284">"لغو انسداد"</string>
+    <string name="settingsUI_unblock_topic_title" msgid="9183891456548567284">"رفع انسداد"</string>
     <string name="settingsUI_blocked_topics_title" msgid="84411550241312692">"علایقی که مسدود کرده‌اید"</string>
     <string name="settingsUI_reset_topics_title" msgid="4659272636850648155">"بازنشانی همه موضوع‌های موردعلاقه"</string>
     <string name="settingsUI_topics_view_no_topics_text" msgid="8337078176142128219">"درحال‌حاضر علاقه‌ای برای نمایش وجود ندارد."</string>
@@ -512,7 +512,7 @@
     <string name="topic10227" msgid="7011042093822468388">"بازی‌های ویدیویی و رایانه‌ای"</string>
     <string name="topic10228" msgid="6883716111007300369">"بازی‌های اکشن و پلاتفرم"</string>
     <string name="topic10229" msgid="1448569034984381121">"بازی‌های ماجراجویی"</string>
-    <string name="topic10230" msgid="3350872631578952799">"بازی‌های نامرتب"</string>
+    <string name="topic10230" msgid="3350872631578952799">"بازی‌های راحت"</string>
     <string name="topic10231" msgid="405082026972839048">"بازی‌های ویدیویی رقابتی"</string>
     <string name="topic10232" msgid="1839026948327779776">"بازی‌های اتومبیل‌رانی و مسابقه‌ای"</string>
     <string name="topic10233" msgid="1188186151495453281">"بازی‌های مبارزه‌ای"</string>
@@ -565,7 +565,7 @@
     <string name="topic10280" msgid="3168053876492638177">"پیامک و پیام‌رسانی فوری"</string>
     <string name="topic10281" msgid="582764575763317221">"گپ صوتی و تصویری"</string>
     <string name="topic10282" msgid="7165187778548433480">"پردازشگر سیگنال تصویر (ISP)"</string>
-    <string name="topic10283" msgid="4990902662337451282">"رساننده خدمات تلفن"</string>
+    <string name="topic10283" msgid="4990902662337451282">"فراهم‌ساز خدمات تلفن"</string>
     <string name="topic10284" msgid="8298837964949288587">"آهنگ زنگ و زمینه تلفن همراه"</string>
     <string name="topic10285" msgid="5409600379647005862">"موتور جستجو"</string>
     <string name="topic10286" msgid="5120434472606081895">"تلفن هوشمند"</string>
@@ -695,7 +695,7 @@
     <string name="topic10410" msgid="7501849152641094734">"گلف"</string>
     <string name="topic10411" msgid="6678464213609789748">"ژیمناستیک"</string>
     <string name="topic10412" msgid="335770351079973128">"هاکی"</string>
-    <string name="topic10413" msgid="416366556259783701">"اسکیت روی یخ"</string>
+    <string name="topic10413" msgid="416366556259783701">"پاتیناژ"</string>
     <string name="topic10414" msgid="6909439381556710013">"هنرهای رزمی"</string>
     <string name="topic10415" msgid="4535534983750709163">"مسابقه موتورسواری"</string>
     <string name="topic10416" msgid="1687911875093638923">"بازی‌های المپیک"</string>

@@ -89,6 +89,7 @@ android_test {
         "services.core",
         "modules-utils-build",
         "sdk_sandbox_flags_lib",
+        "sdk_sandbox_app_flags_lib",
         "adservices_flags_lib",
     ],
     data: [
@@ -111,6 +112,10 @@ android_test {
     defaults: [
         "SdkSandboxUnitTestsDefault",
         "framework-sdksandbox-jarjar-defaults",
+    ],
+    static_libs: [
+        "sdk_sandbox_app_flags_lib",
+        "flag-junit",
     ],
     manifest: "SdkSandboxFrameworkManifest.xml",
     test_config: "SdkSandboxFrameworkTest.xml",

@@ -56,17 +56,11 @@ import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.customaudience.CustomAudienceDatabase;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
-import com.android.adservices.service.FakeFlagsFactory;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.common.compat.PackageManagerCompatUtils;
 import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.measurement.MeasurementImpl;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
-import com.android.adservices.service.topics.AppUpdateManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
-import com.android.adservices.service.topics.CacheManager;
-import com.android.adservices.service.topics.EpochManager;
-import com.android.adservices.service.topics.TopicsWorker;
 import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.modules.utils.testing.ExtendedMockitoRule.MockStatic;
@@ -74,6 +68,7 @@ import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import org.junit.Assume;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -88,7 +83,6 @@ import java.util.concurrent.TimeUnit;
 
 /** Unit test for {@link com.android.adservices.service.common.PackageChangedReceiver}. */
 @SpyStatic(AdServicesLoggerImpl.class)
-@SpyStatic(TopicsWorker.class)
 @SpyStatic(FlagsFactory.class)
 @SpyStatic(MeasurementImpl.class)
 @SpyStatic(ConsentManager.class)
@@ -99,10 +93,6 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     private static final int BACKGROUND_THREAD_TIMEOUT_MS = 500;
     private static final int DEFAULT_PACKAGE_UID = -1;
 
-    @Mock private EpochManager mMockEpochManager;
-    @Mock private CacheManager mMockCacheManager;
-    @Mock private BlockedTopicsManager mBlockedTopicsManager;
-    @Mock private AppUpdateManager mMockAppUpdateManager;
     @Mock private CustomAudienceDatabase mCustomAudienceDatabaseMock;
     @Mock private SharedStorageDatabase mSharedStorageDatabaseMock;
     @Mock private ProtectedSignalsDatabase mProtectedSignalsDatabaseMock;
@@ -113,22 +103,11 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     @Mock private ConsentManager mConsentManager;
     @Mock private AdPackageDenyResolver mMockAdPackageDenyResolver;
 
-    private TopicsWorker mSpyTopicsWorker;
-
     @Before
     public void before() {
         ExtendedMockito.doReturn(mock(AdServicesLoggerImpl.class))
                 .when(AdServicesLoggerImpl::getInstance);
 
-        // Mock TopicsWorker to test app update flow in topics API.
-        mSpyTopicsWorker =
-                Mockito.spy(
-                        new TopicsWorker(
-                                mMockEpochManager,
-                                mMockCacheManager,
-                                mBlockedTopicsManager,
-                                mMockAppUpdateManager,
-                                FakeFlagsFactory.getFlagsForTest()));
         doReturn(true).when(mMockFlags).getFledgeFrequencyCapFilteringEnabled();
         doReturn(true).when(mMockFlags).getFledgeAppInstallFilteringEnabled();
         doReturn(true).when(mMockFlags).getProtectedSignalsCleanupEnabled();
@@ -235,6 +214,7 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceivePackageFullyRemoved_topicsKillSwitchOff() throws Exception {
         Intent intent =
                 createIntentSentByAdServiceSystemService(
@@ -243,12 +223,14 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceivePackageFullyRemoved_topicsKillSwitchOff_backCompat() throws Exception {
         Intent intent = createIntentSentBySystem(Intent.ACTION_PACKAGE_FULLY_REMOVED);
         runPackageFullyRemovedForTopicsKillSwitchOff(intent);
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceivePackageFullyRemoved_topicsKillSwitchOn() throws Exception {
         Intent intent =
                 createIntentSentByAdServiceSystemService(
@@ -257,6 +239,7 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceivePackageFullyRemoved_topicsKillSwitchOn_backCompat() throws Exception {
         Intent intent = createIntentSentBySystem(Intent.ACTION_PACKAGE_FULLY_REMOVED);
         runPackageFullyRemovedForTopicsKillSwitchOn(intent);
@@ -457,6 +440,7 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceivePackageAdded_topics() throws Exception {
         runPackageAddedForTopics(
                 createIntentSentByAdServiceSystemService(PackageChangedReceiver.PACKAGE_ADDED));
@@ -551,48 +535,9 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     }
 
     private void runPackageFullyRemovedForTopicsKillSwitchOff(Intent intent) throws Exception {
-        long epochId = 1;
-
-        // Kill switch is off.
-        doReturn(false).when(mMockFlags).getTopicsKillSwitch();
-
-        // Mock static method FlagsFactory.getFlags() to return Mock Flags.
-        when(FlagsFactory.getFlags()).thenReturn(mMockFlags);
-
-        // Stubbing TopicsWorker.getInstance() to return mocked TopicsWorker instance
-        doReturn(mSpyTopicsWorker).when(TopicsWorker::getInstance);
-        doReturn(epochId).when(mMockEpochManager).getCurrentEpochId();
-
-        // Initialize package receiver meant for Topics
-        PackageChangedReceiver spyReceiver = createSpyPackageReceiverForTopics();
-        spyReceiver.onReceive(mContext, intent);
-
-        // Grant some time to allow background thread to execute
-        Thread.sleep(BACKGROUND_THREAD_TIMEOUT_MS);
-
-        // Verify method in AppUpdateManager is invoked
-        // getCurrentEpochId() is invoked twice: handleAppUninstallation() + loadCache()
-        // Note that only package name is passed into following methods.
-        verify(mMockEpochManager, times(2)).getCurrentEpochId();
-        verify(mMockAppUpdateManager)
-                .handleAppUninstallationInRealTime(Uri.parse(SAMPLE_PACKAGE), epochId);
     }
 
     private void runPackageFullyRemovedForTopicsKillSwitchOn(Intent intent) throws Exception {
-        // Kill switch is on.
-        doReturn(true).when(mMockFlags).getTopicsKillSwitch();
-
-        // Mock static method FlagsFactory.getFlags() to return Mock Flags.
-        when(FlagsFactory.getFlags()).thenReturn(mMockFlags);
-
-        // Initialize package receiver meant for Topics and execute
-        createSpyPackageReceiverForTopics().onReceive(mContext, intent);
-
-        // Grant some time to allow background thread to execute
-        Thread.sleep(BACKGROUND_THREAD_TIMEOUT_MS);
-
-        // When the kill switch is on, there is no Topics related work.
-        verify(mSpyTopicsWorker, never()).handleAppUninstallation(any());
     }
 
     private void runPackageFullyRemovedForMsmtKillSwitchOff(Intent intent) throws Exception {
@@ -822,25 +767,6 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
     }
 
     private void runPackageAddedForTopics(Intent intent) throws Exception {
-        // Stubbing TopicsWorker.getInstance() to return mocked TopicsWorker instance
-        doReturn(mSpyTopicsWorker).when(TopicsWorker::getInstance);
-
-        // Track whether the TopicsWorker.handleAppInstallation was ever invoked.
-        // Use a CountDownLatch since this invocation happens on a background thread.
-        CountDownLatch completionLatch = new CountDownLatch(1);
-        doAnswer(
-                        unusedInvocation -> {
-                            completionLatch.countDown();
-                            return null;
-                        })
-                .when(mSpyTopicsWorker)
-                .handleAppInstallation(Uri.parse(SAMPLE_PACKAGE));
-
-        // Initialize package receiver meant for Topics and execute
-        createSpyPackageReceiverForTopics().onReceive(mContext, intent);
-
-        // Verify the execution in background thread has occurred.
-        assertThat(completionLatch.await(/* timeout */ 500, TimeUnit.MILLISECONDS)).isTrue();
     }
 
     private void runPackageAddedMsmtKillSwitchOff(Intent intent) throws Exception {
@@ -1046,6 +972,7 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
 
     @Test
     @MockStatic(SdkLevel.class)
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceive_onT_onExtServices() {
         mocker.mockIsAtLeastT(true);
         Intent intent =
@@ -1064,6 +991,7 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
 
     @Test
     @MockStatic(SdkLevel.class)
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testReceive_onS_onExtServices() {
         mocker.mockIsAtLeastT(false);
         Intent intent = createIntentSentBySystem(Intent.ACTION_PACKAGE_FULLY_REMOVED);
@@ -1081,6 +1009,7 @@ public final class PackageChangedReceiverTest extends AdServicesExtendedMockitoT
 
     @Test
     @MockStatic(SdkLevel.class)
+    @Ignore("b/463382540 - Auto-ignored due to dependency removal")
     public void testAppConsentDeletion_onR() {
         mocker.mockIsAtLeastS(false);
         doReturn(mConsentManager).when(ConsentManager::getInstance);

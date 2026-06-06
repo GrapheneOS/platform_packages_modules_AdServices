@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.sdksandbox.LogUtil;
@@ -44,9 +45,8 @@ import javax.annotation.concurrent.ThreadSafe;
 
 /**
  * Implementation of {@link SdkSandboxServiceProvider}.
- *
- * @hide
  */
+@Hide
 @ThreadSafe
 class SdkSandboxServiceProviderImpl implements SdkSandboxServiceProvider {
 

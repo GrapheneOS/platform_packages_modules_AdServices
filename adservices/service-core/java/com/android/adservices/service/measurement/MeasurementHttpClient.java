@@ -16,6 +16,7 @@
 
 package com.android.adservices.service.measurement;
 
+import android.annotation.Hide;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -49,9 +50,8 @@ import javax.net.ssl.X509TrustManager;
 
 /**
  * Utility class related to network related activities
- *
- * @hide
  */
+@Hide
 public class MeasurementHttpClient {
     private static final String APEX_VERSION_WHEN_NOT_FOUND = "000000";
 

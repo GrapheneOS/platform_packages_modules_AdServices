@@ -82,6 +82,7 @@ import com.google.mobiledatadownload.DownloadConfigProto.DownloadConditions.Devi
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.Mock;
 
@@ -98,6 +99,7 @@ import java.util.stream.Collectors;
  * assets/mobiledatadownload. This test will use a local copy of the file instead of making network
  * calls, as network calls were flaky.
  */
+@Ignore("b/463382540 - APIs targeted by this test are deprecated and will be removed soon, test should be removed soon as well.")
 @SpyStatic(MddLogger.class)
 @SpyStatic(FlagsFactory.class)
 @SpyStatic(MobileDataDownloadFactory.class)

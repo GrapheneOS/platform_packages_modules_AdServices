@@ -36,8 +36,6 @@ import java.io.IOException;
  *
  * <p>The implementor of this service needs to override the onGetAppSetIdProvider method and provide
  * an app-scoped or developer-account scoped unique appSetId.
- *
- * @hide
  */
 @SystemApi
 public abstract class AppSetIdProviderService extends Service {

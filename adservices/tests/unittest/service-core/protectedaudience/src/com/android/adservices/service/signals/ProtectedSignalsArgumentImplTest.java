@@ -176,9 +176,7 @@ public class ProtectedSignalsArgumentImplTest {
 
     private boolean isValidJson(String jsonString) {
         try {
-            JsonParser parser = new JsonParser();
-            parser.parse(jsonString);
-            return true;
+            return JsonParser.parseString(jsonString) != null;
         } catch (JsonSyntaxException e) {
             return false;
         }

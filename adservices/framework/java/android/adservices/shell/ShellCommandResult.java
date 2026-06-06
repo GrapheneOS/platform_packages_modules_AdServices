@@ -16,6 +16,7 @@
 
 package android.adservices.shell;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -24,9 +25,8 @@ import java.util.Objects;
 
 /**
  * Represents the response from the runShellCommand API.
- *
- * @hide
  */
+@Hide
 public final class ShellCommandResult implements Parcelable {
 
     private static final int RESULT_OK = 0;
@@ -113,9 +113,8 @@ public final class ShellCommandResult implements Parcelable {
 
     /**
      * Builder for {@link ShellCommandResult}.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private int mResultCode = RESULT_OK;
         @Nullable private String mOut;

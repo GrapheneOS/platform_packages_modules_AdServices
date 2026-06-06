@@ -105,11 +105,6 @@
 
         <!-- START - Used by BlockedTopicsSettingsUiAutomatorTest ConsentManager.enable() on S- -->
 
-        <!-- Epoch computation Job. -->
-        <service android:name="com.android.adservices.service.topics.EpochJobService"
-                 android:permission="android.permission.BIND_JOB_SERVICE">
-        </service>
-
         <!-- Mdd background Job. -->
         <service android:name="com.android.adservices.download.MddJobService"
                  android:permission="android.permission.BIND_JOB_SERVICE">

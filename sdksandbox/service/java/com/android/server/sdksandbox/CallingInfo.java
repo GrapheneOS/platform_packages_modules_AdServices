@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -29,8 +30,8 @@ import java.util.Objects;
 
 /**
  * Representation of a caller for an SDK sandbox.
- * @hide
  */
+@Hide
 public final class CallingInfo {
 
     private final int mUid;

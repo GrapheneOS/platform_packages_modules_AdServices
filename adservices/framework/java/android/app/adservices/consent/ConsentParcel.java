@@ -16,6 +16,7 @@
 
 package android.app.adservices.consent;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -26,15 +27,14 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Represent a User Consent.
- *
- * @hide
  */
+@Hide
 public final class ConsentParcel implements Parcelable {
+
     /**
      * Consent Api Types.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(value = {UNKNOWN, ALL_API, TOPICS, FLEDGE, MEASUREMENT})
     @Retention(RetentionPolicy.SOURCE)
     public @interface ConsentApiType {}

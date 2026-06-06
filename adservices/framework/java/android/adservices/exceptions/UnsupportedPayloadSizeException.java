@@ -16,13 +16,13 @@
 
 package android.adservices.exceptions;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 /**
  * Exception used when the size of a payload is not supported.
- *
- * @hide
  */
+@Hide
 public class UnsupportedPayloadSizeException extends IllegalStateException {
     private final int mPayloadSizeKb;
 

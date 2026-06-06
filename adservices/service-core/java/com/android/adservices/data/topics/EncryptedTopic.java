@@ -16,6 +16,7 @@
 
 package com.android.adservices.data.topics;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import com.android.internal.annotations.Immutable;
@@ -27,9 +28,8 @@ import java.util.Objects;
 
 /**
  * POJO Represents an Encrypted Topic.
- *
- * @hide
  */
+@Hide
 @Immutable
 @AutoValue
 public abstract class EncryptedTopic {

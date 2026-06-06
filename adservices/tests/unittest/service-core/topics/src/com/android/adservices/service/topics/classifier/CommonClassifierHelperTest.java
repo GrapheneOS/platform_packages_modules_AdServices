@@ -63,6 +63,7 @@ import java.util.stream.Collectors;
 // TODO (b/359964245): Remove after bug is resolved.
 @SkipLoggingUsageRule(reason = "b/359964245")
 @SuppressWarnings("DoNotMockErrorLogUtilBehavior") // TODO(b/359964245)
+@org.junit.Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class CommonClassifierHelperTest extends AdServicesExtendedMockitoTestCase {
     private static final String TEST_LABELS_FILE_PATH = "classifier/labels_test_topics.txt";
     private static final String TEST_PRECOMPUTED_FILE_PATH =

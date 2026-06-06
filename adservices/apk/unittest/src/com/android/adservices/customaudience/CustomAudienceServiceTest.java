@@ -17,124 +17,42 @@
 package com.android.adservices.customaudience;
 
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.any;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.eq;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.never;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.spyOn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
 
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.IBinder;
 
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
-import com.android.adservices.download.MddJob;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.common.PackageChangedReceiver;
-import com.android.adservices.service.consent.AdServicesApiConsent;
-import com.android.adservices.service.consent.AdServicesApiType;
-import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.customaudience.CustomAudienceServiceImpl;
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
 import org.junit.Test;
 import org.mockito.Mock;
 
-@SpyStatic(ConsentManager.class)
 @SpyStatic(CustomAudienceServiceImpl.class)
-@SpyStatic(PackageChangedReceiver.class)
-@SpyStatic(MddJob.class)
 public final class CustomAudienceServiceTest extends AdServicesExtendedMockitoTestCase {
-    private final Flags mFlagsWithAdSelectionSwitchOnGaUxEnabled =
-            new FlagsWithKillSwitchOnGaUxEnabled();
-    private final Flags mFlagsWithAdSelectionSwitchOffGaUxEnabled =
-            new FlagsWithKillSwitchOffGaUxEnabled();
 
     @Mock private CustomAudienceServiceImpl mMockCustomAudienceServiceImpl;
-    @Mock private ConsentManager mConsentManagerMock;
-    @Mock private PackageManager mPackageManagerMock;
 
-    /**
-     * Test whether the service is not bindable when the kill switch is on with the GA UX flag on.
-     */
     @Test
-    public void testBindableCustomAudienceServiceKillSwitchOnGaUxEnabled() {
-        CustomAudienceService customAudienceService =
-                new CustomAudienceService(mFlagsWithAdSelectionSwitchOnGaUxEnabled);
-        customAudienceService.onCreate();
-        IBinder binder = customAudienceService.onBind(getIntentForCustomAudienceService());
-        assertNull(binder);
-
-        verify(mConsentManagerMock, never()).getConsent();
-        verify(mConsentManagerMock, never()).getConsent(any());
-        verify(MddJob::scheduleAllMddJobs, never());
-    }
-
-    /**
-     * Test whether the service is bindable and works properly when the kill switch is off with the
-     * GA UX flag on.
-     */
-    @Test
-    public void testBindableCustomAudienceServiceKillSwitchOffGaUxEnabled() {
+    public void testBindableCustomAudienceService_noKillswitch() {
         doReturn(mMockCustomAudienceServiceImpl)
                 .when(() -> CustomAudienceServiceImpl.create(any(Context.class)));
-        doReturn(mConsentManagerMock).when(() -> ConsentManager.getInstance());
-        doReturn(AdServicesApiConsent.GIVEN)
-                .when(mConsentManagerMock)
-                .getConsent(eq(AdServicesApiType.FLEDGE));
-        ExtendedMockito.doReturn(true)
-                .when(() -> PackageChangedReceiver.enableReceiver(any(Context.class), any()));
-        doNothing().when(MddJob::scheduleAllMddJobs);
+        CustomAudienceService customAudienceService = new CustomAudienceService();
 
-        CustomAudienceService customAudienceServiceSpy =
-                new CustomAudienceService(mFlagsWithAdSelectionSwitchOffGaUxEnabled);
+        customAudienceService.onCreate();
+        IBinder binder =
+                customAudienceService.onBind(
+                        new Intent(
+                                ApplicationProvider.getApplicationContext(),
+                                CustomAudienceService.class));
 
-        spyOn(customAudienceServiceSpy);
-        doReturn(mPackageManagerMock).when(customAudienceServiceSpy).getPackageManager();
-
-        customAudienceServiceSpy.onCreate();
-        IBinder binder = customAudienceServiceSpy.onBind(getIntentForCustomAudienceService());
         assertNotNull(binder);
-
-        verify(mConsentManagerMock, never()).getConsent();
-        verify(mConsentManagerMock).getConsent(eq(AdServicesApiType.FLEDGE));
-        verify(() -> PackageChangedReceiver.enableReceiver(any(Context.class), any()));
-        verify(MddJob::scheduleAllMddJobs);
     }
 
-    private Intent getIntentForCustomAudienceService() {
-        return new Intent(ApplicationProvider.getApplicationContext(), CustomAudienceService.class);
-    }
-
-    private static class FlagsWithKillSwitchOnGaUxEnabled implements Flags {
-        @Override
-        public boolean getFledgeCustomAudienceServiceKillSwitch() {
-            return true;
-        }
-
-        @Override
-        public boolean getGaUxFeatureEnabled() {
-            return true;
-        }
-    }
-
-    private static class FlagsWithKillSwitchOffGaUxEnabled implements Flags {
-        @Override
-        public boolean getFledgeCustomAudienceServiceKillSwitch() {
-            return false;
-        }
-
-        @Override
-        public boolean getGaUxFeatureEnabled() {
-            return true;
-        }
-    }
 }

@@ -16,15 +16,15 @@
 
 package com.android.server.sdksandbox.helpers;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.util.ArraySet;
 
 /**
  * Helper class for String operations.
- *
- * @hide
  */
+@Hide
 public class StringHelper {
     /**
      * Checks if a given input string matches any of the given patterns. Each pattern can contain

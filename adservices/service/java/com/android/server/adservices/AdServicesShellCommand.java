@@ -287,7 +287,12 @@ class AdServicesShellCommand extends BasicShellCommandHandler {
                             context,
                             AdServicesCommon.ACTION_SHELL_COMMAND_SERVICE,
                             IShellCommand.Stub::asInterface);
-            return serviceBinder.getService();
+            final long oldId = Binder.clearCallingIdentity();
+            try {
+                return serviceBinder.getService();
+            } finally {
+                Binder.restoreCallingIdentity(oldId);
+            }
         }
     }
 }

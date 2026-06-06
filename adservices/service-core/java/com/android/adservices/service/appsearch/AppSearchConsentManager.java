@@ -37,7 +37,6 @@ import com.android.adservices.service.common.feature.PrivacySandboxFeatureType;
 import com.android.adservices.service.consent.App;
 import com.android.adservices.service.consent.ConsentConstants;
 import com.android.adservices.service.consent.ConsentManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
 import com.android.adservices.service.ui.enrollment.collection.PrivacySandboxEnrollmentChannelCollection;
 import com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection;
 import com.android.adservices.shared.common.ApplicationContextSingleton;
@@ -577,16 +576,6 @@ public class AppSearchConsentManager {
         }
         if (!topics.isEmpty()) {
             adServicesManager.recordBlockedTopic(topics);
-        }
-        // Save migration has happened into shared preferences.
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putBoolean(BlockedTopicsManager.SHARED_PREFS_KEY_HAS_MIGRATED, true);
-        if (editor.commit()) {
-            LogUtil.d("Finished migrating blocked topics from AppSearch to System Service");
-        } else {
-            LogUtil.e(
-                    "Finished migrating blocked topics from AppSearch to System Service but shared"
-                            + " preference is not updated.");
         }
         return true;
     }

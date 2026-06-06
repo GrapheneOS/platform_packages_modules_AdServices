@@ -109,7 +109,8 @@ JNIEXPORT jbyteArray JNICALL Java_com_android_adservices_HpkeJni_decrypt
       return {};
   }
 
-  if (env->GetArrayLength(privateKey) != X25519_PRIVATE_KEY_LEN) {
+  if (env->GetArrayLength(privateKey) != X25519_PRIVATE_KEY_LEN ||
+      env->GetArrayLength(ciphertext) < X25519_PUBLIC_VALUE_LEN) {
       return {};
   }
 

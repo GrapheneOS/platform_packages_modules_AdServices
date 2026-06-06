@@ -18,10 +18,13 @@ package android.adservices.topics;
 import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_TOPICS;
 import static android.adservices.common.AdServicesStatusUtils.SERVICE_UNAVAILABLE_ERROR_MESSAGE;
 
-import android.adservices.common.AdServicesStatusUtils;
+import static com.android.adservices.shared.common.exception.AdServicesDeprecationConstants.TOPICS_SERVICE_DEPRECATION_MESSAGE;
+
 import android.adservices.common.CallerMetadata;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.annotation.TestApi;
@@ -38,6 +41,7 @@ import androidx.annotation.RequiresApi;
 import com.android.adservices.AdServicesCommon;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.ServiceBinder;
+import com.android.adservices.flags.Flags;
 import com.android.adservices.shared.common.exception.ServiceUnavailableException;
 
 import java.util.ArrayList;
@@ -51,16 +55,24 @@ import java.util.concurrent.Executor;
  *
  * <p>The instance of the {@link TopicsManager} can be obtained using {@link
  * Context#getSystemService} and {@link TopicsManager} class.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.topics, are
+ *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 @RequiresApi(Build.VERSION_CODES.S)
 public final class TopicsManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getTopicsLogger();
+
     /**
      * Constant that represents the service name for {@link TopicsManager} to be used in {@link
      * android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String TOPICS_SERVICE = "topics_service";
 
     // When an app calls the Topics API directly, it sets the SDK name to empty string.
@@ -91,9 +103,8 @@ public final class TopicsManager {
 
     /**
      * Create TopicsManager
-     *
-     * @hide
      */
+    @Hide
     public TopicsManager(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             throw new ServiceUnavailableException(SERVICE_UNAVAILABLE_ERROR_MESSAGE);
@@ -109,10 +120,9 @@ public final class TopicsManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public TopicsManager initialize(Context context) {
         mContext = context;
         mServiceBinder =
@@ -198,31 +208,24 @@ public final class TopicsManager {
                     new IGetTopicsCallback.Stub() {
                         @Override
                         public void onResult(GetTopicsResult resultParcel) {
-                            executor.execute(
-                                    () -> {
-                                        if (resultParcel.isSuccess()) {
-                                            callback.onResult(buildGetTopicsResponse(resultParcel));
-                                        } else {
-                                            // TODO: Errors should be returned in onFailure method.
-                                            callback.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            resultParcel));
-                                        }
-                                    });
+                            // Throws deprecation exception in any condition.
+                            executor.execute(() -> callback.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(int resultCode) {
-                            executor.execute(
-                                    () ->
-                                            callback.onError(
-                                                    AdServicesStatusUtils.asException(resultCode)));
+                            // Throws deprecation exception in any condition.
+                            executor.execute(() -> callback.onError(genDeprecatedException()));
                         }
                     });
         } catch (RemoteException e) {
             sLogger.e(e, "RemoteException");
             callback.onError(e);
         }
+    }
+
+    private IllegalStateException genDeprecatedException() {
+        return new IllegalStateException(TOPICS_SERVICE_DEPRECATION_MESSAGE);
     }
 
     private GetTopicsResponse buildGetTopicsResponse(GetTopicsResult resultParcel) {
@@ -268,8 +271,6 @@ public final class TopicsManager {
     /**
      * If the service is in an APK (as opposed to the system service), unbind it from the service to
      * allow the APK process to die.
-     *
-     * @hide Not sure if we'll need this functionality in the final API. For now, we need it for
      *     performance testing to simulate "cold-start" situations.
      */
     // TODO: change to @VisibleForTesting

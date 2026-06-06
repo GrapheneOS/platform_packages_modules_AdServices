@@ -16,6 +16,7 @@
 
 package com.android.adservices;
 
+import android.annotation.Hide;
 import android.util.Log;
 
 import com.google.errorprone.annotations.FormatMethod;
@@ -25,9 +26,8 @@ import java.util.Locale;
 
 /**
  * Logger factory to create logger for logging to logcat with the various logcat tags.
- *
- * @hide
  */
+@Hide
 public final class LoggerFactory {
     // NOTE: new log tags here also need to add to setAllLogcatTags() in
     // AbstractAdServicesFlagsSetterRule class
@@ -83,9 +83,8 @@ public final class LoggerFactory {
 
     /**
      * Logger for logging to logcat with the various logcat tags.
-     *
-     * @hide
      */
+    @Hide
     public static final class Logger {
         private final String mTag;
 

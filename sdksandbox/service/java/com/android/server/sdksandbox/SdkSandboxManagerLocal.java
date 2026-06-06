@@ -16,7 +16,10 @@
 
 package com.android.server.sdksandbox;
 
+import static android.app.sdksandbox.flags.Flags.FLAG_SDK_SANDBOX_API_DEPRECATION;
+
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SdkConstant;
 import android.annotation.SystemApi;
@@ -35,9 +38,10 @@ import com.android.tools.r8.keepanno.annotations.MemberAccessFlags;
 
 /**
  * Exposes APIs to {@code system_server} components outside of the module boundaries.
- *
- * @hide
+ * @deprecated The SDK sandbox is no longer supported.
  */
+@Deprecated
+@FlaggedApi(FLAG_SDK_SANDBOX_API_DEPRECATION)
 @SystemApi(client = SystemApi.Client.SYSTEM_SERVER)
 public interface SdkSandboxManagerLocal {
 
@@ -188,17 +192,18 @@ public interface SdkSandboxManagerLocal {
      *
      * @param clientAppPackageName package name of the client app
      * @param clientAppUid uid of the client app
-     * @hide
      */
+    @Hide
     boolean isInstrumentationRunning(@NonNull String clientAppPackageName, int clientAppUid);
 
     // TODO(b/282239822): Remove this workaround on Android VIC
+
     /**
      * Register the AdServicesManager System Service
      *
      * @param iBinder The AdServicesManagerService Binder.
-     * @hide
      */
+    @Hide
     void registerAdServicesManagerService(IBinder iBinder, boolean published);
 
     /**
@@ -212,7 +217,7 @@ public interface SdkSandboxManagerLocal {
      * @return effective target Sdk version for the sdk sandbox process.
      * @throws NameNotFoundException if the client package for the given sdk sandbox uid is not
      *     found.
-     * @hide
      */
+    @Hide
     int getEffectiveTargetSdkVersion(int sdkSandboxUid) throws NameNotFoundException;
 }

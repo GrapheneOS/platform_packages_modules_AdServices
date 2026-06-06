@@ -19,6 +19,7 @@ package android.adservices.common;
 import static android.adservices.common.AdServicesStatusUtils.StatusCode;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
@@ -35,8 +36,6 @@ import java.util.Objects;
  * Response parcel of the getAdServicesModuleStates API. {@link #getModuleStates()} returns a {@link
  * SparseIntArray} that maps {@link AdServicesCommonManager.Module} to {@link
  * AdServicesCommonManager.ModuleState}
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)
@@ -97,7 +96,7 @@ public final class AdServicesModuleStatesResponse implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         Objects.requireNonNull(out);
@@ -126,9 +125,8 @@ public final class AdServicesModuleStatesResponse implements Parcelable {
 
     /**
      * Builder for {@link AdServicesModuleStatesResponse} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @StatusCode private int mStatusCode = AdServicesStatusUtils.STATUS_UNSET;
 

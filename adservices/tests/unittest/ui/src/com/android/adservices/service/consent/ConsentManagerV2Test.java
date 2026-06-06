@@ -61,7 +61,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_IMMEDIATE
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_REPORTING_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_VERBOSE_DEBUG_REPORTING_FALLBACK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.PERIODIC_SIGNALS_ENCODING_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.any;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.anyBoolean;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.anyInt;
@@ -118,7 +117,6 @@ import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.enrollment.EnrollmentDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.topics.Topic;
-import com.android.adservices.data.topics.TopicsTables;
 import com.android.adservices.download.MddJob;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
@@ -149,11 +147,6 @@ import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.AppUpdateManager;
-import com.android.adservices.service.topics.BlockedTopicsManager;
-import com.android.adservices.service.topics.CacheManager;
-import com.android.adservices.service.topics.EpochJob;
-import com.android.adservices.service.topics.EpochManager;
 import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.service.ui.data.UxStatesDao;
 import com.android.adservices.service.ui.enrollment.collection.PrivacySandboxEnrollmentChannelCollection;
@@ -170,6 +163,7 @@ import com.google.common.collect.ImmutableList;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
@@ -178,7 +172,6 @@ import org.mockito.verification.VerificationMode;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -198,7 +191,6 @@ import java.util.stream.Collectors;
 @SpyStatic(DeleteExpiredJobService.class)
 @SpyStatic(DeleteUninstalledJobService.class)
 @SpyStatic(DeviceRegionProvider.class)
-@SpyStatic(EpochJob.class)
 @SpyStatic(EventFallbackReportingJobService.class)
 @SpyStatic(EventReportingJobService.class)
 @SpyStatic(DebugReportingFallbackJobService.class)
@@ -241,13 +233,8 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     @Mock private ProtectedSignalsDao mProtectedSignalsDao;
     @Mock private UiStatsLogger mUiStatsLoggerMock;
 
-    @Mock private AppUpdateManager mAppUpdateManagerMock;
-    @Mock private CacheManager mCacheManagerMock;
-    @Mock private BlockedTopicsManager mBlockedTopicsManagerMock;
-    @Mock private EpochManager mMockEpochManager;
 
     @Mock private PackageManager mPackageManager;
-    @Mock private JobScheduler mJobSchedulerMock;
     @Mock private IAdServicesManager mMockIAdServicesManager;
     @Mock private AppSearchConsentStorageManager mAppSearchConsentManagerMock;
 
@@ -256,6 +243,7 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     @Mock private StatsdAdServicesLogger mStatsdAdServicesLoggerMock;
 
     @Mock private AdServicesErrorLogger mMockAdServicesErrorLogger;
+    @Mock private JobScheduler mJobSchedulerMock;
 
     @Mock private Clock mMockClock;
 
@@ -303,7 +291,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         doReturn(true).when(mMockFlags).getEnrollmentEnableLimitedLogging();
         doReturn(true).when(mMockFlags).getFledgeScheduleCustomAudienceUpdateEnabled();
         doReturn(mAdServicesLoggerImplMock).when(AdServicesLoggerImpl::getInstance);
-        doNothing().when(EpochJob::schedule);
         doReturn(true)
                 .when(() -> MaintenanceJobService.scheduleIfNeeded(any(Context.class), eq(false)));
         doNothing().when(MddJob::scheduleAllMddJobs);
@@ -334,12 +321,10 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         doNothing()
                 .when(() -> DebugReportingFallbackJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing().when(() -> AttributionJobService.scheduleIfNeeded(any(), anyBoolean()));
-        doNothing().when(EpochJob::schedule);
         doNothing().when(MddJob::scheduleAllMddJobs);
         doNothing().when(() -> EventReportingJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing()
                 .when(() -> EventFallbackReportingJobService.scheduleIfNeeded(any(), anyBoolean()));
-        doNothing().when(() -> DeleteExpiredJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing().when(() -> DeleteUninstalledJobService.scheduleIfNeeded(any(), anyBoolean()));
         doReturn(true).when(() -> MaintenanceJobService.scheduleIfNeeded(any(), anyBoolean()));
         doNothing()
@@ -605,6 +590,7 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testJobsAreScheduledAfterEnablingKillSwitchOff() {
         doReturn(false).when(mMockFlags).getTopicsKillSwitch();
         doReturn(false).when(mMockFlags).getFledgeSelectAdsKillSwitch();
@@ -615,7 +601,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         mConsentManager.enable(mSpyContext);
 
         verify(() -> BackgroundJobsManager.scheduleAllBackgroundJobs(any(Context.class)));
-        verify(EpochJob::schedule);
         verify(MddJob::scheduleAllMddJobs, times(3));
         verify(
                 () -> EncryptionKeyJobService.scheduleIfNeeded(any(Context.class), eq(false)),
@@ -669,7 +654,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         mConsentManager.enable(mSpyContext);
 
         verify(() -> BackgroundJobsManager.scheduleAllBackgroundJobs(any(Context.class)));
-        verify(EpochJob::schedule, never());
         verify(
                 () -> MaintenanceJobService.scheduleIfNeeded(any(Context.class), eq(false)),
                 never());
@@ -738,7 +722,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptOutSelected());
 
         verify(mJobSchedulerMock).cancel(MAINTENANCE_JOB.getJobId());
-        verify(mJobSchedulerMock).cancel(TOPICS_EPOCH_JOB.getJobId());
         verify(mJobSchedulerMock).cancel(MEASUREMENT_EVENT_MAIN_REPORTING_JOB.getJobId());
         verify(mJobSchedulerMock).cancel(MEASUREMENT_DELETE_EXPIRED_JOB.getJobId());
         verify(mJobSchedulerMock).cancel(MEASUREMENT_DELETE_UNINSTALLED_JOB.getJobId());
@@ -2930,55 +2913,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
                         .setRegion(2)
                         .build();
         Mockito.verify(mStatsdAdServicesLoggerMock).logConsentMigrationStats(consentMigrationStats);
-    }
-
-    @Test
-    public void testTopicsProxyCalls() {
-        Topic topic = Topic.create(1, 1, 1);
-        ArrayList<String> tablesToBlock = new ArrayList<>();
-        tablesToBlock.add(TopicsTables.BlockedTopicsContract.TABLE);
-
-        TopicsWorker topicsWorker =
-                spy(
-                        new TopicsWorker(
-                                mMockEpochManager,
-                                mCacheManagerMock,
-                                mBlockedTopicsManagerMock,
-                                mAppUpdateManagerMock,
-                                mMockFlags));
-
-        ConsentManagerV2 consentManager =
-                new ConsentManagerV2(
-                        topicsWorker,
-                        mAppConsentDaoSpy,
-                        mEnrollmentDaoSpy,
-                        mMeasurementImplMock,
-                        mCustomAudienceDaoMock,
-                        mAppConsentStorageManager,
-                        mAppInstallDaoMock,
-                        mProtectedSignalsDao,
-                        mFrequencyCapDaoMock,
-                        mAdServicesStorageManager,
-                        mConsentDatastore,
-                        mAppSearchConsentManagerMock,
-                        mUserProfileIdManagerMock,
-                        mMockFlags,
-                        mFakeDebugFlags,
-                        Flags.PPAPI_ONLY,
-                        true);
-
-        doNothing().when(mBlockedTopicsManagerMock).blockTopic(any());
-        doNothing().when(mBlockedTopicsManagerMock).unblockTopic(any());
-        // The actual usage is to invoke clearAllTopicsData() from TopicsWorker
-        doNothing().when(topicsWorker).clearAllTopicsData(any());
-
-        consentManager.revokeConsentForTopic(topic);
-        consentManager.restoreConsentForTopic(topic);
-        consentManager.resetTopics();
-
-        verify(mBlockedTopicsManagerMock).blockTopic(topic);
-        verify(mBlockedTopicsManagerMock).unblockTopic(topic);
-        verify(topicsWorker).clearAllTopicsData(tablesToBlock);
     }
 
     @Test

@@ -32,6 +32,7 @@ import static com.android.adservices.AdServicesCommon.ACTION_TOPICS_SERVICE;
 import static com.android.adservices.AdServicesCommon.SYSTEM_PROPERTY_FOR_DEBUGGING_BINDER_TIMEOUT;
 import static com.android.adservices.AdServicesCommon.SYSTEM_PROPERTY_FOR_DEBUGGING_FEATURE_RAM_LOW;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.ComponentName;
 import android.content.Context;
@@ -58,9 +59,8 @@ import java.util.function.Function;
  * Service binder that connects to a service in the APK.
  *
  * <p>TODO: Make it robust. Currently this class ignores edge cases. TODO: Clean up the log
- *
- * @hide
  */
+@Hide
 // TODO(b/251429601): Add unit test for this class.
 final class AndroidServiceBinder<T> extends ServiceBinder<T> {
     // TODO(b/218519915): Revisit it.

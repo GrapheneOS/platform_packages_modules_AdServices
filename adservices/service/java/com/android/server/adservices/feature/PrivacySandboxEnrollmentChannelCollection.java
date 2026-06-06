@@ -16,11 +16,12 @@
 
 package com.android.server.adservices.feature;
 
+import android.annotation.Hide;
+
 /**
  * Privacy sandbox enrollment channels.
- *
- * @hide
  */
+@Hide
 public enum PrivacySandboxEnrollmentChannelCollection {
     CONSENT_NOTIFICATION_DEBUG_CHANNEL,
 

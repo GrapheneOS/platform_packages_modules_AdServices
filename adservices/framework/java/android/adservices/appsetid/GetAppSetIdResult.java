@@ -18,6 +18,7 @@ package android.adservices.appsetid;
 
 import android.adservices.common.AdServicesResponse;
 import android.adservices.common.AdServicesStatusUtils;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -30,13 +31,12 @@ import java.util.Objects;
 
 /**
  * Represent the result from the getAppSetId API.
- *
- * @hide
  */
+@Hide
 public final class GetAppSetIdResult extends AdServicesResponse {
     @NonNull private final String mAppSetId;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         SCOPE_APP,
@@ -86,13 +86,13 @@ public final class GetAppSetIdResult extends AdServicesResponse {
                 }
             };
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         out.writeInt(mStatusCode);
@@ -163,9 +163,8 @@ public final class GetAppSetIdResult extends AdServicesResponse {
 
     /**
      * Builder for {@link GetAppSetIdResult} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private @AdServicesStatusUtils.StatusCode int mStatusCode;
         @Nullable private String mErrorMessage;

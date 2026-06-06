@@ -17,6 +17,7 @@
 package com.android.server.adservices;
 
 import android.adservices.topics.Topic;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.app.adservices.topics.TopicParcel;
 
@@ -30,9 +31,8 @@ import java.util.stream.Collectors;
 
 /**
  * Class to manage blocked topics
- *
- * @hide
  */
+@Hide
 public class BlockedTopicsManager {
     private final TopicsDao mTopicsDao;
     private final int mUserIdentifier;

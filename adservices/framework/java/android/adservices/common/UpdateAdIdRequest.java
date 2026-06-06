@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.adservices.adid.AdId;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.Parcel;
@@ -27,8 +28,6 @@ import java.util.Objects;
 /**
  * The request sent from the AdIdProvider to update the AdId in Adservices, when the device updates
  * the AdId.
- *
- * @hide
  */
 // TODO(b/300445889): Consider using codegen for Parcelable.
 @SystemApi
@@ -65,7 +64,7 @@ public final class UpdateAdIdRequest implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         Objects.requireNonNull(out);

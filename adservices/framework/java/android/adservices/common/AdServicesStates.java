@@ -24,8 +24,6 @@ import android.os.Parcelable;
 /**
  * AdServicesStates exposed to system apps/services through the enableAdServices API. The bits
  * stored in this parcel can change frequently based on user interaction with the Ads settings page.
- *
- * @hide
  */
 @SystemApi
 public final class AdServicesStates implements Parcelable {

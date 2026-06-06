@@ -28,8 +28,10 @@ import static org.junit.Assert.assertThrows;
 import android.adservices.clients.topics.AdvertisingTopicsClient;
 import android.adservices.topics.GetTopicsResponse;
 import android.adservices.topics.Topic;
+import android.os.Process;
 
 import androidx.test.filters.FlakyTest;
+
 import com.android.adservices.common.AdServicesSupportHelper;
 import com.android.adservices.common.AdservicesTestHelper;
 import com.android.adservices.shared.testing.annotations.EnableDebugFlag;
@@ -41,6 +43,7 @@ import com.android.compatibility.common.util.ShellUtils;
 import com.android.modules.utils.build.SdkLevel;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -81,6 +84,7 @@ public final class TopicsConnectionTest extends CtsAdServicesTopicsConnectionTes
         Thread.sleep(3 * TEST_EPOCH_JOB_PERIOD_MS);
     }
 
+    @Ignore("b/463382540 - Topics Service APIs are deprecated, relevant features no longer work.")
     @FlakyTest(bugId = 422699447)
     @Test
     public void testEnableGlobalKillSwitch() throws Exception {
@@ -161,6 +165,7 @@ public final class TopicsConnectionTest extends CtsAdServicesTopicsConnectionTes
     /** Forces JobScheduler to run the Epoch Computation job */
     private void forceEpochComputationJob() {
         ShellUtils.runShellCommand(
-                "cmd jobscheduler run -f %s %d", mAdServicesPackageName, EPOCH_JOB_ID);
+                "cmd jobscheduler run --user %d -f %s %d",
+                Process.myUserHandle().getIdentifier(), mAdServicesPackageName, EPOCH_JOB_ID);
     }
 }

@@ -18,6 +18,7 @@ package android.adservices.adid;
 
 import android.adservices.common.AdServicesResponse;
 import android.adservices.common.AdServicesStatusUtils;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -27,9 +28,8 @@ import java.util.Objects;
 
 /**
  * Represent the result from the getAdId API.
- *
- * @hide
  */
+@Hide
 public final class GetAdIdResult extends AdServicesResponse {
     @NonNull private final String mAdId;
     private final boolean mLimitAdTrackingEnabled;
@@ -66,13 +66,13 @@ public final class GetAdIdResult extends AdServicesResponse {
                 }
             };
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         out.writeInt(mStatusCode);
@@ -143,9 +143,8 @@ public final class GetAdIdResult extends AdServicesResponse {
 
     /**
      * Builder for {@link GetAdIdResult} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private @AdServicesStatusUtils.StatusCode int mStatusCode;
         @Nullable private String mErrorMessage;

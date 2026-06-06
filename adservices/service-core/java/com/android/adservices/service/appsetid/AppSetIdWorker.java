@@ -30,6 +30,7 @@ import android.adservices.appsetid.GetAppSetIdResult;
 import android.adservices.appsetid.IAppSetIdProviderService;
 import android.adservices.appsetid.IGetAppSetIdCallback;
 import android.adservices.appsetid.IGetAppSetIdProviderCallback;
+import android.annotation.Hide;
 import android.annotation.WorkerThread;
 import android.content.Context;
 import android.os.RemoteException;
@@ -48,9 +49,8 @@ import javax.annotation.concurrent.ThreadSafe;
  * Worker class to handle AppSetId API Implementation.
  *
  * <p>This class is thread safe.
- *
- * @hide
  */
+@Hide
 @ThreadSafe
 @WorkerThread
 public final class AppSetIdWorker {

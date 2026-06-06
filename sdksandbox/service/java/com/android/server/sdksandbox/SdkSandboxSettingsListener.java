@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.sdksandbox.LogUtil;
@@ -46,9 +47,8 @@ import java.util.Set;
 
 /**
  * Listens to changes in DeviceConfig flags and caches their values
- *
- * @hide
  */
+@Hide
 public class SdkSandboxSettingsListener implements DeviceConfig.OnPropertiesChangedListener {
 
     private static final String TAG = "SdkSandboxManager";

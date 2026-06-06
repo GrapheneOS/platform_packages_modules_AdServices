@@ -20,6 +20,7 @@ import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTI
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID_MESSAGE;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import androidx.annotation.NonNull;
@@ -30,7 +31,17 @@ import com.android.internal.util.Preconditions;
 import java.util.Arrays;
 import java.util.Objects;
 
-/** Represents ad selection data collected from device for ad selection. */
+/**
+ * Represents ad selection data collected from device for ad selection.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
+ *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
+ */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class GetAdSelectionDataOutcome {
     private final long mAdSelectionId;
     @Nullable private final byte[] mAdSelectionData;
@@ -50,7 +61,6 @@ public final class GetAdSelectionDataOutcome {
     }
 
     /** Returns the id that uniquely identifies this GetAdSelectionData payload. */
-    @FlaggedApi(Flags.FLAG_FLEDGE_AUCTION_SERVER_GET_AD_SELECTION_DATA_ID_ENABLED)
     public long getAdSelectionDataId() {
         return mAdSelectionId;
     }
@@ -67,9 +77,8 @@ public final class GetAdSelectionDataOutcome {
 
     /**
      * Builder for {@link GetAdSelectionDataOutcome} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private long mAdSelectionId;
         @Nullable private byte[] mAdSelectionData;

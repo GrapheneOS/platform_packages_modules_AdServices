@@ -18,6 +18,7 @@ package android.adservices.exceptions;
 
 import static java.util.Locale.ENGLISH;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 
@@ -26,9 +27,8 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Exception thrown by the service when a failed HTTP request is the cause of a failed API call.
- *
- * @hide
  */
+@Hide
 public class AdServicesNetworkException extends AdServicesException {
     /**
      * Error code indicating that the service received an <a
@@ -71,7 +71,7 @@ public class AdServicesNetworkException extends AdServicesException {
     @Retention(RetentionPolicy.SOURCE)
     public @interface ErrorCode {}
 
-    /** @hide */
+    @Hide
     public static final String INVALID_ERROR_CODE_MESSAGE = "Valid error code must be set.";
 
     @ErrorCode private final int mErrorCode;

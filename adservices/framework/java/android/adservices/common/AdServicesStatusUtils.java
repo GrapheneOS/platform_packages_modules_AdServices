@@ -16,10 +16,13 @@
 
 package android.adservices.common;
 
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.LimitExceededException;
 
+import com.android.adservices.flags.Flags;
 import com.android.adservices.shared.common.exception.ProviderServiceInternalException;
 import com.android.adservices.shared.common.exception.ProviderServiceTaskCancelledException;
 import com.android.adservices.shared.common.exception.ServiceUnavailableException;
@@ -34,9 +37,13 @@ import java.util.concurrent.TimeoutException;
  * Utility class containing status codes and functions used by various response objects.
  *
  * <p>Those status codes are internal only.
- *
- * @hide
+ *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
+ *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
+ *     documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class AdServicesStatusUtils {
 
     /**
@@ -376,6 +383,12 @@ public final class AdServicesStatusUtils {
     public static final String CALLER_NOT_ALLOWED_DENY_LIST_ERROR_MESSAGE =
             "Caller is not authorized to call this API as caller is in deny list.";
 
+    /**
+     * The error message to be returned along with {@link IllegalStateException} when the AdServices
+     * API is disabled.
+     */
+    public static final String ADSERVICES_DISABLED_ERROR_MESSAGE = "AdServices API is disabled.";
+
     /** Returns true for a successful status. */
     public static boolean isSuccess(@StatusCode int statusCode) {
         return statusCode == STATUS_SUCCESS;
@@ -443,6 +456,8 @@ public final class AdServicesStatusUtils {
                 return new IllegalStateException(DEV_SESSION_FAILURE_MESSAGE);
             case STATUS_CALLER_NOT_ALLOWED_DENY_LIST:
                 return new SecurityException(CALLER_NOT_ALLOWED_DENY_LIST_ERROR_MESSAGE);
+            case STATUS_ADSERVICES_DISABLED:
+                return new IllegalStateException(ADSERVICES_DISABLED_ERROR_MESSAGE);
             default:
                 return new IllegalStateException();
         }
@@ -457,9 +472,8 @@ public final class AdServicesStatusUtils {
 
     /**
      * Result codes that are common across various APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = {"STATUS_"},
             value = {

@@ -22,6 +22,7 @@ import android.adservices.shell.IShellCommand;
 import android.adservices.shell.IShellCommandCallback;
 import android.adservices.shell.ShellCommandParam;
 import android.adservices.shell.ShellCommandResult;
+import android.annotation.Hide;
 import android.os.Build;
 import android.os.RemoteException;
 import android.util.Log;
@@ -48,9 +49,8 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>This internally calls {@link AdServicesShellCommandHandler} which has main logic to execute
  * the shell command.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 public final class ShellCommandServiceImpl extends IShellCommand.Stub {
 

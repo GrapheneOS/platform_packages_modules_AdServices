@@ -21,6 +21,7 @@ import static com.android.adservices.service.measurement.util.MathUtils.extractV
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__ENROLLMENT_INVALID;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__MEASUREMENT;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.Context;
 import android.net.Uri;
@@ -75,9 +76,8 @@ import java.util.stream.Collectors;
 
 /**
  * Download and decode Response Based Registration
- *
- * @hide
  */
+@Hide
 public class AsyncSourceFetcher {
 
     private static final long ONE_DAY_IN_SECONDS = TimeUnit.DAYS.toSeconds(1);

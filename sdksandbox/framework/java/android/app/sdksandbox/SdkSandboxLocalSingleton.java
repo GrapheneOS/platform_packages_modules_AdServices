@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.app.sdksandbox.sdkprovider.SdkSandboxClientImportanceListener;
 import android.app.sdksandbox.sdkprovider.SdkSandboxController.SdkSandboxClientImportanceListenerProxy;
@@ -31,9 +32,8 @@ import java.util.Objects;
 
 /**
  * Singleton for a privacy sandbox, which is initialised when the sandbox is created.
- *
- * @hide
  */
+@Hide
 public class SdkSandboxLocalSingleton {
 
     private static final String TAG = "SandboxLocalSingleton";

@@ -17,14 +17,14 @@ package com.android.server.adservices;
 
 import static com.android.server.adservices.BinderFlagReader.readFlag;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.provider.DeviceConfig;
 
 /**
  * Flags Implementation that delegates to DeviceConfig.
- *
- * @hide
  */
+@Hide
 public final class PhFlags implements Flags {
 
     private static final PhFlags sSingleton = new PhFlags();

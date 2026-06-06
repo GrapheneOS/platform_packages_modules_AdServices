@@ -46,6 +46,7 @@ import android.adservices.adid.IAdIdService;
 import android.adservices.adid.IGetAdIdCallback;
 import android.adservices.adid.RecreateAdIdResult;
 import android.adservices.common.CallerMetadata;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.content.Context;
@@ -75,9 +76,8 @@ import java.util.concurrent.Executor;
 
 /**
  * Implementation of {@link IAdIdService}.
- *
- * @hide
  */
+@Hide
 public class AdIdServiceImpl extends IAdIdService.Stub {
     private final Context mContext;
     private final AdIdWorker mAdIdWorker;

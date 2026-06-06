@@ -18,6 +18,7 @@ package android.adservices.extdata;
 
 import android.adservices.common.AdServicesResponse;
 import android.adservices.common.AdServicesStatusUtils;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SuppressLint;
@@ -27,9 +28,8 @@ import java.util.Objects;
 
 /**
  * Represent the result from {@link AdServicesExtDataStorageService} API.
- *
- * @hide
  */
+@Hide
 public final class GetAdServicesExtDataResult extends AdServicesResponse {
     @NonNull private final AdServicesExtDataParams mAdServicesExtDataParams;
 
@@ -66,13 +66,13 @@ public final class GetAdServicesExtDataResult extends AdServicesResponse {
                 }
             };
 
-    /** @hide */
+    @Hide
     @Override
     public int describeContents() {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         out.writeInt(mStatusCode);
@@ -110,9 +110,8 @@ public final class GetAdServicesExtDataResult extends AdServicesResponse {
 
     /**
      * Builder for {@link GetAdServicesExtDataResult} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @AdServicesStatusUtils.StatusCode private int mStatusCode;
 

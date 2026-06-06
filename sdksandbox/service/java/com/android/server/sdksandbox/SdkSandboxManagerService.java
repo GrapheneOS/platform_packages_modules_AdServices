@@ -33,6 +33,7 @@ import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.SANDBOX_AC
 import static com.android.server.sdksandbox.SdkSandboxStorageManager.StorageDirInfo;
 import static com.android.server.wm.ActivityInterceptorCallback.MAINLINE_SDK_SANDBOX_ORDER_ID;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -52,6 +53,7 @@ import android.app.sdksandbox.SandboxLatencyInfo;
 import android.app.sdksandbox.SandboxedSdk;
 import android.app.sdksandbox.SdkSandboxManager;
 import android.app.sdksandbox.SharedPreferencesUpdate;
+import android.app.sdksandbox.flags.Flags;
 import android.app.sdksandbox.sandboxactivity.SdkSandboxActivityAuthority;
 import android.app.sdksandbox.sdkprovider.SdkSandboxController;
 import android.content.BroadcastReceiver;
@@ -116,9 +118,8 @@ import java.util.Set;
 
 /**
  * Implementation of {@link SdkSandboxManager}.
- *
- * @hide
  */
+@Hide
 public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
 
     private static final String TAG = "SdkSandboxManager";
@@ -2068,7 +2069,7 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** @hide */
+    @Hide
     public static class Lifecycle extends SystemService {
         @VisibleForTesting(visibility = VisibleForTesting.Visibility.PRIVATE)
         SdkSandboxManagerService mService;
@@ -2320,7 +2321,6 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
     private ArraySet<String> getContentProviderAllowlist(int sdkSandboxUid) {
         String curWebViewPackageName = WebViewUpdateService.getCurrentWebViewPackageName();
         ArraySet<String> contentProviderAuthoritiesAllowlist = new ArraySet<>();
-        // TODO(b/279557220): Make curWebViewPackageName a static variable once fixed.
         for (String webViewAuthority :
                 new String[] {
                     WEBVIEW_DEVELOPER_MODE_CONTENT_PROVIDER, WEBVIEW_SAFE_MODE_CONTENT_PROVIDER
@@ -2360,7 +2360,6 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
         if (broadcastReceiverAllowlist == null) {
             return null;
         }
-        // TODO(b/271547387): Filter out the allowlist based on targetSdkVersion.
         return broadcastReceiverAllowlist.get(
                 getEffectiveTargetSdkVersionForRestrictions(sdkSandboxUid));
     }
@@ -2526,8 +2525,9 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
 
         @Override
         public boolean canSendBroadcast(@NonNull Intent intent) {
-            return StringHelper.doesInputMatchAnyWildcardPattern(
-                    mTestSendBroadcastAllowlist, intent.getAction());
+            return Flags.sdkSandboxNoOpImpl()
+                    || StringHelper.doesInputMatchAnyWildcardPattern(
+                            mTestSendBroadcastAllowlist, intent.getAction());
         }
 
         @Override
@@ -2571,13 +2571,13 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
 
         @Override
         public boolean canAccessContentProviderFromSdkSandbox(@NonNull ProviderInfo providerInfo) {
-            if (!Process.isSdkSandboxUid(Binder.getCallingUid())) {
+            if (!Process.isSdkSandboxUid(Binder.getCallingUid()) || Flags.sdkSandboxNoOpImpl()) {
                 return true;
             }
 
             int sdkSandboxUid = Binder.getCallingUid();
 
-            /**
+            /*
              * By clearing the calling identity, system server identity is set which allows us to
              * call {@DeviceConfig.getBoolean}
              */
@@ -2599,6 +2599,13 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
                 @NonNull Intent intent, int clientAppUid, @NonNull String clientAppPackageName) {
             long timeEventStarted = mInjector.elapsedRealtime();
             try {
+                if (Flags.sdkSandboxNoOpImpl()) {
+                    throw new SecurityException(
+                            "There is no sandbox process running for the caller uid"
+                                    + ": "
+                                    + clientAppUid
+                                    + ".");
+                }
                 if (Process.isSdkSandboxUid(clientAppUid)) {
                     throw new SecurityException(
                             "Sandbox process is not allowed to start sandbox activities.");
@@ -2677,7 +2684,7 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
         @Override
         public boolean canRegisterBroadcastReceiver(
                 @NonNull IntentFilter intentFilter, int flags, boolean onlyProtectedBroadcasts) {
-            if (!Process.isSdkSandboxUid(Binder.getCallingUid())) {
+            if (!Process.isSdkSandboxUid(Binder.getCallingUid()) || Flags.sdkSandboxNoOpImpl()) {
                 return true;
             }
 
@@ -2688,7 +2695,7 @@ public class SdkSandboxManagerService extends ISdkSandboxManager.Stub {
 
             int sdkSandboxUid = Binder.getCallingUid();
 
-            /**
+            /*
              * By clearing the calling identity, system server identity is set which allows us to
              * call {@DeviceConfig.getBoolean}
              */

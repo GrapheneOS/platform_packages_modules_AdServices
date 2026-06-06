@@ -16,6 +16,7 @@
 
 package com.android.server.sdksandbox.verifier;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
@@ -31,8 +32,8 @@ import java.util.Map;
  * will be added to the captures. This structure is not thread safe.
  *
  * @param <V> type of the values contained in the trie
- * @hide
  */
+@Hide
 public class StringTrie<V> {
     private V mValue = null;
     private Map<String, StringTrie<V>> mChildren = new LinkedHashMap<String, StringTrie<V>>();

@@ -6010,14 +6010,11 @@ public interface Flags extends ModuleSharedFlags {
         return DEFAULT_SPE_ON_PILOT_JOBS_BATCH_2_ENABLED;
     }
 
-    /**
-     * Default enablement for applying SPE (Scheduling Policy Engine) to {@code EpochJobService}.
-     */
+    /** Default enablement for applying SPE (Scheduling Policy Engine) to Topics API job. */
     @FeatureFlag boolean DEFAULT_SPE_ON_EPOCH_JOB_ENABLED = false;
 
     /**
-     * Returns the default enablement of applying SPE (Scheduling Policy Engine) to {@code
-     * EpochJobService}.
+     * Returns the default enablement of applying SPE (Scheduling Policy Engine) to Topics API job.
      */
     default boolean getSpeOnEpochJobEnabled() {
         return DEFAULT_SPE_ON_EPOCH_JOB_ENABLED;

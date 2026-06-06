@@ -16,6 +16,7 @@
 
 package android.adservices.measurement;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -25,9 +26,8 @@ import java.util.Objects;
 /**
  * Internal trigger registration request object to communicate from {@link MeasurementManager} to
  * {@link IMeasurementService}.
- *
- * @hide
  */
+@Hide
 public class WebTriggerRegistrationRequestInternal implements Parcelable {
     /** Creator for Parcelable (via reflection). */
     @NonNull

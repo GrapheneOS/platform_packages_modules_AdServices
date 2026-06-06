@@ -19,6 +19,8 @@ package android.adservices.adselection;
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID;
 import static android.adservices.adselection.AdSelectionOutcome.UNSET_AD_SELECTION_ID_MESSAGE;
 
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.res.AssetFileDescriptor;
 import android.os.Parcel;
@@ -27,6 +29,7 @@ import android.os.Parcelable;
 import androidx.annotation.NonNull;
 
 import com.android.adservices.AdServicesParcelableUtil;
+import com.android.adservices.flags.Flags;
 import com.android.internal.util.Preconditions;
 
 import java.util.Arrays;
@@ -34,9 +37,13 @@ import java.util.Objects;
 
 /**
  * Represents ad selection data collected from device for ad selection.
- *
- * @hide
+ *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class GetAdSelectionDataResponse implements Parcelable {
     private final long mAdSelectionId;
     @Nullable private final byte[] mAdSelectionData;
@@ -134,9 +141,13 @@ public final class GetAdSelectionDataResponse implements Parcelable {
 
     /**
      * Builder for {@link GetAdSelectionDataResponse} objects.
-     *
-     * @hide
+     *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop
+     *     using them, as calls will be rejected in future Android releases. Please refer to
+     *     official Privacy Sandbox documentation for deprecation and roadmap details:
+     *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
      */
+    @Hide
+    @FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
     public static final class Builder {
         private long mAdSelectionId;
         @Nullable private byte[] mAdSelectionData;

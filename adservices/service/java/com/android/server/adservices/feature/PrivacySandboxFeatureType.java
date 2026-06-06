@@ -16,11 +16,12 @@
 
 package com.android.server.adservices.feature;
 
+import android.annotation.Hide;
+
 /**
  * Privacy sandbox feature enum.
- *
- * @hide
  */
+@Hide
 public enum PrivacySandboxFeatureType {
     PRIVACY_SANDBOX_UNSUPPORTED,
     PRIVACY_SANDBOX_FIRST_CONSENT,

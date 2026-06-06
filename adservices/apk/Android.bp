@@ -47,8 +47,6 @@ android_library {
         "androidx.preference_preference",
         "androidx.fragment_fragment",
         "androidx.recyclerview_recyclerview",
-        // TODO(b/230653497): Try to remove this.
-        "androidx.room_room-runtime",
         "mobile_data_downloader_lib",
         "tflite_support_classifiers_java",
         "SettingsLibActionBarShadow",
@@ -77,6 +75,7 @@ android_library {
     ],
     lint: {
         extra_check_modules: ["AdServicesProdLintChecker"],
+        baseline_filename: "lint-baseline-AdServicesLib.xml",
     },
 }
 
@@ -91,6 +90,17 @@ android_library {
     static_libs: ["AdServicesLib"],
     manifest: "AdExtServicesManifest.xml",
     apex_available: ["com.android.extservices"],
+    lint: {
+        baseline_filename: "lint-baseline-AdServices-core.xml",
+    },
+}
+
+// See go/preinstall-allowlists:
+// From Android 17, all preinstalled apps must specify which user types they are
+// to be preinstalled on in a preinstall allowlist.
+filegroup {
+    name: "preinstalled-packages-com.android.adservices.api.xml",
+    srcs: ["preinstalled-packages-com.android.adservices.api.xml"],
 }
 
 android_app {
@@ -113,6 +123,7 @@ android_app {
     optimize: {
         shrink_resources: true,
     },
+    preinstall_allowlist: ":preinstalled-packages-com.android.adservices.api.xml",
     apex_available: ["com.android.adservices"],
     updatable: true,
 }

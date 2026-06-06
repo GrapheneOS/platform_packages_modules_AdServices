@@ -19,6 +19,7 @@ package android.app.adservices;
 import static android.Manifest.permission.DUMP;
 import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_MANAGER;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -45,9 +46,8 @@ import java.util.Objects;
 /**
  * AdServices Manager to handle the internal communication between PPAPI process and AdServices
  * System Service.
- *
- * @hide
  */
+@Hide
 @RequiresApi(Build.VERSION_CODES.S)
 public final class AdServicesManager {
 

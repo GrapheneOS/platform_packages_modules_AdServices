@@ -17,6 +17,7 @@
 package android.adservices.extdata;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.SuppressLint;
@@ -31,17 +32,15 @@ import java.lang.annotation.RetentionPolicy;
 
 /**
  * Container for the data fields handled by {@link AdServicesExtDataStorageService}.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADEXT_DATA_SERVICE_APIS_ENABLED)
 public final class AdServicesExtDataParams implements Parcelable {
+
     /**
      * Custom tri-state boolean type to represent true, false, and unknown
-     *
-     * @hide
      */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(
             prefix = "BOOLEAN_",
@@ -50,30 +49,26 @@ public final class AdServicesExtDataParams implements Parcelable {
 
     /**
      * Int value to represent true.
-     *
-     * @hide
      */
+    @Hide
     public static final int BOOLEAN_TRUE = 1;
 
     /**
      * Int value to represent false.
-     *
-     * @hide
      */
+    @Hide
     public static final int BOOLEAN_FALSE = 0;
 
     /**
      * Int value to represent unknown.
-     *
-     * @hide
      */
+    @Hide
     public static final int BOOLEAN_UNKNOWN = -1;
 
     /**
      * Type to represent user manual interaction state.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = "STATE_",
             value = {
@@ -86,23 +81,20 @@ public final class AdServicesExtDataParams implements Parcelable {
 
     /**
      * Int value to represent no manual interaction recorded state.
-     *
-     * @hide
      */
+    @Hide
     public static final int STATE_NO_MANUAL_INTERACTIONS_RECORDED = -1;
 
     /**
      * Int value to represent unknown manual interaction state.
-     *
-     * @hide
      */
+    @Hide
     public static final int STATE_UNKNOWN = 0;
 
     /**
      * Int value to represent manual interaction reported state.
-     *
-     * @hide
      */
+    @Hide
     public static final int STATE_MANUAL_INTERACTIONS_RECORDED = 1;
 
     @TriStateBoolean private final int mIsNotificationDisplayed;
@@ -237,9 +229,8 @@ public final class AdServicesExtDataParams implements Parcelable {
 
     /**
      * Builder for {@link AdServicesExtDataParams} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @TriStateBoolean private int mNotificationDisplayed;
         @TriStateBoolean private int mMsmtConsent;

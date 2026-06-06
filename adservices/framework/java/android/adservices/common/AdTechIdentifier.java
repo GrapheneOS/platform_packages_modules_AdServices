@@ -16,15 +16,30 @@
 
 package android.adservices.common;
 
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import com.android.adservices.flags.Flags;
+
 import java.util.Objects;
 
-/** An Identifier representing an ad buyer or seller. */
+/**
+ * An Identifier representing an ad buyer or seller.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.common, are
+ *     being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
+ */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public final class AdTechIdentifier implements Parcelable {
-    /** @hide */
+
+    @Hide
     public static final AdTechIdentifier UNSET_AD_TECH_IDENTIFIER =
             AdTechIdentifier.fromString("", false);
 
@@ -127,8 +142,8 @@ public final class AdTechIdentifier implements Parcelable {
      * @param validate Construction-time validation is run on the string if and only if this is
      *     true.
      * @return An {@link AdTechIdentifier} class wrapping the given domain.
-     * @hide
      */
+    @Hide
     @NonNull
     public static AdTechIdentifier fromString(@NonNull String source, boolean validate) {
         return new AdTechIdentifier(source, validate);

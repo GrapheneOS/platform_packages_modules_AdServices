@@ -21,6 +21,7 @@ import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.CallerMetadata;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.app.sdksandbox.SandboxedSdkContext;
 import android.content.Context;
@@ -44,11 +45,11 @@ import java.util.concurrent.Executor;
  */
 @RequiresApi(Build.VERSION_CODES.S)
 public class AppSetIdManager {
+
     /**
      * Service used for registering AppSetIdManager in the system service registry.
-     *
-     * @hide
      */
+    @Hide
     public static final String APPSETID_SERVICE = "appsetid_service";
 
     /* When an app calls the AppSetId API directly, it sets the SDK name to empty string. */
@@ -73,9 +74,8 @@ public class AppSetIdManager {
 
     /**
      * Create AppSetIdManager
-     *
-     * @hide
      */
+    @Hide
     public AppSetIdManager(Context context) {
         // In case the AppSetIdManager is initiated from inside a sdk_sandbox process the fields
         // will be immediately rewritten by the initialize method below.
@@ -88,10 +88,9 @@ public class AppSetIdManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public AppSetIdManager initialize(Context context) {
         mContext = context;
         mServiceBinder =
@@ -203,9 +202,8 @@ public class AppSetIdManager {
     /**
      * If the service is in an APK (as opposed to the system service), unbind it from the service to
      * allow the APK process to die.
-     *
-     * @hide
      */
+    @Hide
     // TODO: change to @VisibleForTesting
     public void unbindFromService() {
         mServiceBinder.unbindFromService();

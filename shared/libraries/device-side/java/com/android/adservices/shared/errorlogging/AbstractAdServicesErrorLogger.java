@@ -73,7 +73,8 @@ public abstract class AbstractAdServicesErrorLogger implements AdServicesErrorLo
             StackTraceElement[] stackTrace = tr.getStackTrace();
             // Look at the 3rd element of the stack trace as that's where we actually log the error.
             // For example, StackTrace = {AdServicesErrorLoggerImpl.logError, ErrorLogUtil.e,
-            // EpochJobService.onStartJob, ... } and we log stats for EpochJobService.onStartJob.
+            // BackgroundFetchJobService.onStartJob, ... } and we log stats for
+            // BackgroundFetchJobService.onStartJob.
             int elementIdx = 2;
             if (stackTrace.length < elementIdx + 1) {
                 LogUtil.w("Stack trace length less than 3, skipping client error logging");

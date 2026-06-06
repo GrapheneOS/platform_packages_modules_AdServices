@@ -16,6 +16,7 @@
 
 package com.android.adservices.data.topics;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.app.adservices.topics.TopicParcel;
 
@@ -27,9 +28,8 @@ import java.util.Objects;
 
 /**
  * POJO Represents a Topic.
- *
- * @hide
  */
+@Hide
 @Immutable
 @AutoValue
 public abstract class Topic {
@@ -129,9 +129,8 @@ public abstract class Topic {
 
     /**
      * Return the parcel for this topic.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public TopicParcel convertTopicToTopicParcel() {
         return new TopicParcel.Builder()

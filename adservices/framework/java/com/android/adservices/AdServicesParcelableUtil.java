@@ -16,6 +16,7 @@
 
 package com.android.adservices;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Build;
@@ -35,9 +36,8 @@ import java.util.concurrent.Callable;
 
 /**
  * A utility extension to the {@link Parcelable} class for AdServices.
- *
- * @hide
  */
+@Hide
 public final class AdServicesParcelableUtil {
     /**
      * Writes a nullable {@link Parcelable} object to a target {@link Parcel}.
@@ -316,8 +316,8 @@ public final class AdServicesParcelableUtil {
      * A functional interface for writing a source object to a {@link Parcel}.
      *
      * @param <T> the type of the source object to be written
-     * @hide
      */
+    @Hide
     @FunctionalInterface
     public interface ParcelWriter<T> {
         /** Writes a {@code sourceObject} to the {@code targetParcel}. */
@@ -328,8 +328,8 @@ public final class AdServicesParcelableUtil {
      * A functional interface for reading an object from a {@link Parcel}.
      *
      * @param <T> the type of the object to be read from the source parcel
-     * @hide
      */
+    @Hide
     @FunctionalInterface
     public interface ParcelReader<T> {
         /** Reads and returns an object from the {@code sourceParcel}. */
@@ -340,8 +340,8 @@ public final class AdServicesParcelableUtil {
      * A functional interface for converting a {@link String} to an object of type {@link T}.
      *
      * @param <T> the type of the object which will be converted from a {@link String}
-     * @hide
      */
+    @Hide
     @FunctionalInterface
     public interface StringToObjectConverter<T> {
         /** Converts the {@code sourceString} to an object of the specified type. */

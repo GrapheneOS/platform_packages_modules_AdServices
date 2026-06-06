@@ -16,7 +16,11 @@
 
 package android.adservices.common;
 
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
+
+import com.android.adservices.flags.Flags;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -25,9 +29,13 @@ import java.lang.annotation.RetentionPolicy;
  * Utility class containing consent status codes.
  *
  * <p>Those status codes are internal only.
- *
- * @hide
+ *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
+ *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
+ *     documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public class ConsentStatus {
     public static final int UNKNOWN = 0;
     public static final int UNSET = 1;
@@ -38,9 +46,8 @@ public class ConsentStatus {
 
     /**
      * Result codes that are common across various APIs.
-     *
-     * @hide
      */
+    @Hide
     @IntDef(
             prefix = {""},
             value = {UNKNOWN, UNSET, REVOKED, GIVEN, SERVICE_NOT_ENABLED, WAS_RESET})

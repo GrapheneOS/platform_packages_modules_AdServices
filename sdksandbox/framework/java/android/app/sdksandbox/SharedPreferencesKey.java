@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.os.Parcel;
@@ -28,11 +29,11 @@ import java.util.Objects;
 /**
  * Key with its type to be synced using {@link
  * SdkSandboxManager#addSyncedSharedPreferencesKeys(java.util.Set)}
- *
- * @hide
  */
+@Hide
 public final class SharedPreferencesKey implements Parcelable {
-    /** @hide */
+
+    @Hide
     @IntDef(
             prefix = "KEY_TYPE_",
             value = {

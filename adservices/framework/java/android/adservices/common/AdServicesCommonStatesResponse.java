@@ -17,6 +17,7 @@
 package android.adservices.common;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.Parcel;
@@ -28,8 +29,6 @@ import java.util.Objects;
 
 /**
  * Response parcel of the getAdservicesCommonStates API.
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_GET_ADSERVICES_COMMON_STATES_API_ENABLED)
@@ -70,7 +69,7 @@ public final class AdServicesCommonStatesResponse implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         Objects.requireNonNull(dest);
@@ -88,9 +87,8 @@ public final class AdServicesCommonStatesResponse implements Parcelable {
 
     /**
      * Builder for {@link AdServicesCommonStatesResponse} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private AdServicesCommonStates mAdServicesCommonStates;
 

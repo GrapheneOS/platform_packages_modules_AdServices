@@ -47,8 +47,6 @@ import com.android.adservices.LogUtil;
 
 /**
  * Class holding initialization code for the AdServices module.
- *
- * @hide
  */
 @RequiresApi(Build.VERSION_CODES.S)
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)

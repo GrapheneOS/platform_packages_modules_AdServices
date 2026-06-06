@@ -22,6 +22,7 @@ import static android.adservices.customaudience.CustomAudience.PRIORITY_DEFAULT;
 import android.adservices.common.AdSelectionSignals;
 import android.adservices.common.AdTechIdentifier;
 import android.adservices.customaudience.CustomAudience;
+import android.annotation.Hide;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -429,8 +430,8 @@ public class DBCustomAudience {
 
     /**
      * @return a new builder instance created from this object's cloned data
-     * @hide
      */
+    @Hide
     @NonNull
     public DBCustomAudience.Builder cloneToBuilder() {
         return new DBCustomAudience.Builder()

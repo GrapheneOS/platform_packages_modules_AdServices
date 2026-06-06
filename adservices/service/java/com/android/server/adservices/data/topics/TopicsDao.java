@@ -19,6 +19,7 @@ package com.android.server.adservices.data.topics;
 import static com.android.server.adservices.data.topics.TopicsTables.DUMMY_MODEL_VERSION;
 
 import android.adservices.topics.Topic;
+import android.annotation.Hide;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.SQLException;
@@ -37,9 +38,8 @@ import java.util.Set;
 
 /**
  * Data Access Object for the Topics API in adservices system service.
- *
- * @hide
  */
+@Hide
 public final class TopicsDao {
     private static final Object LOCK = new Object();
 

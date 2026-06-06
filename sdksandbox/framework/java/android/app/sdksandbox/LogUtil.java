@@ -16,6 +16,7 @@
 
 package android.app.sdksandbox;
 
+import android.annotation.Hide;
 import android.util.Log;
 
 /**
@@ -23,9 +24,8 @@ import android.util.Log;
  *
  * <p>Logging can be enabled by running {@code adb shell setprop persist.log.tag.SDK_SANDBOX DEBUG}
  * or individual tag used while logging with {@link LogUtil}.
- *
- * @hide
  */
+@Hide
 public class LogUtil {
 
     public static final String GUARD_TAG = "SDK_SANDBOX";

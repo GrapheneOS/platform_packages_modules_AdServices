@@ -1718,7 +1718,7 @@ public final class FlagsConstants {
     public static final String KEY_SPE_ON_PILOT_JOBS_BATCH_2_ENABLED =
             "spe_on_pilot_jobs_batch_2_enabled";
 
-    /** Key for enabling SPE on {@code EpochJobService}. */
+    /** Key for enabling SPE on epoch job. */
     public static final String KEY_SPE_ON_EPOCH_JOB_ENABLED = "spe_on_epoch_job_enabled";
 
     /** Key for enabling SPE on {@code BackgroundFetchJobService}. */

@@ -39,13 +39,6 @@
             android:authorities="${applicationId}.com.android.adservices.provider.testing"
             android:exported="false"
         />
-
-        <!-- Topics Epoch/Maintenance Service Job. Must be defined here in order to schedule them in
-job scheduler. -->
-        <service android:name=
-                     "com.android.adservices.service.topics.EpochJobService"
-                 android:permission="android.permission.BIND_JOB_SERVICE">
-        </service>
     </application>
     <instrumentation
         android:name="androidx.test.runner.AndroidJUnitRunner"

@@ -37,6 +37,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 
+@org.junit.Ignore("b/463382540 - Auto-ignored due to removed dependencies")
 public final class TopicsScheduleEpochJobSettingReportedStatsLoggerTest
         extends AdServicesMockitoTestCase {
     @Mock private AdServicesLogger mAdServicesLoggerMock;

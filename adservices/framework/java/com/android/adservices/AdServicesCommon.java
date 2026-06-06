@@ -18,6 +18,7 @@ package com.android.adservices;
 import android.adservices.adid.AdIdProviderService;
 import android.adservices.appsetid.AppSetIdProviderService;
 import android.adservices.cobalt.AdServicesCobaltUploadService;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -30,9 +31,8 @@ import java.util.stream.Collectors;
 
 /**
  * Common constants for AdServices
- *
- * @hide
  */
+@Hide
 public final class AdServicesCommon {
     private AdServicesCommon() {}
 

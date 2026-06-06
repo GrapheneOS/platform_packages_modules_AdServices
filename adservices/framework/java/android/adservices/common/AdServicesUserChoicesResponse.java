@@ -19,6 +19,7 @@ package android.adservices.common;
 import static android.adservices.common.AdServicesStatusUtils.StatusCode;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
@@ -35,8 +36,6 @@ import java.util.Objects;
  * Response parcel of the getAdServicesModuleUserChoices API. {@link #getUserChoices()} returns a
  * {@link SparseIntArray} that maps {@link AdServicesCommonManager.Module} to {@link
  * AdServicesCommonManager.ModuleUserChoice}
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(Flags.FLAG_ADSERVICES_ENABLE_PER_MODULE_OVERRIDES_API)
@@ -95,7 +94,7 @@ public final class AdServicesUserChoicesResponse implements Parcelable {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         Objects.requireNonNull(out);
@@ -124,9 +123,8 @@ public final class AdServicesUserChoicesResponse implements Parcelable {
 
     /**
      * Builder for {@link AdServicesUserChoicesResponse} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @StatusCode private int mStatusCode = AdServicesStatusUtils.STATUS_UNSET;
 

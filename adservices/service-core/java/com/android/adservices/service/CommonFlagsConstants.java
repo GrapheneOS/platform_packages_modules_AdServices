@@ -15,13 +15,14 @@
  */
 package com.android.adservices.service;
 
+import android.annotation.Hide;
+
 /**
  * Defines constants used by {@code CommonFlags}.
  *
  * <p><b>NOTE: </b>cannot have any dependency on Android or other AdServices code.
- *
- * @hide
  */
+@Hide
 public final class CommonFlagsConstants {
 
     // AdServices Namespace String from DeviceConfig class is not available in S Minus

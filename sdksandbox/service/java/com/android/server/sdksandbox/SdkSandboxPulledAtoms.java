@@ -20,6 +20,7 @@ import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.SANDBOX_SD
 import static com.android.sdksandbox.service.stats.SdkSandboxStatsLog.buildStatsEvent;
 import static com.android.server.sdksandbox.SandboxesStorageMetrics.StorageStatsEvent;
 
+import android.annotation.Hide;
 import android.app.StatsManager;
 import android.content.Context;
 import android.util.Log;
@@ -33,9 +34,8 @@ import java.util.List;
 
 /**
  * A class to initialize and log metrics which will be pulled by StatsD
- *
- * @hide
  */
+@Hide
 public class SdkSandboxPulledAtoms {
 
     private static final String TAG = "SdkSandboxManager";
@@ -65,7 +65,7 @@ public class SdkSandboxPulledAtoms {
                         SANDBOX_SDK_STORAGE,
                         /*metadata=*/ null,
                         BackgroundThread.getExecutor(),
-                        /**
+                        /*
                          * Class which implements the callback method which will be called by StatsD
                          */
                         (atomTag, data) -> {

@@ -20,9 +20,10 @@ import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_
 import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_CUSTOM_AUDIENCE;
 import static android.adservices.common.AdServicesPermissions.ACCESS_ADSERVICES_PROTECTED_SIGNALS;
 
-import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.FledgeErrorResponse;
 import android.annotation.CallbackExecutor;
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
 import android.os.Build;
@@ -32,6 +33,8 @@ import android.os.RemoteException;
 import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LoggerFactory;
+import com.android.adservices.flags.Flags;
+import com.android.adservices.shared.common.exception.AdServicesDeprecationConstants;
 
 import java.util.Objects;
 import java.util.concurrent.Executor;
@@ -41,7 +44,15 @@ import java.util.concurrent.Executor;
  *
  * <p>These APIs are intended to be used for end-to-end testing. They are enabled only for
  * debuggable apps on phones running a debuggable OS build with developer options enabled.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
+ *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 @RequiresApi(Build.VERSION_CODES.S)
 public class TestAdSelectionManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
@@ -93,16 +104,12 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -149,16 +156,12 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -200,16 +203,12 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -259,16 +258,12 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -315,16 +310,12 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -366,16 +357,12 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -399,8 +386,8 @@ public class TestAdSelectionManager {
      * an {@link Exception} which indicates the error.
      *
      * @throws IllegalStateException if this API is not enabled for the caller
-     * @hide
      */
+    @Hide
     // TODO(b/265204820): Unhide for frequency cap dev override API review
     @RequiresPermission(
             anyOf = {
@@ -431,16 +418,14 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> outcomeReceiver.onResult(new Object()));
+                            executor.execute(
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
                             executor.execute(
-                                    () ->
-                                            outcomeReceiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -464,8 +449,8 @@ public class TestAdSelectionManager {
      * an {@link Exception} which indicates the error.
      *
      * @throws IllegalStateException if this API is not enabled for the caller
-     * @hide
      */
+    @Hide
     // TODO(b/265204820): Unhide for frequency cap dev override API review
     @RequiresPermission(
             anyOf = {
@@ -493,16 +478,14 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> outcomeReceiver.onResult(new Object()));
+                            executor.execute(
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
                             executor.execute(
-                                    () ->
-                                            outcomeReceiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -526,8 +509,8 @@ public class TestAdSelectionManager {
      * an {@link Exception} which indicates the error.
      *
      * @throws IllegalStateException if this API is not enabled for the caller
-     * @hide
      */
+    @Hide
     // TODO(b/265204820): Unhide for frequency cap dev override API review
     @RequiresPermission(
             anyOf = {
@@ -548,16 +531,14 @@ public class TestAdSelectionManager {
                     new AdSelectionOverrideCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> outcomeReceiver.onResult(new Object()));
+                            executor.execute(
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
                             executor.execute(
-                                    () ->
-                                            outcomeReceiver.onError(
-                                                    AdServicesStatusUtils.asException(
-                                                            failureParcel)));
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -568,5 +549,10 @@ public class TestAdSelectionManager {
             sLogger.e(e, "Remote exception encountered while updating ad counter histogram");
             outcomeReceiver.onError(new IllegalStateException("Failure of AdSelection service", e));
         }
+    }
+
+    private IllegalStateException genDeprecatedException() {
+        return new IllegalStateException(
+                AdServicesDeprecationConstants.AD_SELECTION_SERVICE_DEPRECATION_MESSAGE);
     }
 }

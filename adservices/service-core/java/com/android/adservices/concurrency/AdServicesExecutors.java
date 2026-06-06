@@ -16,6 +16,7 @@
 
 package com.android.adservices.concurrency;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Process;
 import android.os.StrictMode;
@@ -37,9 +38,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * All executors of the PP API module.
- *
- * @hide
  */
+@Hide
 // TODO(b/224987182): set appropriate parameters (priority, size, etc..) for the shared thread pools
 // after doing detailed analysis. Ideally the parameters should be backed by PH flags.
 public final class AdServicesExecutors {

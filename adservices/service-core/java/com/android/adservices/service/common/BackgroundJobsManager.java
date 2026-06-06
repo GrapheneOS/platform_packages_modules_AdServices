@@ -39,7 +39,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_IMMEDIATE
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_REPORTING_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_VERBOSE_DEBUG_REPORTING_FALLBACK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.PERIODIC_SIGNALS_ENCODING_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 
 import android.annotation.NonNull;
 import android.app.job.JobScheduler;
@@ -72,8 +71,6 @@ import com.android.adservices.service.measurement.reporting.EventReportingJobSer
 import com.android.adservices.service.measurement.reporting.ImmediateAggregateReportingJobService;
 import com.android.adservices.service.measurement.reporting.ReportingJobService;
 import com.android.adservices.service.measurement.reporting.VerboseDebugReportingFallbackJobService;
-import com.android.adservices.service.topics.EpochJob;
-import com.android.adservices.service.topics.EpochJobService;
 
 import java.util.Objects;
 
@@ -161,7 +158,6 @@ public class BackgroundJobsManager {
      * <p>Those services are:
      *
      * <ul>
-     *   <li>{@link EpochJobService}
      *   <li>{@link MaintenanceJobService}
      *   <li>{@link MddJobService}
      *   <li>{@link EncryptionKeyJobService}
@@ -172,7 +168,6 @@ public class BackgroundJobsManager {
      */
     public static void scheduleTopicsBackgroundJobs(@NonNull Context context) {
         if (!FlagsFactory.getFlags().getTopicsKillSwitch()) {
-            EpochJob.schedule();
             MaintenanceJobService.scheduleIfNeeded(context, /* forceSchedule= */ false);
             scheduleMddBackgroundJobs();
             scheduleEncryptionKeyBackgroundJobs(context);
@@ -332,8 +327,6 @@ public class BackgroundJobsManager {
      */
     public static void unscheduleTopicsBackgroundJobs(@NonNull JobScheduler jobScheduler) {
         Objects.requireNonNull(jobScheduler);
-
-        jobScheduler.cancel(TOPICS_EPOCH_JOB.getJobId());
     }
 
     /**

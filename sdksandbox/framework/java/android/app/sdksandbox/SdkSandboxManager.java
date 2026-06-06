@@ -26,6 +26,8 @@ import static android.app.sdksandbox.SandboxLatencyInfo.RESULT_CODE_UNSPECIFIED;
 import static android.app.sdksandbox.SdkSandboxManager.SDK_SANDBOX_SERVICE;
 
 import android.annotation.CallbackExecutor;
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
@@ -34,6 +36,7 @@ import android.annotation.SystemApi;
 import android.annotation.SystemService;
 import android.annotation.TestApi;
 import android.app.Activity;
+import android.app.sdksandbox.flags.Flags;
 import android.app.sdksandbox.sdkprovider.SdkSandboxActivityHandler;
 import android.app.sdksandbox.sdkprovider.SdkSandboxController;
 import android.content.Context;
@@ -45,6 +48,7 @@ import android.os.IBinder;
 import android.os.OutcomeReceiver;
 import android.os.RemoteException;
 import android.os.SystemClock;
+import android.util.ArrayMap;
 import android.util.Log;
 import android.view.SurfaceControlViewHost.SurfacePackage;
 
@@ -74,7 +78,10 @@ import java.util.concurrent.Executor;
  * @see android.content.pm.SharedLibraryInfo#TYPE_SDK_PACKAGE
  * @see <a href="https://developer.android.com/design-for-safety/ads/sdk-runtime">SDK Runtime design
  *     proposal</a>
+ * @deprecated The SDK sandbox is no longer supported.
  */
+@Deprecated
+@FlaggedApi(Flags.FLAG_SDK_SANDBOX_API_DEPRECATION)
 @SystemService(SDK_SANDBOX_SERVICE)
 public final class SdkSandboxManager {
 
@@ -144,8 +151,6 @@ public final class SdkSandboxManager {
      * #EXTRA_SANDBOXED_ACTIVITY_HANDLER} and value equals to the {@link IBinder} that identifies
      * the {@link SdkSandboxActivityHandler} that registered before by an SDK. If the extra param is
      * missing, the {@link Activity} will fail to start.
-     *
-     * @hide
      */
     @SdkConstant(SdkConstant.SdkConstantType.ACTIVITY_INTENT_ACTION)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
@@ -155,18 +160,16 @@ public final class SdkSandboxManager {
     /**
      * The key for an element in {@link Activity} intent extra params, the value is an {@link
      * SdkSandboxActivityHandler} registered by an SDK.
-     *
-     * @hide
      */
+    @Hide
     public static final String EXTRA_SANDBOXED_ACTIVITY_HANDLER =
             "android.app.sdksandbox.extra.SANDBOXED_ACTIVITY_HANDLER";
 
     /**
      * The key for an element in {@link Activity} intent extra params, the value is set while
      * calling {@link #startSdkSandboxActivity(Activity, IBinder)}.
-     *
-     * @hide
      */
+    @Hide
     public static final String EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME =
             "android.app.sdksandbox.extra.EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME";
 
@@ -179,7 +182,7 @@ public final class SdkSandboxManager {
         }
     }
 
-    /** @hide */
+    @Hide
     @IntDef(
             value = {
                 LOAD_SDK_NOT_FOUND,
@@ -207,7 +210,7 @@ public final class SdkSandboxManager {
      */
     public static final int REQUEST_SURFACE_PACKAGE_SDK_NOT_LOADED = 701;
 
-    /** @hide */
+    @Hide
     @IntDef(
             prefix = "REQUEST_SURFACE_PACKAGE_",
             value = {
@@ -233,7 +236,7 @@ public final class SdkSandboxManager {
      */
     public static final int SDK_SANDBOX_STATE_ENABLED_PROCESS_ISOLATION = 2;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "SDK_SANDBOX_STATUS_", value = {
             SDK_SANDBOX_STATE_DISABLED,
@@ -307,7 +310,10 @@ public final class SdkSandboxManager {
 
     private final SharedPreferencesSyncManager mSyncManager;
 
-    /** @hide */
+    private final ArrayMap<String, AppOwnedSdkSandboxInterface> mAppOwnedSdkSandboxInterfaces =
+            new ArrayMap<>();
+
+    @Hide
     public SdkSandboxManager(@NonNull Context context, @NonNull ISdkSandboxManager binder) {
         mContext = Objects.requireNonNull(context, "context should not be null");
         mService = Objects.requireNonNull(binder, "binder should not be null");
@@ -319,16 +325,20 @@ public final class SdkSandboxManager {
     /** Returns the current state of the availability of the SDK sandbox feature. */
     @SdkSandboxState
     public static int getSdkSandboxState() {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return SDK_SANDBOX_STATE_DISABLED;
+        }
         return SDK_SANDBOX_STATE_ENABLED_PROCESS_ISOLATION;
     }
 
     /**
      * Returns if SDK sandbox process corresponding to the app currently running.
-     *
-     * @hide
      */
     @TestApi
     public boolean isSdkSandboxServiceRunning() {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return false;
+        }
         try {
             return mService.isSdkSandboxServiceRunning(mContext.getPackageName());
         } catch (RemoteException e) {
@@ -338,12 +348,13 @@ public final class SdkSandboxManager {
 
     /**
      * Stops the SDK sandbox process corresponding to the app.
-     *
-     * @hide
      */
     @TestApi
     @RequiresPermission("com.android.app.sdksandbox.permission.STOP_SDK_SANDBOX")
     public void stopSdkSandbox() {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
         try {
             mService.stopSdkSandbox(mContext.getPackageName());
         } catch (RemoteException e) {
@@ -364,6 +375,9 @@ public final class SdkSandboxManager {
     public void addSdkSandboxProcessDeathCallback(
             @NonNull @CallbackExecutor Executor callbackExecutor,
             @NonNull SdkSandboxProcessDeathCallback callback) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
         Objects.requireNonNull(callbackExecutor, "callbackExecutor should not be null");
         Objects.requireNonNull(callback, "callback should not be null");
 
@@ -395,6 +409,9 @@ public final class SdkSandboxManager {
      */
     public void removeSdkSandboxProcessDeathCallback(
             @NonNull SdkSandboxProcessDeathCallback callback) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
         Objects.requireNonNull(callback, "callback should not be null");
         synchronized (mLifecycleCallbacks) {
             for (int i = mLifecycleCallbacks.size() - 1; i >= 0; i--) {
@@ -431,6 +448,16 @@ public final class SdkSandboxManager {
      */
     public void registerAppOwnedSdkSandboxInterface(
             @NonNull AppOwnedSdkSandboxInterface appOwnedSdkSandboxInterface) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            String appOwnedSdkSandboxInterfaceName = appOwnedSdkSandboxInterface.getName();
+            if (mAppOwnedSdkSandboxInterfaces.containsKey(appOwnedSdkSandboxInterfaceName)) {
+                throw new IllegalStateException(
+                        "Already registered interface of name " + appOwnedSdkSandboxInterfaceName);
+            }
+            mAppOwnedSdkSandboxInterfaces.put(
+                    appOwnedSdkSandboxInterfaceName, appOwnedSdkSandboxInterface);
+            return;
+        }
         SandboxLatencyInfo sandboxLatencyInfo =
                 new SandboxLatencyInfo(
                         SandboxLatencyInfo.METHOD_REGISTER_APP_OWNED_SDK_SANDBOX_INTERFACE);
@@ -449,6 +476,10 @@ public final class SdkSandboxManager {
      * @param name the name under which AppOwnedSdkSandboxInterface was registered.
      */
     public void unregisterAppOwnedSdkSandboxInterface(@NonNull String name) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            mAppOwnedSdkSandboxInterfaces.remove(name);
+            return;
+        }
         SandboxLatencyInfo sandboxLatencyInfo =
                 new SandboxLatencyInfo(
                         SandboxLatencyInfo.METHOD_UNREGISTER_APP_OWNED_SDK_SANDBOX_INTERFACE);
@@ -468,6 +499,9 @@ public final class SdkSandboxManager {
      *     AppOwnedSdkSandboxInterface}
      */
     public @NonNull List<AppOwnedSdkSandboxInterface> getAppOwnedSdkSandboxInterfaces() {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return new ArrayList<>(mAppOwnedSdkSandboxInterfaces.values());
+        }
         SandboxLatencyInfo sandboxLatencyInfo =
                 new SandboxLatencyInfo(
                         SandboxLatencyInfo.METHOD_GET_APP_OWNED_SDK_SANDBOX_INTERFACES);
@@ -513,6 +547,17 @@ public final class SdkSandboxManager {
         Objects.requireNonNull(params, "params should not be null");
         Objects.requireNonNull(executor, "executor should not be null");
         Objects.requireNonNull(receiver, "receiver should not be null");
+
+        if (Flags.sdkSandboxNoOpImpl()) {
+            executor.execute(
+                    () ->
+                            receiver.onError(
+                                    new LoadSdkException(
+                                            LOAD_SDK_SDK_SANDBOX_DISABLED,
+                                            "SDK sandbox is disabled")));
+            return;
+        }
+
         final LoadSdkReceiverProxy callbackProxy =
                 new LoadSdkReceiverProxy(executor, receiver, mService);
 
@@ -546,6 +591,10 @@ public final class SdkSandboxManager {
      * @return List of {@link SandboxedSdk} containing all currently loaded SDKs.
      */
     public @NonNull List<SandboxedSdk> getSandboxedSdks() {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return new ArrayList<>();
+        }
+
         SandboxLatencyInfo sandboxLatencyInfo =
                 new SandboxLatencyInfo(SandboxLatencyInfo.METHOD_GET_SANDBOXED_SDKS);
         sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
@@ -569,6 +618,9 @@ public final class SdkSandboxManager {
      * @param sdkName name of the SDK to be unloaded.
      */
     public void unloadSdk(@NonNull String sdkName) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
         Objects.requireNonNull(sdkName, "sdkName should not be null");
         try {
             SandboxLatencyInfo sandboxLatencyInfo =
@@ -624,6 +676,15 @@ public final class SdkSandboxManager {
         Objects.requireNonNull(params, "params should not be null");
         Objects.requireNonNull(callbackExecutor, "callbackExecutor should not be null");
         Objects.requireNonNull(receiver, "receiver should not be null");
+        if (Flags.sdkSandboxNoOpImpl()) {
+            callbackExecutor.execute(
+                    () ->
+                            receiver.onError(
+                                    new RequestSurfacePackageException(
+                                            REQUEST_SURFACE_PACKAGE_SDK_NOT_LOADED,
+                                            "SDK is not loaded")));
+            return;
+        }
         try {
             int width = params.getInt(EXTRA_WIDTH_IN_PIXELS, -1); // -1 means invalid width
             if (width <= 0) {
@@ -709,6 +770,10 @@ public final class SdkSandboxManager {
             throw new UnsupportedOperationException();
         }
 
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
+
         long timeEventStarted = mTimeProvider.elapsedRealtime();
 
         Intent intent = new Intent();
@@ -761,7 +826,7 @@ public final class SdkSandboxManager {
         void onSdkSandboxDied();
     }
 
-    /** @hide */
+    @Hide
     public static @SandboxLatencyInfo.ResultCode int getResultCodeForLoadSdkException(
             LoadSdkException exception) {
         return switch (exception.getLoadSdkErrorCode()) {
@@ -780,7 +845,7 @@ public final class SdkSandboxManager {
         };
     }
 
-    /** @hide */
+    @Hide
     private static class SdkSandboxProcessDeathCallbackProxy
             extends ISdkSandboxProcessDeathCallback.Stub {
         private final Executor mExecutor;
@@ -851,7 +916,7 @@ public final class SdkSandboxManager {
         return mSyncManager.getSharedPreferencesSyncKeys();
     }
 
-    /** @hide */
+    @Hide
     private static class LoadSdkReceiverProxy extends ILoadSdkCallback.Stub {
         private final Executor mExecutor;
         private final OutcomeReceiver<SandboxedSdk, LoadSdkException> mCallback;
@@ -896,7 +961,7 @@ public final class SdkSandboxManager {
         }
     }
 
-    /** @hide */
+    @Hide
     private static class RequestSurfacePackageReceiverProxy
             extends IRequestSurfacePackageCallback.Stub {
         private final Executor mExecutor;
@@ -953,9 +1018,8 @@ public final class SdkSandboxManager {
 
     /**
      * Return the AdServicesManager
-     *
-     * @hide
      */
+    @Hide
     public IBinder getAdServicesManager() {
         try {
             return mService.getAdServicesManager();

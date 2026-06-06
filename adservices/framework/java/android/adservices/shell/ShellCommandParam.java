@@ -16,6 +16,7 @@
 
 package android.adservices.shell;
 
+import android.annotation.Hide;
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -24,9 +25,8 @@ import java.util.Objects;
 
 /**
  * Represents request which contains command and args as an input to runShellCommand API.
- *
- * @hide
  */
+@Hide
 public class ShellCommandParam implements Parcelable {
 
     /* Array containing command name with all the args */

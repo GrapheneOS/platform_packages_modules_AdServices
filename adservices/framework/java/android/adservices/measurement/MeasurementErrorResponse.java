@@ -20,6 +20,7 @@ import static android.adservices.common.AdServicesStatusUtils.STATUS_SUCCESS;
 
 import android.adservices.common.AdServicesResponse;
 import android.adservices.common.AdServicesStatusUtils;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -29,9 +30,8 @@ import java.util.Objects;
 
 /**
  * Represents a generic response for Measurement APIs.
- *
- * @hide
  */
+@Hide
 public final class MeasurementErrorResponse extends AdServicesResponse {
     @NonNull
     public static final Creator<MeasurementErrorResponse> CREATOR =
@@ -61,7 +61,7 @@ public final class MeasurementErrorResponse extends AdServicesResponse {
         return 0;
     }
 
-    /** @hide */
+    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel dest, int flags) {
         Objects.requireNonNull(dest);
@@ -72,9 +72,8 @@ public final class MeasurementErrorResponse extends AdServicesResponse {
 
     /**
      * Builder for {@link MeasurementErrorResponse} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @AdServicesStatusUtils.StatusCode private int mStatusCode = STATUS_SUCCESS;
         @Nullable private String mErrorMessage;

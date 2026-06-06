@@ -18,6 +18,7 @@ package android.adservices.adid;
 
 import static android.adservices.common.AdServicesStatusUtils.StatusCode;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.os.Parcel;
@@ -27,9 +28,8 @@ import java.util.Objects;
 
 /**
  * Represents the result from the recreateAdId API.
- *
- * @hide
  */
+@Hide
 public final class RecreateAdIdResult implements Parcelable {
     @StatusCode private final int mStatusCode;
     private final String mErrorMessage;
@@ -144,9 +144,8 @@ public final class RecreateAdIdResult implements Parcelable {
 
     /**
      * Builder for {@link RecreateAdIdResult} objects.
-     *
-     * @hide
      */
+    @Hide
     public static final class Builder {
         @StatusCode private int mStatusCode;
         @Nullable private String mErrorMessage;

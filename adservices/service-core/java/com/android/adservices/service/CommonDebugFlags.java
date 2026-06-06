@@ -18,6 +18,7 @@ package com.android.adservices.service;
 
 import static com.android.adservices.service.CommonDebugFlagsConstants.KEY_ADSERVICES_SHELL_COMMAND_ENABLED;
 
+import android.annotation.Hide;
 import android.os.SystemProperties;
 
 import com.android.internal.annotations.VisibleForTesting;
@@ -34,9 +35,8 @@ import java.io.PrintWriter;
  * <p><b>NOTE: </b> the value of these flags should be such that the behavior they're changing is
  * not changed or the feature they're guarding is disabled, so usually their default value should be
  * {@code false}.
- *
- * @hide
  */
+@Hide
 @SuppressWarnings("AvoidSystemPropertiesUsage") // Helper / infra class
 public abstract class CommonDebugFlags {
     private static final String SYSTEM_PROPERTY_FOR_DEBUGGING_PREFIX = "debug.adservices.";

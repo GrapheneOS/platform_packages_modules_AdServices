@@ -15,6 +15,7 @@
  */
 package com.android.server.adservices.consent;
 
+import android.annotation.Hide;
 import android.annotation.UserIdInt;
 import android.app.adservices.consent.ConsentParcel;
 
@@ -37,9 +38,8 @@ import java.util.stream.Stream;
 
 /**
  * Manager to handle user's consent. We will have one ConsentManager instance per user.
- *
- * @hide
  */
+@Hide
 public final class ConsentManager {
     public static final String ERROR_MESSAGE_DATASTORE_EXCEPTION_WHILE_GET_CONTENT =
             "getConsent method failed. Revoked consent is returned as fallback.";

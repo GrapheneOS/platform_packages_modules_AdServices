@@ -25,7 +25,6 @@ import static com.android.adservices.spe.AdServicesJobInfo.MDD_MAINTENANCE_PERIO
 import static com.android.adservices.spe.AdServicesJobInfo.MDD_WIFI_CHARGING_PERIODIC_TASK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_ASYNC_REGISTRATION_FALLBACK_JOB;
 import static com.android.adservices.spe.AdServicesJobInfo.MEASUREMENT_COUNT_UNIQUE_REPORTING_JOB;
-import static com.android.adservices.spe.AdServicesJobInfo.TOPICS_EPOCH_JOB;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
 
@@ -41,8 +40,6 @@ import com.android.adservices.service.customaudience.BackgroundFetchJobService;
 import com.android.adservices.service.measurement.registration.AsyncRegistrationFallbackJob;
 import com.android.adservices.service.measurement.registration.AsyncRegistrationFallbackJobService;
 import com.android.adservices.service.measurement.reporting.CountUniqueReportingJob;
-import com.android.adservices.service.topics.EpochJob;
-import com.android.adservices.service.topics.EpochJobService;
 import com.android.adservices.shared.errorlogging.AdServicesErrorLogger;
 import com.android.adservices.shared.proto.ModuleJobPolicy;
 import com.android.adservices.shared.spe.logging.JobSchedulingLogger;
@@ -62,7 +59,6 @@ import java.util.concurrent.Executors;
 @SpyStatic(AdServicesJobInfo.class)
 @MockStatic(AsyncRegistrationFallbackJobService.class)
 @MockStatic(BackgroundFetchJobService.class)
-@MockStatic(EpochJobService.class)
 @MockStatic(MddJobService.class)
 public final class AdServicesJobServiceFactoryTest extends AdServicesExtendedMockitoTestCase {
     private static final Executor sExecutor = Executors.newCachedThreadPool();
@@ -120,9 +116,6 @@ public final class AdServicesJobServiceFactoryTest extends AdServicesExtendedMoc
                 .that(mFactory.getJobWorkerInstance(MDD_WIFI_CHARGING_PERIODIC_TASK_JOB.getJobId()))
                 .isInstanceOf(MddJob.class);
 
-        expect.withMessage("getJobWorkerInstance() for TOPICS_EPOCH_JOB")
-                .that(mFactory.getJobWorkerInstance(TOPICS_EPOCH_JOB.getJobId()))
-                .isInstanceOf(EpochJob.class);
         expect.withMessage("getJobWorkerInstance() for FLEDGE_BACKGROUND_FETCH_JOB")
                 .that(mFactory.getJobWorkerInstance(FLEDGE_BACKGROUND_FETCH_JOB.getJobId()))
                 .isInstanceOf(BackgroundFetchJob.class);
@@ -164,8 +157,6 @@ public final class AdServicesJobServiceFactoryTest extends AdServicesExtendedMoc
         mFactory.rescheduleJobWithLegacyMethod(MDD_WIFI_CHARGING_PERIODIC_TASK_JOB.getJobId());
         verify(() -> MddJobService.scheduleIfNeeded(forceSchedule), times(4));
 
-        mFactory.rescheduleJobWithLegacyMethod(TOPICS_EPOCH_JOB.getJobId());
-        verify(() -> EpochJobService.scheduleIfNeeded(forceSchedule));
         mFactory.rescheduleJobWithLegacyMethod(FLEDGE_BACKGROUND_FETCH_JOB.getJobId());
         verify(() -> BackgroundFetchJobService.scheduleIfNeeded(mMockFlags, forceSchedule));
         mFactory.rescheduleJobWithLegacyMethod(

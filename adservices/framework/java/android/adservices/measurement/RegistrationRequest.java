@@ -15,6 +15,7 @@
  */
 package android.adservices.measurement;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -30,10 +31,11 @@ import java.util.Objects;
 
 /**
  * Class to hold input to measurement registration calls.
- * @hide
  */
+@Hide
 public final class RegistrationRequest implements Parcelable {
-    /** @hide */
+
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
         INVALID,

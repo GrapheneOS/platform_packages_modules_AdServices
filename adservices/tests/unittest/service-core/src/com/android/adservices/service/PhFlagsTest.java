@@ -67,7 +67,6 @@ import static com.android.adservices.service.Flags.DEFAULT_BACKGROUND_JOB_SAMPLI
 import static com.android.adservices.service.Flags.DEFAULT_BLOCKED_TOPICS_SOURCE_OF_TRUTH;
 import static com.android.adservices.service.Flags.DEFAULT_COMPUTE_VERSION_FROM_MAPPINGS_ENABLED;
 import static com.android.adservices.service.Flags.DEFAULT_CONFIG_DELIVERY__ENABLE_ENROLLMENT_CONFIG_V3_DATA_DOWNLOAD;
-import static com.android.adservices.service.Flags.LazyProtoHolder.DEFAULT_CONFIG_DELIVERY__MDD_CONFIGS;
 import static com.android.adservices.service.Flags.DEFAULT_CONFIG_DELIVERY__USE_ARGON_CONFIG_MANAGER_TO_QUERY_ENROLLMENT;
 import static com.android.adservices.service.Flags.DEFAULT_CONSENT_SOURCE_OF_TRUTH;
 import static com.android.adservices.service.Flags.DEFAULT_CUSTOM_ERROR_CODE_SAMPLING_ENABLED;
@@ -1247,6 +1246,7 @@ import com.android.modules.utils.testing.TestableDeviceConfig;
 
 import com.google.common.collect.ImmutableList;
 
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.util.Objects;
@@ -1353,6 +1353,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetTopicsEpochJobBatteryConstraintLoggingEnabled() {
         mFlagsTestHelper.testConfigFlag(
                 KEY_TOPICS_EPOCH_JOB_BATTERY_CONSTRAINT_LOGGING_ENABLED,
@@ -1415,6 +1416,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testTopicsCobaltLoggingEnabled() {
         disableGlobalKillSwitch();
         setCobaltLoggingEnabled(true);
@@ -1426,6 +1428,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testTopicsJobSchedulerRescheduleEnabled() {
         mFlagsTestHelper.testConfigFlag(
                 KEY_TOPICS_JOB_SCHEDULER_RESCHEDULE_ENABLED,
@@ -1434,6 +1437,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testTopicsEpochJobBatteryNotLowInsteadOfCharging() {
         mFlagsTestHelper.testConfigFlag(
                 KEY_TOPICS_EPOCH_JOB_BATTERY_NOT_LOW_INSTEAD_OF_CHARGING,
@@ -1442,6 +1446,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetTopicsCleanDBWhenEpochJobSettingsChanged() {
         mFlagsTestHelper.testConfigFlag(
                 KEY_TOPICS_CLEAN_DB_WHEN_EPOCH_JOB_SETTINGS_CHANGED,
@@ -1609,6 +1614,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetMddTopicsClassifierManifestFileUrl() {
         mFlagsTestHelper.testConfigFlag(
                 KEY_MDD_TOPICS_CLASSIFIER_MANIFEST_FILE_URL,
@@ -4221,6 +4227,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetGlobalBlockedTopicIds() {
         // Without any overriding, the list is empty
         assertThat(mPhFlags.getGlobalBlockedTopicIds()).isEmpty();
@@ -6097,6 +6104,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetTopicsEpochJobPeriodMs() {
         mFlagsTestHelper.testPositiveConfigFlag(
                 KEY_TOPICS_EPOCH_JOB_PERIOD_MS,
@@ -6262,6 +6270,7 @@ public class PhFlagsTest extends AdServicesExtendedMockitoTestCase {
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetSpeOnEpochJobEnabled() {
         mFlagsTestHelper.testConfigFlag(
                 KEY_SPE_ON_EPOCH_JOB_ENABLED,

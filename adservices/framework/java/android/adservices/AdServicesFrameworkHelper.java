@@ -16,14 +16,15 @@
 
 package android.adservices;
 
+import android.annotation.Hide;
+
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
 /**
  * This class specifies the state of the APIs exposed by AdServicesApi apk.
- *
- * @hide
  */
+@Hide
 // TODO(b/378164580) move it to shared library
 public final class AdServicesFrameworkHelper {
     private AdServicesFrameworkHelper() {}

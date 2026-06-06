@@ -16,17 +16,25 @@
 
 package android.adservices.common;
 
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
+
+import com.android.adservices.flags.Flags;
 
 import java.util.Objects;
 
 /**
  * A class to hold the metadata of an IPC call.
- *
- * @hide
+ *     deprecated. Relevance APIs have no direct replacement. Developers should stop using them, as
+ *     calls will be rejected in future Android releases. Please refer to official Privacy Sandbox
+ *     documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Hide
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 public class CallerMetadata implements Parcelable {
     private @NonNull long mBinderElapsedTimestamp;
 

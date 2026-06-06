@@ -42,6 +42,7 @@ import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.ElementType.TYPE_USE;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.os.Binder;
 
@@ -55,9 +56,8 @@ import java.lang.annotation.Target;
  * Utility class containing status enum types and functions used by various stats objects.
  *
  * <p>Those status codes are internal only.
- *
- * @hide
  */
+@Hide
 public class AdsRelevanceStatusUtils {
     /** The Ad Filtering is UNSET process. */
     public static final int FILTER_PROCESS_TYPE_UNSET = 0;
@@ -516,7 +516,7 @@ public class AdsRelevanceStatusUtils {
     @Retention(RetentionPolicy.SOURCE)
     public @interface ServerAuctionEncryptionKeySource {}
 
-    /** The status when forcing reschedule Topics API EpochJob. */
+    /** The status when forcing reschedule Topics API job. */
     @IntDef(
             prefix = {"TOPICS_RESCHEDULE_EPOCH_JOB_STATUS_"},
             value = {
@@ -528,7 +528,7 @@ public class AdsRelevanceStatusUtils {
     @Retention(RetentionPolicy.SOURCE)
     public @interface TopicsRescheduleEpochJobStatus {}
 
-    /** The Epoch job setting of the Topics API EpochJob. */
+    /** The job setting of the Topics API job. */
     @IntDef(
             prefix = {"TOPICS_EPOCH_JOB_BATTERY_CONSTRAINT_"},
             value = {

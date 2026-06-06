@@ -17,6 +17,7 @@
 package com.android.adservices.data.adselection;
 
 import android.adservices.common.AdTechIdentifier;
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import androidx.annotation.NonNull;
@@ -28,9 +29,8 @@ import java.util.Objects;
 /**
  * A pair of (buyer, package name) that gives the buyer permission to run app install filters on the
  * package.
- *
- * @hide
  */
+@Hide
 @Entity(
         tableName = "app_install",
         primaryKeys = {"buyer", "package_name"})

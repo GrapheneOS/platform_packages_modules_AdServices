@@ -24,13 +24,13 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 import android.adservices.adid.AdId;
 import android.adservices.adid.AdIdManager;
-import android.adservices.common.AdServicesStatusUtils;
 import android.adservices.common.AssetFileDescriptorUtil;
 import android.adservices.common.CallerMetadata;
 import android.adservices.common.FledgeErrorResponse;
 import android.adservices.common.SandboxedSdkContextUtils;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -51,6 +51,7 @@ import com.android.adservices.AdServicesCommon;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.ServiceBinder;
 import com.android.adservices.flags.Flags;
+import com.android.adservices.shared.common.exception.AdServicesDeprecationConstants;
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.io.IOException;
@@ -64,7 +65,15 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * AdSelection Manager provides APIs for app and ad-SDKs to run ad selection processes as well as
  * report impressions.
+ *
+ * @deprecated The Rubidium (Rb) Relevance APIs, including those in android.adservices.adselection,
+ *     are being deprecated. Relevance APIs have no direct replacement. Developers should stop using
+ *     them, as calls will be rejected in future Android releases. Please refer to official Privacy
+ *     Sandbox documentation for deprecation and roadmap details:
+ *     https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/
  */
+@Deprecated
+@FlaggedApi(Flags.FLAG_ADSERVICES_DEPRECATED)
 @RequiresApi(Build.VERSION_CODES.S)
 public class AdSelectionManager {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
@@ -72,9 +81,8 @@ public class AdSelectionManager {
     /**
      * Constant that represents the service name for {@link AdSelectionManager} to be used in {@link
      * android.adservices.AdServicesFrameworkInitializer#registerServiceWrappers}
-     *
-     * @hide
      */
+    @Hide
     public static final String AD_SELECTION_SERVICE = "ad_selection_service";
 
     private static final long AD_ID_TIMEOUT_MS = 400;
@@ -110,8 +118,8 @@ public class AdSelectionManager {
      * @param adIdManager The {@link AdIdManager} instance to use
      * @param adSelectionService The {@link AdSelectionService} instance to use
      * @return A {@link AdSelectionManager} instance
-     * @hide
      */
+    @Hide
     @VisibleForTesting
     @NonNull
     public static AdSelectionManager get(
@@ -126,9 +134,8 @@ public class AdSelectionManager {
 
     /**
      * Create AdSelectionManager
-     *
-     * @hide
      */
+    @Hide
     public AdSelectionManager(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -146,10 +153,9 @@ public class AdSelectionManager {
      * <p>This method is called by the {@link SandboxedSdkContext} to propagate the correct context.
      * For more information check the javadoc on the {@link
      * android.app.sdksandbox.SdkSandboxSystemServiceRegistry}.
-     *
-     * @hide
      * @see android.app.sdksandbox.SdkSandboxSystemServiceRegistry
      */
+    @Hide
     public AdSelectionManager initialize(@NonNull Context context) {
         Objects.requireNonNull(context);
 
@@ -246,34 +252,14 @@ public class AdSelectionManager {
                     new GetAdSelectionDataCallback.Stub() {
                         @Override
                         public void onSuccess(GetAdSelectionDataResponse resultParcel) {
-                            executor.execute(
-                                    () -> {
-                                        byte[] adSelectionData;
-                                        try {
-                                            adSelectionData = getAdSelectionData(resultParcel);
-                                        } catch (IOException e) {
-                                            receiver.onError(
-                                                    new IllegalStateException(
-                                                            "Unable to return the AdSelectionData",
-                                                            e));
-                                            return;
-                                        }
-                                        receiver.onResult(
-                                                new GetAdSelectionDataOutcome.Builder()
-                                                        .setAdSelectionId(
-                                                                resultParcel.getAdSelectionId())
-                                                        .setAdSelectionData(adSelectionData)
-                                                        .build());
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -345,29 +331,14 @@ public class AdSelectionManager {
                     new PersistAdSelectionResultCallback.Stub() {
                         @Override
                         public void onSuccess(PersistAdSelectionResultResponse resultParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onResult(
-                                                    new AdSelectionOutcome.Builder()
-                                                            .setAdSelectionId(
-                                                                    resultParcel.getAdSelectionId())
-                                                            .setRenderUri(
-                                                                    resultParcel.getAdRenderUri())
-                                                            .setWinningSeller(
-                                                                    resultParcel.getWinningSeller())
-                                                            .setComponentAdUris(
-                                                                    resultParcel
-                                                                            .getComponentAdUris())
-                                                            .build()));
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -454,26 +425,14 @@ public class AdSelectionManager {
                     new AdSelectionCallback.Stub() {
                         @Override
                         public void onSuccess(AdSelectionResponse resultParcel) {
-                            executor.execute(
-                                    () ->
-                                            receiver.onResult(
-                                                    new AdSelectionOutcome.Builder()
-                                                            .setAdSelectionId(
-                                                                    resultParcel.getAdSelectionId())
-                                                            .setRenderUri(
-                                                                    resultParcel.getRenderUri())
-                                                            .setWinningSeller(
-                                                                    resultParcel.getWinningSeller())
-                                                            .build()));
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -566,31 +525,14 @@ public class AdSelectionManager {
                     new AdSelectionCallback.Stub() {
                         @Override
                         public void onSuccess(AdSelectionResponse resultParcel) {
-                            executor.execute(
-                                    () -> {
-                                        if (resultParcel == null) {
-                                            receiver.onResult(AdSelectionOutcome.NO_OUTCOME);
-                                        } else {
-                                            receiver.onResult(
-                                                    new AdSelectionOutcome.Builder()
-                                                            .setAdSelectionId(
-                                                                    resultParcel.getAdSelectionId())
-                                                            .setRenderUri(
-                                                                    resultParcel.getRenderUri())
-                                                            .setWinningSeller(
-                                                                    resultParcel.getWinningSeller())
-                                                            .build());
-                                        }
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -706,16 +648,14 @@ public class AdSelectionManager {
                     new ReportImpressionCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -792,16 +732,14 @@ public class AdSelectionManager {
                     new ReportInteractionCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -839,7 +777,6 @@ public class AdSelectionManager {
      * <p>If the {@link SecurityException} is thrown, it is caused when the caller is not authorized
      * or permission is not requested.
      */
-    @FlaggedApi(Flags.FLAG_FLEDGE_AD_SELECTION_FILTERING_ENABLED)
     @RequiresPermission(
             anyOf = {
                 ACCESS_ADSERVICES_CUSTOM_AUDIENCE,
@@ -864,16 +801,14 @@ public class AdSelectionManager {
                     new SetAppInstallAdvertisersCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> receiver.onResult(new Object()));
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
-                            executor.execute(
-                                    () -> {
-                                        receiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(() -> receiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -942,16 +877,16 @@ public class AdSelectionManager {
                     new UpdateAdCounterHistogramCallback.Stub() {
                         @Override
                         public void onSuccess() {
-                            executor.execute(() -> outcomeReceiver.onResult(new Object()));
+                            // AdSelectionService APIs are deprecated
+                            executor.execute(
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
 
                         @Override
                         public void onFailure(FledgeErrorResponse failureParcel) {
+                            // AdSelectionService APIs are deprecated
                             executor.execute(
-                                    () -> {
-                                        outcomeReceiver.onError(
-                                                AdServicesStatusUtils.asException(failureParcel));
-                                    });
+                                    () -> outcomeReceiver.onError(genDeprecatedException()));
                         }
                     });
         } catch (NullPointerException e) {
@@ -962,6 +897,11 @@ public class AdSelectionManager {
             sLogger.e(e, "Remote exception encountered while updating ad counter histogram");
             outcomeReceiver.onError(new IllegalStateException("Failure of AdSelection service", e));
         }
+    }
+
+    private IllegalStateException genDeprecatedException() {
+        return new IllegalStateException(
+                AdServicesDeprecationConstants.AD_SELECTION_SERVICE_DEPRECATION_MESSAGE);
     }
 
     private String getCallerPackageName() {

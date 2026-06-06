@@ -18,6 +18,7 @@ package android.app.sdksandbox;
 
 import static android.app.sdksandbox.SdkSandboxSystemServiceRegistry.ServiceMutator;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -42,9 +43,8 @@ import java.io.File;
  *
  * <p>Each sdk will get their own private storage directories and the file storage API on this
  * object will utilize those areas.
- *
- * @hide
  */
+@Hide
 public final class SandboxedSdkContext extends ContextWrapper {
 
     private final Resources mResources;
@@ -171,9 +171,8 @@ public final class SandboxedSdkContext extends ContextWrapper {
 
     /**
      * Returns the SDK package name defined in the SDK's manifest.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public String getSdkPackageName() {
         return mSdkProviderInfo.packageName;
