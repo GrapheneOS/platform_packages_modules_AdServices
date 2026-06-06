@@ -75,8 +75,7 @@ public class AuctionServerPayloadMetricsStrategyDisabledTest {
     }
 
     @Test
-    public void
-            testSetInputGenerationLatencyMsMetricsAndCompressedBuyerInputCreatorVersionDoesNothing() {
+    public void testSetInputGenerationLatencyMsMetricsAndBuyerCreatorVersionDoesNothing() {
         mAuctionServerPayloadMetricsStrategy.setInputGenerationLatencyMsAndBuyerCreatorVersion(
                 mBuilder, /* inputGenerationLatencyMs= */ 5, 0);
         verifyNoMoreInteractions(mBuilder);

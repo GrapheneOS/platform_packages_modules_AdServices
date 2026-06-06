@@ -28,7 +28,6 @@ import com.android.adservices.service.common.AdRenderIdValidator;
 import com.android.adservices.service.common.AdTechIdentifierValidator;
 import com.android.adservices.service.common.AdTechUriValidator;
 import com.android.adservices.service.common.FrequencyCapAdDataValidator;
-import com.android.adservices.service.common.FrequencyCapAdDataValidatorImpl;
 import com.android.adservices.service.common.FrequencyCapAdDataValidatorNoOpImpl;
 import com.android.adservices.service.common.JsonValidator;
 import com.android.adservices.service.common.Validator;
@@ -119,9 +118,7 @@ public class CustomAudienceValidator implements Validator<CustomAudience> {
                         new CustomAudienceValidator(
                                 Clock.systemUTC(),
                                 flags,
-                                flags.getFledgeFrequencyCapFilteringEnabled()
-                                        ? new FrequencyCapAdDataValidatorImpl()
-                                        : new FrequencyCapAdDataValidatorNoOpImpl(),
+                                new FrequencyCapAdDataValidatorNoOpImpl(),
                                 AdRenderIdValidator.createInstance(flags));
             }
             return sSingleton;

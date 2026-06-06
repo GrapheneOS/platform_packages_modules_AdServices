@@ -84,7 +84,7 @@ public final class AdServicesApiShellCommandFactory implements ShellCommandFacto
                         new DatabaseClearer(
                                 CustomAudienceDatabase.getInstance().customAudienceDao(),
                                 SharedStorageDatabase.getInstance().appInstallDao(),
-                                null,
+                                () -> 0,
                                 ProtectedSignalsDatabase.getInstance().protectedSignalsDao(),
                                 ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
                                 datastoreManager,

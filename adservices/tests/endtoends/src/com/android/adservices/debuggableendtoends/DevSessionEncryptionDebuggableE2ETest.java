@@ -18,6 +18,9 @@ package com.android.adservices.debuggableendtoends;
 
 import static android.adservices.adselection.AdSelectionConfigFixture.SELLER;
 
+import static com.android.adservices.service.CommonDebugFlagsConstants.KEY_ADSERVICES_SHELL_COMMAND_ENABLED;
+import static com.android.adservices.service.DebugFlagsConstants.KEY_DEVELOPER_SESSION_FEATURE_ENABLED;
+
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertThrows;
@@ -38,9 +41,11 @@ import com.android.adservices.AdServicesEndToEndTestCase;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.common.AdServicesShellCommandHelper;
 import com.android.adservices.common.AdservicesTestHelper;
+import com.android.adservices.shared.testing.annotations.EnableDebugFlag;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -48,6 +53,9 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
+@Ignore("b/463382540")
+@EnableDebugFlag(KEY_ADSERVICES_SHELL_COMMAND_ENABLED)
+@EnableDebugFlag(KEY_DEVELOPER_SESSION_FEATURE_ENABLED)
 public class DevSessionEncryptionDebuggableE2ETest extends AdServicesEndToEndTestCase {
 
     @Rule

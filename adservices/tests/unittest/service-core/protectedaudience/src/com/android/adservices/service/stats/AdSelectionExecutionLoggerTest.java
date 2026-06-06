@@ -221,6 +221,7 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
         adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
@@ -234,7 +235,6 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.setScoreAdJsScriptResultCode(JS_RUN_STATUS_SUCCESS);
         adSelectionExecutionLogger.endScoreAds();
         adSelectionExecutionLogger.endGetAdScores();
-        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(STATUS_SUCCESS);
         // Set start state of the subcomponent persist-ad-selection process.
         adSelectionExecutionLogger.startPersistAdSelection(mMockDBAdSelection);
@@ -366,6 +366,7 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
         int resultCode = STATUS_INTERNAL_ERROR;
         adSelectionExecutionLogger.startRunAdScoring();
@@ -378,7 +379,6 @@ public class AdSelectionExecutionLoggerTest {
                 SCORE_AD_SELLER_ADDITIONAL_SIGNALS_CONTAINED_DATA_VERSION);
         adSelectionExecutionLogger.startScoreAds();
         adSelectionExecutionLogger.setScoreAdJsScriptResultCode(JS_RUN_STATUS_JS_REFERENCE_ERROR);
-        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(resultCode);
         adSelectionExecutionLogger.close(resultCode);
 
@@ -482,6 +482,7 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
         int resultCode = STATUS_INTERNAL_ERROR;
         adSelectionExecutionLogger.startRunAdScoring();
@@ -489,7 +490,6 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetAdSelectionLogic(mAdSelectionLogic);
         adSelectionExecutionLogger.startGetAdScores();
         adSelectionExecutionLogger.startGetTrustedScoringSignals();
-        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(resultCode);
 
         adSelectionExecutionLogger.close(resultCode);
@@ -594,11 +594,11 @@ public class AdSelectionExecutionLoggerTest {
         adSelectionExecutionLogger.endGetBuyersCustomAudience(NUM_BUYERS_FETCHED);
         // Set the start and end state of the subcomponent run-ad-bidding process.
         adSelectionExecutionLogger.startRunAdBidding(CUSTOM_AUDIENCES);
+        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         // Set the start and end states of the scoring stage.
         adSelectionExecutionLogger.startRunAdScoring();
         adSelectionExecutionLogger.startGetAdSelectionLogic();
         int resultCode = STATUS_INTERNAL_ERROR;
-        adSelectionExecutionLogger.endBiddingProcess(STATUS_SUCCESS);
         adSelectionExecutionLogger.endRunAdScoring(resultCode);
         adSelectionExecutionLogger.close(resultCode);
 

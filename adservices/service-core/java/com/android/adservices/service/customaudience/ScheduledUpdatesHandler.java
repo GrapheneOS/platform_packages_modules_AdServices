@@ -74,7 +74,6 @@ import com.android.adservices.service.common.AdRenderIdValidator;
 import com.android.adservices.service.common.AdTechIdentifierValidator;
 import com.android.adservices.service.common.FledgeAuthorizationFilter;
 import com.android.adservices.service.common.FrequencyCapAdDataValidator;
-import com.android.adservices.service.common.FrequencyCapAdDataValidatorImpl;
 import com.android.adservices.service.common.FrequencyCapAdDataValidatorNoOpImpl;
 import com.android.adservices.service.common.JsonValidator;
 import com.android.adservices.service.common.httpclient.AdServicesHttpClientRequest;
@@ -266,9 +265,7 @@ public final class ScheduledUpdatesHandler {
                 Clock.systemUTC(),
                 AdServicesExecutors.getBackgroundExecutor(),
                 AdServicesExecutors.getLightWeightExecutor(),
-                FlagsFactory.getFlags().getFledgeFrequencyCapFilteringEnabled()
-                        ? new FrequencyCapAdDataValidatorImpl()
-                        : new FrequencyCapAdDataValidatorNoOpImpl(),
+                new FrequencyCapAdDataValidatorNoOpImpl(),
                 AdRenderIdValidator.createInstance(FlagsFactory.getFlags()),
                 AdDataConversionStrategyFactory.getAdDataConversionStrategy(
                         FlagsFactory.getFlags().getFledgeFrequencyCapFilteringEnabled(),

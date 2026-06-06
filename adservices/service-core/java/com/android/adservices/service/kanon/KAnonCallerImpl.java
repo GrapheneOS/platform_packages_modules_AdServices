@@ -126,7 +126,6 @@ public class KAnonCallerImpl implements KAnonCaller {
 
     private final DevContext DEV_CONTEXT_DISABLED = DevContext.createForDevOptionsDisabled();
     private final int SIGN_BATCH_SIZE;
-    private final String BINARY_HTTP_AUTHORITY_URL;
     private final String SET_TYPE;
     private final KAnonAction RECOVER_TOKENS_ACT = KAnonAction.RECOVER_TOKENS_ACT;
 
@@ -178,7 +177,6 @@ public class KAnonCallerImpl implements KAnonCaller {
 
         mFlags = flags;
         SIGN_BATCH_SIZE = mFlags.getFledgeKAnonSignBatchSize();
-        BINARY_HTTP_AUTHORITY_URL = mFlags.getFledgeKAnonUrlAuthorityToJoin();
         SET_TYPE = mFlags.getFledgeKAnonSetTypeToSignJoin();
         mAdServicesHttpsClient = adServicesHttpsClient;
         mSchemeParameters = KAnonUtil.getSchemeParameters();

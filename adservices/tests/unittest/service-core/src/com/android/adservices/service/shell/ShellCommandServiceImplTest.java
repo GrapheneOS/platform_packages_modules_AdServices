@@ -68,6 +68,7 @@ import com.android.adservices.service.stats.CustomAudienceLoggerFactory;
 import com.android.adservices.service.stats.ShellCommandStats;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
+import com.android.adservices.shared.testing.BooleanSyncCallback;
 import com.android.adservices.shared.testing.concurrency.OnResultSyncCallback;
 import com.android.adservices.shared.testing.concurrency.ResultSyncCallback;
 
@@ -300,8 +301,7 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
     public void testRunShellCommand_commandTimesOut() throws Exception {
         String commandPrefix = "prefix";
         AtomicReference<Thread> commandThreadRef = new AtomicReference<>();
-        com.android.adservices.shared.testing.BooleanSyncCallback commandInterruptedCallback =
-                new com.android.adservices.shared.testing.BooleanSyncCallback();
+        BooleanSyncCallback commandInterruptedCallback = new BooleanSyncCallback();
 
         ShellCommand shellCommand =
                 new ShellCommand() {
