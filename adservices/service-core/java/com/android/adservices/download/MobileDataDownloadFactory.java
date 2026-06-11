@@ -30,7 +30,6 @@ import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.proto.config_delivery.MddConfigs;
-import com.android.adservices.service.topics.classifier.CommonClassifierHelper;
 import com.android.adservices.service.ui.data.UxStatesManager;
 import com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection;
 import com.android.adservices.shared.common.ApplicationContextSingleton;
@@ -273,9 +272,7 @@ public class MobileDataDownloadFactory {
                     for (DownloadConfigProto.ManifestConfig.Entry entry :
                             manifestConfig.getEntryList()) {
                         long dataFileGroupBuildId = entry.getDataFileGroup().getBuildId();
-                        long bundledModelBuildId =
-                                CommonClassifierHelper.getBundledModelBuildId(
-                                        context, "classifier/classifier_assets_metadata.json");
+                        long bundledModelBuildId = 0L;
                         if (dataFileGroupBuildId > bundledModelBuildId) {
                             groups.add(entry.getDataFileGroup());
                             LogUtil.d("Added topics classifier file group to MDD");

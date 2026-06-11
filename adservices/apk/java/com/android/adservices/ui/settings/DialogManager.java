@@ -28,7 +28,6 @@ import androidx.annotation.RequiresApi;
 import com.android.adservices.api.R;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.service.consent.App;
-import com.android.adservices.service.topics.TopicsMapper;
 import com.android.adservices.ui.settings.viewmodels.AppsViewModel;
 import com.android.adservices.ui.settings.viewmodels.MainViewModel;
 import com.android.adservices.ui.settings.viewmodels.TopicsViewModel;
@@ -82,10 +81,8 @@ public class DialogManager {
                     topicsViewModel.revokeTopicConsent(topic);
                     sSemaphore.release();
                 };
-        String topicName = context.getString(TopicsMapper.getResourceIdByTopic(topic, context));
         new AlertDialog.Builder(context)
-                .setTitle(
-                        context.getString(R.string.settingsUI_dialog_block_topic_title, topicName))
+                .setTitle(context.getString(R.string.settingsUI_dialog_block_topic_title, ""))
                 .setMessage(R.string.settingsUI_dialog_block_topic_message)
                 .setPositiveButton(
                         R.string.settingsUI_dialog_block_topic_positive_text,
@@ -105,11 +102,8 @@ public class DialogManager {
     @SuppressWarnings("AvoidStaticContext") // UX class
     public static void showUnblockTopicDialog(@NonNull Context context, Topic topic) {
         if (!sSemaphore.tryAcquire()) return;
-        String topicName = context.getString(TopicsMapper.getResourceIdByTopic(topic, context));
         new AlertDialog.Builder(context)
-                .setTitle(
-                        context.getString(
-                                R.string.settingsUI_dialog_unblock_topic_title, topicName))
+                .setTitle(context.getString(R.string.settingsUI_dialog_unblock_topic_title, ""))
                 .setMessage(R.string.settingsUI_dialog_unblock_topic_message)
                 .setPositiveButton(
                         R.string.settingsUI_dialog_unblock_topic_positive_text,
