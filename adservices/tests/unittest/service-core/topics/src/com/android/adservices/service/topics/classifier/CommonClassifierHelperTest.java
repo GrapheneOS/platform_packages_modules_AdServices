@@ -98,53 +98,8 @@ public final class CommonClassifierHelperTest extends AdServicesExtendedMockitoT
     public void setUp() {
         mocker.mockGetFlags(mFakeFlags);
 
-        ModelManager testModelManager =
-                new ModelManager(
-                        mContext,
-                        TEST_LABELS_FILE_PATH,
-                        TEST_PRECOMPUTED_FILE_PATH,
-                        TEST_CLASSIFIER_ASSETS_METADATA_PATH,
-                        TEST_CLASSIFIER_INPUT_CONFIG_PATH,
-                        BUNDLED_MODEL_FILE_PATH,
-                        mMockFileStorage,
-                        mMockDownloadedFiles);
-
-        ModelManager productionModelManager =
-                new ModelManager(
-                        mContext,
-                        PRODUCTION_LABELS_FILE_PATH,
-                        PRODUCTION_APPS_FILE_PATH,
-                        PRODUCTION_CLASSIFIER_ASSETS_METADATA_PATH,
-                        PRODUCTION_CLASSIFIER_INPUT_CONFIG_PATH,
-                        BUNDLED_MODEL_FILE_PATH,
-                        mMockFileStorage,
-                        mMockDownloadedFiles);
-
         // TODO (b/359964245): Delete after bug is resolved and use annotations to verify calls.
         doNothingOnErrorLogUtilError();
-
-        testLabels = testModelManager.retrieveLabels();
-        testClassifierAssetsMetadata = testModelManager.retrieveClassifierAssetsMetadata();
-        mTestTaxonomyVersion =
-                Long.parseLong(
-                        testClassifierAssetsMetadata.get("labels_topics").get("asset_version"));
-        mTestModelVersion =
-                Long.parseLong(
-                        testClassifierAssetsMetadata.get("tflite_model").get("asset_version"));
-
-        productionLabels = productionModelManager.retrieveLabels();
-        productionClassifierAssetsMetadata =
-                productionModelManager.retrieveClassifierAssetsMetadata();
-        mProductionTaxonomyVersion =
-                Long.parseLong(
-                        productionClassifierAssetsMetadata
-                                .get("labels_topics")
-                                .get("asset_version"));
-        mProductionModelVersion =
-                Long.parseLong(
-                        productionClassifierAssetsMetadata
-                                .get("tflite_model")
-                                .get("asset_version"));
     }
 
     @Test

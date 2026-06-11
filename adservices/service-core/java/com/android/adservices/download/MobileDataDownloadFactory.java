@@ -16,8 +16,6 @@
 
 package com.android.adservices.download;
 
-import static com.android.adservices.service.topics.classifier.ModelManager.BUNDLED_CLASSIFIER_ASSETS_METADATA_FILE_PATH;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build.VERSION_CODES;
@@ -277,7 +275,7 @@ public class MobileDataDownloadFactory {
                         long dataFileGroupBuildId = entry.getDataFileGroup().getBuildId();
                         long bundledModelBuildId =
                                 CommonClassifierHelper.getBundledModelBuildId(
-                                        context, BUNDLED_CLASSIFIER_ASSETS_METADATA_FILE_PATH);
+                                        context, "classifier/classifier_assets_metadata.json");
                         if (dataFileGroupBuildId > bundledModelBuildId) {
                             groups.add(entry.getDataFileGroup());
                             LogUtil.d("Added topics classifier file group to MDD");
