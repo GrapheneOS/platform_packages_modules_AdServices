@@ -91,22 +91,14 @@ java_library {
     ],
 }
 
-java_library {
+java_stats_log_library {
     name: "adservices-statsd",
+    module_name: "adservices",
+    package_name: "com.android.adservices.service.stats",
+    class_name: "AdServicesStatsLog",
+    libs: ["framework-statsd.stubs.module_lib"],
     sdk_version: "module_current",
     min_sdk_version: "30",
-    srcs: [
-        ":statslog-adservices-java-gen",
-    ],
-    libs: [
-        "androidx.annotation_annotation",
-        "framework-statsd.stubs.module_lib",
-    ],
-    visibility: [
-        "//packages/modules/AdServices:__subpackages__",
-        "//packages/modules/ExtServices:__subpackages__",
-        "//packages/modules/OnDevicePersonalization:__subpackages__",
-    ],
     apex_available: [
         "com.android.adservices",
         "com.android.extservices",
@@ -120,13 +112,13 @@ java_library {
     sdk_version: "module_current",
     srcs: [
         "java/com/android/adservices/shared/errorlogging/*.java",
-        ":statslog-adservices-java-gen",
     ],
     static_libs: [
         "adservices-shared-util",
         "adservices-shared-proto-lite",
         "adservices-shared-proto-utils",
         "adservices-shared-common",
+        "adservices-statsd",
     ],
     libs: [
         "androidx.annotation_annotation",
@@ -160,13 +152,13 @@ java_library {
     sdk_version: "module_current",
     srcs: [
         "java/com/android/adservices/shared/spe/**/*.java",
-        ":statslog-adservices-java-gen",
     ],
     static_libs: [
         "adservices-shared-common",
         "adservices-shared-error-logging",
         "adservices-shared-proto-utils",
         "guava", // MoreExecutors, Executors...
+        "adservices-statsd",
     ],
     libs: [
         "androidx.annotation_annotation",
