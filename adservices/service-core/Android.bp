@@ -150,9 +150,7 @@ android_library {
         "auto_value_plugin",
         "auto_annotation_plugin",
     ],
-    javacflags: [
-        "-Aroom.schemaLocation=packages/modules/AdServices/adservices/service-core/schemas",
-    ],
+    room_schema_dir: "schemas",
     libs: [
         "framework-annotations-lib", // For @SystemApi, etc
         "framework-adservices.impl",
