@@ -315,7 +315,6 @@ public class AdServicesCommonManager {
     @SystemApi
     @RequiresPermission(anyOf = {ACCESS_ADSERVICES_STATE, ACCESS_ADSERVICES_STATE_COMPAT})
     @Deprecated
-    @FlaggedApi(Flags.FLAG_ADSERVICES_OUTCOMERECEIVER_R_API_DEPRECATED)
     @SuppressWarnings("NewApi")
     public void isAdServicesEnabled(
             @NonNull @CallbackExecutor Executor executor,
@@ -666,7 +665,6 @@ public class AdServicesCommonManager {
     @SystemApi
     @RequiresPermission(anyOf = {MODIFY_ADSERVICES_STATE, MODIFY_ADSERVICES_STATE_COMPAT})
     @Deprecated
-    @FlaggedApi(Flags.FLAG_ADSERVICES_OUTCOMERECEIVER_R_API_DEPRECATED)
     @SuppressWarnings("NewApi")
     public void enableAdServices(
             @NonNull AdServicesStates adServicesStates,
@@ -699,7 +697,6 @@ public class AdServicesCommonManager {
     @SystemApi
     @RequiresPermission(anyOf = {UPDATE_PRIVILEGED_AD_ID, UPDATE_PRIVILEGED_AD_ID_COMPAT})
     @Deprecated
-    @FlaggedApi(Flags.FLAG_ADSERVICES_OUTCOMERECEIVER_R_API_DEPRECATED)
     @SuppressWarnings("NewApi")
     public void updateAdId(
             @NonNull UpdateAdIdRequest updateAdIdRequest,
