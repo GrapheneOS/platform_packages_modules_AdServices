@@ -16,14 +16,6 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-genrule {
-    name: "statslog-adservices-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module adservices" +
-        " --javaPackage com.android.adservices.service.stats --javaClass AdServicesStatsLog",
-    out: ["com/android/adservices/service/stats/AdServicesStatsLog.java"],
-}
-
 // Converts the text proto Cobalt registry into a binary proto.
 genrule {
     name: "cobalt-registry-binarypb-gen",
@@ -140,7 +132,6 @@ android_library {
         ":adservices-service-core-jni-sources",
         ":adservices-shared-sideless-flags-sources",
         ":cobalt-registry-validated-java",
-        ":statslog-adservices-java-gen",
     ],
     manifest: "AndroidManifest.xml",
     plugins: [
@@ -185,6 +176,7 @@ android_library {
         "adservices-shared-storage",
         "adservices-shared-util",
         "modules-utils-build",
+        "adservices-statsd",
     ],
     jarjar_rules: "jarjar-rules.txt",
     apex_available: [

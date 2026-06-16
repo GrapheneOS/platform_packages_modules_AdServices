@@ -17,29 +17,15 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-genrule {
-    name: "statslog-sdksandbox-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module sdksandbox" +
-        " --javaPackage com.android.sdksandbox.service.stats --javaClass SdkSandboxStatsLog" +
-        " --minApiLevel 33",
-    out: ["com/android/sdksandbox/service/stats/SdkSandboxStatsLog.java"],
-}
-
-java_library {
+java_stats_log_library {
     name: "sdksandbox-statsd",
+    module_name: "sdksandbox",
+    package_name: "com.android.sdksandbox.service.stats",
+    class_name: "SdkSandboxStatsLog",
+    libs: ["framework-statsd.stubs.module_lib"],
     sdk_version: "system_server_current",
     min_sdk_version: "33",
-    srcs: [
-        ":statslog-sdksandbox-java-gen",
-    ],
-    libs: [
-        "androidx.annotation_annotation",
-        "framework-statsd.stubs.module_lib",
-    ],
-    apex_available: [
-        "com.android.adservices",
-    ],
+    apex_available: ["com.android.adservices"],
 }
 
 filegroup {
