@@ -17,13 +17,13 @@
 package android.adservices;
 
 import android.annotation.Hide;
+import android.annotation.RemovedFromApi;
 import android.annotation.SuppressLint;
 
 /**
  * This class specifies the current version of the AdServices API.
- *
- * @removed
  */
+@RemovedFromApi
 public class AdServicesVersion {
 
     @Hide
