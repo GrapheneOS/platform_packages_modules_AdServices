@@ -223,7 +223,7 @@
     <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{사용/앱 #개}other{사용/앱 #개}}"</string>
     <string name="settingsUI_subtitle_consent_on" msgid="4526152882066971753">"사용"</string>
     <string name="settingsUI_subtitle_consent_off" msgid="3699617207496648034">"사용 안함"</string>
-    <string name="settingsUI_main_view_fragment_footer" msgid="4011871888988203657"><b>"광고 주제"</b>\n"Android는 최근 사용한 앱과 앱 사용 빈도를 기반으로 관심분야 주제를 파악합니다.\n\n"<b>"앱 추천 광고"</b>\n"사용하는 앱에서 내가 앱을 사용하는 방식을 기반으로 내가 좋아하는 주제를 파악할 수도 있습니다.\n\n"<b>"광고 측정"</b>\n"사용하는 앱에서 앱 광고 실적 측정에 도움이 되는 정보를 Android에 요청할 수 있습니다. Android는 제한된 유형의 데이터를 앱에서 수집하도록 허용합니다."</string>
+    <string name="settingsUI_main_view_fragment_footer" msgid="4011871888988203657"><b>"광고 주제"</b>\n"Android는 최근 사용한 앱과 앱 사용 빈도를 기반으로 관심분야 주제를 파악합니다.\n\n"<b>"앱 추천 광고"</b>\n"사용하는 앱에서 내가 앱을 사용하는 방식을 기반으로 좋아하는 주제를 파악할 수도 있습니다.\n\n"<b>"광고 측정"</b>\n"사용하는 앱에서 앱 광고 실적 측정에 도움이 되는 정보를 Android에 요청할 수 있습니다. Android는 앱이 제한된 유형의 데이터를 수집하도록 허용합니다."</string>
     <string name="settingsUI_topics_view_ga_subtitle" msgid="4448883758817660143">"관심분야 주제는 내가 최근에 사용한 앱을 기반으로 하며 앱에서 내게 개인 맞춤 광고를 표시하기 위해 사용됩니다.\n\n앱과 공유하길 원하지 않는 주제를 차단할 수 있습니다. 또한 Android에서는 주제를 정기적으로 자동 삭제합니다.\n\n이 기능을 사용 설정하더라도 기능이 완전히 제공되고 앱에서 사용을 시작하기 전까지는 주제 목록이 표시되지 않을 수 있습니다."</string>
     <string name="settingsUI_topics_switch_title" msgid="6138535622464144001">"광고 주제 허용"</string>
     <string name="settingsUI_blocked_topics_ga_title" msgid="1855691597262481021">"차단한 광고 주제"</string>

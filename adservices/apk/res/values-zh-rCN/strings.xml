@@ -218,9 +218,9 @@
     <string name="settingsU_main_view_learn_more" msgid="1510918572255886819">"详细了解 "<a href="https://support.google.com/android?p=ad_privacy">"Android 上的广告隐私权"</a></string>
     <string name="settingsU_main_view_fragment_learn_more" msgid="184774314084649596">"详细了解 Android 上的广告隐私权"</string>
     <string name="settingsUI_topics_subtitle" msgid="6972706530860751586">"已开启/<xliff:g id="TOPICS_COUNT">%1$d</xliff:g> 个主题"</string>
-    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{已开启/# 个主题}other{已开启/# 个主题}}"</string>
+    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{已开启 / # 个主题}other{已开启 / # 个主题}}"</string>
     <string name="settingsUI_apps_subtitle" msgid="5488403228775310943">"已开启/<xliff:g id="APPS_COUNT">%1$d</xliff:g> 个应用"</string>
-    <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{已开启/# 个应用}other{已开启/# 个应用}}"</string>
+    <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{已开启 / # 个应用}other{已开启 / # 个应用}}"</string>
     <string name="settingsUI_subtitle_consent_on" msgid="4526152882066971753">"已开启"</string>
     <string name="settingsUI_subtitle_consent_off" msgid="3699617207496648034">"已关闭"</string>
     <string name="settingsUI_main_view_fragment_footer" msgid="4011871888988203657"><b>"广告主题"</b>\n"Android 会根据您最近使用过的应用和使用频率，记录您感兴趣的主题。\n\n"<b>"应用建议的广告"</b>\n"您所使用的应用还可以根据您的使用方式来判断您的喜好。\n\n"<b>"广告效果衡量"</b>\n"您所使用的应用可请求 Android 提供信息，用于帮助其衡量广告效果。Android 允许应用收集特定类型的数据。"</string>

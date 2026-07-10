@@ -218,9 +218,9 @@
     <string name="settingsU_main_view_learn_more" msgid="1510918572255886819">"En savoir plus sur la "<a href="https://support.google.com/android?p=ad_privacy">"confidentialité des annonces sur Android"</a></string>
     <string name="settingsU_main_view_fragment_learn_more" msgid="184774314084649596">"En savoir plus sur la confidentialité des annonces sur Android"</string>
     <string name="settingsUI_topics_subtitle" msgid="6972706530860751586">"Activé pour <xliff:g id="TOPICS_COUNT">%1$d</xliff:g> sujets"</string>
-    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{Activé pour # sujet}one{Activé pour # sujet}other{Activé pour # sujets}}"</string>
+    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{Activés pour # sujet}one{Activés pour # sujet}other{Activés pour # sujets}}"</string>
     <string name="settingsUI_apps_subtitle" msgid="5488403228775310943">"Activé pour <xliff:g id="APPS_COUNT">%1$d</xliff:g> applications"</string>
-    <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{Activé pour # application}one{Activé pour # application}other{Activé pour # applications}}"</string>
+    <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{Activées pour # appli}one{Activées pour # appli}other{Activées pour # applis}}"</string>
     <string name="settingsUI_subtitle_consent_on" msgid="4526152882066971753">"Activé"</string>
     <string name="settingsUI_subtitle_consent_off" msgid="3699617207496648034">"Désactivé"</string>
     <string name="settingsUI_main_view_fragment_footer" msgid="4011871888988203657"><b>"Sujets des annonces"</b>\n"Android note les sujets d\'intérêt en fonction des applis que vous avez utilisées récemment et de la fréquence à laquelle vous les utilisez.\n\n"<b>"Annonces suggérées par les applis"</b>\n"Les applis que vous utilisez peuvent également déterminer ce que vous aimez en fonction de la façon dont vous les utilisez.\n\n"<b>"Mesure des annonces"</b>\n"Les applis que vous utilisez peuvent demander des informations à Android afin de pouvoir mesurer la performance de leurs annonces. Android permet aux applis de collecter des types limités de données."</string>
