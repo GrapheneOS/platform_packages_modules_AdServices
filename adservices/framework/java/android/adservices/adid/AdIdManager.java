@@ -223,7 +223,6 @@ public class AdIdManager {
      */
     @RequiresPermission(ACCESS_ADSERVICES_AD_ID)
     @Deprecated
-    @FlaggedApi(Flags.FLAG_ADSERVICES_OUTCOMERECEIVER_R_API_DEPRECATED)
     @SuppressWarnings("NewApi")
     @NonNull
     public void getAdId(
