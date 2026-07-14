@@ -217,10 +217,10 @@
     <string name="settingsU_main_view_measurement_info" msgid="7231616293146266690">"Las apps que uses pueden solicitarle información a Android para medir el rendimiento de sus anuncios. Android permite que las apps recopilen algunos tipos de datos."</string>
     <string name="settingsU_main_view_learn_more" msgid="1510918572255886819">"Más información sobre "<a href="https://support.google.com/android?p=ad_privacy">"privacidad en los anuncios en Android"</a></string>
     <string name="settingsU_main_view_fragment_learn_more" msgid="184774314084649596">"Obtén más información sobre la privacidad en los anuncios en Android"</string>
-    <string name="settingsUI_topics_subtitle" msgid="6972706530860751586">"Activado/<xliff:g id="TOPICS_COUNT">%1$d</xliff:g> temas"</string>
-    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{Activados/# tema}other{Activados/# temas}}"</string>
+    <string name="settingsUI_topics_subtitle" msgid="6972706530860751586">"Activado / <xliff:g id="TOPICS_COUNT">%1$d</xliff:g> temas"</string>
+    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{Activados / # tema}other{Activados / # temas}}"</string>
     <string name="settingsUI_apps_subtitle" msgid="5488403228775310943">"Activado/<xliff:g id="APPS_COUNT">%1$d</xliff:g> apps"</string>
-    <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{Activados/# app}other{Activados/# apps}}"</string>
+    <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{Activados / # app}other{Activados / # apps}}"</string>
     <string name="settingsUI_subtitle_consent_on" msgid="4526152882066971753">"Activada"</string>
     <string name="settingsUI_subtitle_consent_off" msgid="3699617207496648034">"No"</string>
     <string name="settingsUI_main_view_fragment_footer" msgid="4011871888988203657"><b>"Temas de anuncios"</b>\n"Android registra temas de interés según las apps que usaste recientemente y la frecuencia con la que lo haces.\n\n"<b>"Anuncios sugeridos por apps"</b>\n"Las apps que usas también pueden determinar lo que te gusta según cómo las utilizas.\n\n"<b>"Medición de anuncios"</b>\n"Las apps que usas pueden solicitarle información a Android para medir el rendimiento de sus anuncios. Android permite que las apps recopilen algunos tipos de datos."</string>

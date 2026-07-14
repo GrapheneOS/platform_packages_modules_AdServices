@@ -218,7 +218,7 @@
     <string name="settingsU_main_view_learn_more" msgid="1510918572255886819">"Saznajte više o "<a href="https://support.google.com/android?p=ad_privacy">"privatnosti sa oglasima na Android-u"</a></string>
     <string name="settingsU_main_view_fragment_learn_more" msgid="184774314084649596">"Saznajte više o privatnosti sa oglasima na Android-u"</string>
     <string name="settingsUI_topics_subtitle" msgid="6972706530860751586">"Uključeno (broj tema: <xliff:g id="TOPICS_COUNT">%1$d</xliff:g>)"</string>
-    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{Uključeno/# tema}one{Uključeno/# tema}few{Uključeno/# teme}other{Uključeno/# tema}}"</string>
+    <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{Uključeno / # tema}one{Uključeno / # tema}few{Uključeno / # teme}other{Uključeno / # tema}}"</string>
     <string name="settingsUI_apps_subtitle" msgid="5488403228775310943">"Uključeno (broj aplikacija: <xliff:g id="APPS_COUNT">%1$d</xliff:g>)"</string>
     <string name="settingsUI_apps_subtitle_plural" msgid="7184167843623106783">"{count,plural, =1{Uključeno / U # aplikaciji}one{Uključeno / U # aplikaciji}few{Uključeno /U # aplikacije}other{Uključeno  / U # aplikacija}}"</string>
     <string name="settingsUI_subtitle_consent_on" msgid="4526152882066971753">"Uključeno"</string>

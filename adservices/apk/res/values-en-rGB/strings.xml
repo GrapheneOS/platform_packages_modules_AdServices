@@ -216,7 +216,7 @@
     <string name="settingsUI_main_view_apps_info" msgid="3093099990301760086">"Apps that you use can also determine what you like based on how you use them."</string>
     <string name="settingsU_main_view_measurement_info" msgid="7231616293146266690">"Apps you use can ask Android for information to help them measure the performance of their ads. Android lets apps collect limited types of data."</string>
     <string name="settingsU_main_view_learn_more" msgid="1510918572255886819">"Learn more about "<a href="https://support.google.com/android?p=ad_privacy">"ads privacy on Android"</a></string>
-    <string name="settingsU_main_view_fragment_learn_more" msgid="184774314084649596">"Learn more about ad privacy on Android"</string>
+    <string name="settingsU_main_view_fragment_learn_more" msgid="184774314084649596">"Learn more about ads privacy on Android"</string>
     <string name="settingsUI_topics_subtitle" msgid="6972706530860751586">"On/<xliff:g id="TOPICS_COUNT">%1$d</xliff:g> topics"</string>
     <string name="settingsUI_topics_subtitle_plural" msgid="7938363290536769313">"{count,plural, =1{On/# topic}other{On/# topics}}"</string>
     <string name="settingsUI_apps_subtitle" msgid="5488403228775310943">"On/<xliff:g id="APPS_COUNT">%1$d</xliff:g> apps"</string>
