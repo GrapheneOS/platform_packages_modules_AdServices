@@ -23,6 +23,8 @@ filegroup {
     ],
     visibility: [
         "//packages/modules/AdServices/adservices:__subpackages__",
+        // To help detect shell commands -> API calls in xTS tests.
+        "//cts/tools/shell-api-extractor",
     ],
     path: "java",
 }
