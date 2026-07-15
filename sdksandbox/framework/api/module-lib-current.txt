@@ -2,7 +2,7 @@
 // - style=java
 package android.app.sdksandbox {
 
-  @Deprecated @FlaggedApi("android.app.sdksandbox.flags.sdk_sandbox_api_deprecation") public final class SdkSandboxManager {
+  @Deprecated public final class SdkSandboxManager {
     field @Deprecated public static final String ACTION_START_SANDBOXED_ACTIVITY = "android.app.sdksandbox.action.START_SANDBOXED_ACTIVITY";
   }
 

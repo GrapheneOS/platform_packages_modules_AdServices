@@ -26,7 +26,6 @@ import static android.app.sdksandbox.SandboxLatencyInfo.RESULT_CODE_UNSPECIFIED;
 import static android.app.sdksandbox.SdkSandboxManager.SDK_SANDBOX_SERVICE;
 
 import android.annotation.CallbackExecutor;
-import android.annotation.FlaggedApi;
 import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
@@ -81,7 +80,6 @@ import java.util.concurrent.Executor;
  * @deprecated The SDK sandbox is no longer supported.
  */
 @Deprecated
-@FlaggedApi(Flags.FLAG_SDK_SANDBOX_API_DEPRECATION)
 @SystemService(SDK_SANDBOX_SERVICE)
 public final class SdkSandboxManager {
 
