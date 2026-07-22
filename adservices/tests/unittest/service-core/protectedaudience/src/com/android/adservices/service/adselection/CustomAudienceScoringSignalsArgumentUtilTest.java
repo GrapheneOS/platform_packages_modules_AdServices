@@ -16,7 +16,6 @@
 
 package com.android.adservices.service.adselection;
 
-import static com.android.adservices.service.adselection.AdSelectionScriptEngine.CUSTOM_AUDIENCE_SCORING_SIGNALS_ARG_NAME;
 import static com.android.adservices.service.js.JSScriptArgument.recordArg;
 import static com.android.adservices.service.js.JSScriptArgument.stringArg;
 
@@ -37,6 +36,8 @@ import org.junit.Test;
 import java.time.Instant;
 
 public class CustomAudienceScoringSignalsArgumentUtilTest {
+    private static final String CUSTOM_AUDIENCE_SCORING_SIGNALS_ARG_NAME =
+            "custom_audience_scoring_signals";
     private final CustomAudienceSignals mCustomAudienceSignals1 = createCustomAudience("1");
     private final CustomAudienceSignals mCustomAudienceSignals2 = createCustomAudience("2");
 

@@ -22,7 +22,6 @@ import com.android.adservices.common.AdServicesMockitoTestCase;
 import com.android.adservices.data.adselection.AdSelectionEntryDao;
 import com.android.adservices.data.adselection.ConsentedDebugConfigurationDao;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.BuyerInputGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.devapi.DevSessionDataStore;
 import com.android.adservices.service.shell.NoOpShellCommand;
@@ -38,7 +37,6 @@ import org.mockito.Mock;
 public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoTestCase {
     private static final boolean CONSENTED_DEBUGGING_CLI_ENABLED = true;
     @Mock private ConsentedDebugConfigurationDao mConsentedDebugConfigurationDao;
-    @Mock private BuyerInputGenerator mBuyerInputGenerator;
     @Mock private AuctionServerDataCompressor mAuctionServerDataCompressor;
     @Mock private ConsentedDebugConfigurationGenerator mConsentedDebugConfigurationGenerator;
     @Mock private AdSelectionEntryDao mAdSelectionEntryDao;
@@ -52,7 +50,6 @@ public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoT
                         CONSENTED_DEBUGGING_CLI_ENABLED,
                         true,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,
@@ -78,7 +75,6 @@ public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoT
                         false,
                         true,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,
@@ -94,7 +90,6 @@ public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoT
                         false,
                         false,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,
@@ -116,7 +111,6 @@ public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoT
                         false,
                         false,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,
@@ -150,7 +144,6 @@ public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoT
                         false,
                         true,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,
@@ -166,7 +159,6 @@ public final class AdSelectionShellCommandFactoryTest extends AdServicesMockitoT
                         CONSENTED_DEBUGGING_CLI_ENABLED,
                         true,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,

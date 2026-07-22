@@ -21,15 +21,14 @@ import android.adservices.common.AdTechIdentifier;
 import android.adservices.customaudience.CustomAudience;
 import android.annotation.NonNull;
 
-import com.android.adservices.data.adselection.SharedStorageDatabase;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.common.AdDataValidator;
 import com.android.adservices.service.common.AdRenderIdValidator;
 import com.android.adservices.service.common.AdTechIdentifierValidator;
 import com.android.adservices.service.common.AdTechUriValidator;
 import com.android.adservices.service.common.FrequencyCapAdDataValidator;
+import com.android.adservices.service.common.FrequencyCapAdDataValidatorNoOpImpl;
 import com.android.adservices.service.common.JsonValidator;
 import com.android.adservices.service.common.Validator;
 import com.android.adservices.service.common.ValidatorUtil;
@@ -119,12 +118,7 @@ public class CustomAudienceValidator implements Validator<CustomAudience> {
                         new CustomAudienceValidator(
                                 Clock.systemUTC(),
                                 flags,
-                                new AdFilteringFeatureFactory(
-                                                SharedStorageDatabase.getInstance().appInstallDao(),
-                                                SharedStorageDatabase.getInstance()
-                                                        .frequencyCapDao(),
-                                                flags)
-                                        .getFrequencyCapAdDataValidator(),
+                                new FrequencyCapAdDataValidatorNoOpImpl(),
                                 AdRenderIdValidator.createInstance(flags));
             }
             return sSingleton;

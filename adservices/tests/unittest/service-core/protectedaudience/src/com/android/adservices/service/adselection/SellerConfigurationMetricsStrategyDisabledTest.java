@@ -50,10 +50,10 @@ public class SellerConfigurationMetricsStrategyDisabledTest extends AdServicesMo
     }
 
     @Test
-    public void testSetInputGenerationLatencyMsAndCompressedBuyerInputCreatorVersion() {
+    public void testSetInputGenerationLatencyMsAndBuyerCreatorVersion() {
         int inputLatencyMs = 3;
         mSellerConfigurationMetricsStrategy.setInputGenerationLatencyMsAndBuyerCreatorVersion(
-                mBuilderMock, inputLatencyMs, CompressedBuyerInputCreatorNoOptimizations.VERSION);
+                mBuilderMock, inputLatencyMs, 0);
         verifyNoMoreInteractions(mBuilderMock);
     }
 }

@@ -17,8 +17,8 @@
 package com.android.adservices.service.adselection;
 
 import static com.android.adservices.service.adselection.InteractionUriRegistrationInfo.EXPECTED_STRUCTURE_MISMATCH;
-import static com.android.adservices.service.adselection.ReportImpressionScriptEngine.INTERACTION_KEY_ARG_NAME;
-import static com.android.adservices.service.adselection.ReportImpressionScriptEngine.INTERACTION_REPORTING_URI_ARG_NAME;
+import static com.android.adservices.service.adselection.InteractionUriRegistrationInfo.INTERACTION_KEY_ARG_NAME;
+import static com.android.adservices.service.adselection.InteractionUriRegistrationInfo.INTERACTION_REPORTING_URI_ARG_NAME;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;

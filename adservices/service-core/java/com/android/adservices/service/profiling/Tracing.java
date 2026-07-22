@@ -88,8 +88,6 @@ public final class Tracing {
     public static final String VALIDATE_REQUEST = "ValidateRequest";
     public static final String GET_BUYER_DECISION_LOGIC = "GetBuyerDecisionLogic";
     public static final String GET_TRUSTED_BIDDING_SIGNALS = "GetTrustedBiddingSignals";
-    public static final String RUN_BIDDING = "RunBidding";
-    public static final String RUN_BIDDING_PER_CA = "RunBiddingPerCustomAudience";
     public static final String RUN_AD_SCORING = "RunAdScoring";
     public static final String GET_AD_SELECTION_LOGIC = "GetAdSelectionLogic";
     public static final String GET_TRUSTED_SCORING_SIGNALS = "GetTrustedScoringSignals";
@@ -106,39 +104,17 @@ public final class Tracing {
     public static final String JSSCRIPTENGINE_CLOSE_ISOLATE = "JSScriptEngine#closeIsolate";
     public static final String PERSIST_AD_SELECTION_RESULT =
             "AdSelectionServiceImpl#persistAdSelectionResult";
-    public static final String ORCHESTRATE_PERSIST_AD_SELECTION_RESULT =
-            "PersistAdSelectionResultRunner#orchestratePersistAdSelectionResultRunner";
-    public static final String PERSIST_AUCTION_RESULTS =
-            "PersistAdSelectionResultRunner#persistAuctionResults";
-    public static final String OHTTP_DECRYPT_BYTES = "PersistAdSelectionResultRunner#decryptBytes";
-    public static final String PARSE_AD_SELECTION_RESULT =
-            "PersistAdSelectionResultRunner#parseAdSelectionResult";
     public static final String GET_AD_SELECTION_DATA = "AdSelectionServiceImpl#getAdSelectionData";
-    public static final String GET_BUYERS_CA = "BuyerInputGenerator#getBuyersCustomAudience";
-    public static final String GET_FILTERED_BUYERS_CA =
-            "BuyerInputGenerator#getFilteredCustomAudiences";
-    public static final String GET_BUYERS_PS = "BuyerInputGenerator#getBuyersProtectedSignals";
     public static final String GET_COMPRESSED_BUYERS_INPUTS =
             "BuyerInputGenerator#getCompressedBuyerInputs";
     public static final String AUCTION_SERVER_GZIP_COMPRESS =
             "AuctionServerDataCompressorGzip#compress";
-    public static final String FORMAT_PAYLOAD_V0 = "AuctionServerPayloadFormatterV0#apply";
-    public static final String FORMAT_PAYLOAD_EXCESSIVE_MAX_SIZE =
-            "AuctionServerPayloadFormatterExcessiveMaxSize#apply";
-    public static final String FORMAT_PAYLOAD_EXACT_SIZE =
-            "AuctionServerPayloadFormatterExactSize#apply";
-    public static final String CREATE_BUYER_INPUTS = "BuyerInputGenerator#createBuyerInputs";
     public static final String CREATE_GET_AD_SELECTION_DATA_PAYLOAD =
             "GetAdSelectionDataRunner#createPayload";
     public static final String ORCHESTRATE_GET_AD_SELECTION_DATA =
             "GetAdSelectionDataRunner#orchestrateGetAdSelectionDataRunner";
     public static final String PERSIST_AD_SELECTION_ID_REQUEST =
             "GetAdSelectionDataRunner#persistAdSelectionIdRequest";
-    public static final String GET_LATEST_OHTTP_KEY_CONFIG =
-            "AdSelectionEncryptionKeyManager#getLatestOhttpKeyConfigOfType";
-    public static final String CREATE_AND_SERIALIZE_REQUEST =
-            "ObliviousHttpEncryptorImpl#createAndSerializeRequest";
-    public static final String OHTTP_ENCRYPT_BYTES = "ObliviousHttpEncryptorImpl#encryptBytes";
     public static final String RUN_ENCODING_PER_BUYER =
             "PeriodicEncodingJobWorker#runEncodingPerBuyer";
     public static final String VALIDATE_AND_PERSIST_PAYLOAD =

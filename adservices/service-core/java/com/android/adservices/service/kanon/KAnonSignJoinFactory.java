@@ -25,9 +25,7 @@ import android.os.Build;
 import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.data.kanon.KAnonDatabase;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptorFactory;
 import com.android.adservices.service.common.UserProfileIdManager;
-import com.android.adservices.service.common.bhttp.BinaryHttpMessageDeserializer;
 import com.android.adservices.service.common.httpclient.AdServicesHttpsClient;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
 
@@ -70,12 +68,10 @@ public class KAnonSignJoinFactory {
                         KAnonDatabase.getInstance().clientParametersDao(),
                         KAnonDatabase.getInstance().serverParametersDao(),
                         UserProfileIdManager.getInstance(),
-                        new BinaryHttpMessageDeserializer(),
                         FlagsFactory.getFlags(),
                         kAnonMessageManager,
                         AdServicesLoggerImpl.getInstance(),
-                        keyAttestationFactory,
-                        new ObliviousHttpEncryptorFactory(mContext));
+                        keyAttestationFactory);
         return new KAnonSignJoinManager(
                 mContext,
                 kAnonCaller,

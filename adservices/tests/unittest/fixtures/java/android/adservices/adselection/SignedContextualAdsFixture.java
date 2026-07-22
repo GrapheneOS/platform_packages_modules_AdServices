@@ -16,8 +16,6 @@
 
 package android.adservices.adselection;
 
-import static com.android.adservices.service.adselection.signature.ProtectedAudienceSignatureManager.PRIVATE_TEST_KEY_STRING;
-
 import android.adservices.common.AdData;
 import android.adservices.common.AdDataFixture;
 import android.adservices.common.AdTechIdentifier;
@@ -25,16 +23,10 @@ import android.adservices.common.CommonFixture;
 import android.net.Uri;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.service.adselection.signature.SignedContextualAdsHashUtil;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
-import java.security.KeyFactory;
-import java.security.PrivateKey;
-import java.security.Signature;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -149,43 +141,10 @@ public class SignedContextualAdsFixture {
                 aSignedContextualAds(CommonFixture.VALID_BUYER_2));
     }
 
-    /**
-     * Signs contextual ads using {@link
-     * com.android.adservices.service.adselection.signature.ProtectedAudienceSignatureManager
-     * #PRIVATE_KEY_STRING}.
-     *
-     * <p>Bundle can be verified using {@link
-     * com.android.adservices.service.adselection.signature.ProtectedAudienceSignatureManager
-     * #PUBLIC_KEY_STRING}
-     */
+    /** Returns contextual ads. */
     public static SignedContextualAds signContextualAds(
             SignedContextualAds.Builder notSignedContextualAdsBuilder) {
-        SignedContextualAds signedContextualAds;
-        try {
-            Signature ecdsaSigner = getECDSASignatureInstance();
-            ecdsaSigner.update(
-                    new SignedContextualAdsHashUtil()
-                            .serialize(notSignedContextualAdsBuilder.build()));
-            signedContextualAds =
-                    notSignedContextualAdsBuilder.setSignature(ecdsaSigner.sign()).build();
-        } catch (Exception e) {
-            String errMsg =
-                    String.format(
-                            "Something went wrong during signing a contextual ad bundle: %s", e);
-            sLogger.v(errMsg);
-            throw new RuntimeException(errMsg, e);
-        }
-        return signedContextualAds;
-    }
-
-    private static Signature getECDSASignatureInstance() throws Exception {
-        byte[] privateKeyBytes = Base64.getDecoder().decode(PRIVATE_TEST_KEY_STRING);
-        PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(privateKeyBytes);
-        KeyFactory keyFactory = KeyFactory.getInstance("EC");
-        PrivateKey privateKey = keyFactory.generatePrivate(spec);
-        Signature ecdsaSign = Signature.getInstance("SHA256withECDSA");
-        ecdsaSign.initSign(privateKey);
-        return ecdsaSign;
+        return notSignedContextualAdsBuilder.build();
     }
 
     /**

@@ -143,8 +143,6 @@ import com.android.adservices.common.logging.annotations.ExpectErrorLogUtilCall;
 import com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall;
 import com.android.adservices.common.logging.annotations.SetErrorLogUtilDefaultParams;
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AppInstallDao;
-import com.android.adservices.data.adselection.FrequencyCapDao;
 import com.android.adservices.data.customaudience.AdDataConversionStrategy;
 import com.android.adservices.data.customaudience.AdDataConversionStrategyFactory;
 import com.android.adservices.data.customaudience.CustomAudienceDao;
@@ -154,12 +152,12 @@ import com.android.adservices.data.customaudience.DBCustomAudienceQuarantine;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.common.AdRenderIdValidator;
 import com.android.adservices.service.common.AppImportanceFilter;
 import com.android.adservices.service.common.CustomAudienceServiceFilter;
 import com.android.adservices.service.common.FledgeAllowListsFilter;
 import com.android.adservices.service.common.FledgeAuthorizationFilter;
+import com.android.adservices.service.common.FrequencyCapAdDataValidatorNoOpImpl;
 import com.android.adservices.service.common.Throttler;
 import com.android.adservices.service.common.cache.CacheProviderFactory;
 import com.android.adservices.service.common.httpclient.AdServicesHttpsClient;
@@ -217,12 +215,9 @@ public final class FetchCustomAudienceImplTest extends AdServicesExtendedMockito
             ExtendedMockito.mock(AdServicesLoggerImpl.class);
     @Mock private CustomAudienceServiceFilter mCustomAudienceServiceFilterMock;
     @Mock private CustomAudienceDao mCustomAudienceDaoMock;
-    @Mock private AppInstallDao mAppInstallDaoMock;
-    @Mock private FrequencyCapDao mFrequencyCapDaoMock;
     @Mock private ComponentAdsStrategy mComponentAdsStrategyMock;
     private final AdRenderIdValidator mAdRenderIdValidator =
             AdRenderIdValidator.createEnabledInstance(100);
-    private AdFilteringFeatureFactory mAdFilteringFeatureFactory;
 
     @Spy
     private final AdServicesHttpsClient mHttpClientSpy =
@@ -256,10 +251,6 @@ public final class FetchCustomAudienceImplTest extends AdServicesExtendedMockito
         mockGetConsentNotificationDebugMode(false);
         mEnforceNotificationShown = !mFakeDebugFlags.getConsentNotificationDebugMode();
         mFetchCustomAudienceFlags = new FetchCustomAudienceFlags();
-
-        mAdFilteringFeatureFactory =
-                new AdFilteringFeatureFactory(
-                        mAppInstallDaoMock, mFrequencyCapDaoMock, mFetchCustomAudienceFlags);
 
         mFetchCustomAudienceImpl = getImplWithFlags(mFetchCustomAudienceFlags);
         doReturn(BUYER)
@@ -2019,7 +2010,7 @@ public final class FetchCustomAudienceImplTest extends AdServicesExtendedMockito
                 mCallingAppUid,
                 mCustomAudienceServiceFilterMock,
                 mHttpClientSpy,
-                mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                new FrequencyCapAdDataValidatorNoOpImpl(),
                 mAdRenderIdValidator,
                 AD_DATA_CONVERSION_STRATEGY,
                 mComponentAdsStrategyMock);

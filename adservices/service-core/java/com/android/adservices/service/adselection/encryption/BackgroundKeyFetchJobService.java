@@ -34,7 +34,6 @@ import android.os.Build;
 
 import com.android.adservices.LogUtil;
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
@@ -44,13 +43,6 @@ import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.shared.common.ApplicationContextSingleton;
 import com.android.adservices.spe.AdServicesJobServiceLogger;
 import com.android.internal.annotations.VisibleForTesting;
-
-import com.google.common.util.concurrent.FutureCallback;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
 
 /**
  * Background fetch for Fledge encryption key fetch from the Key Management Servers and periodic
@@ -108,77 +100,14 @@ public class BackgroundKeyFetchJobService extends JobService {
                     AD_SERVICES_BACKGROUND_JOBS_EXECUTION_REPORTED__EXECUTION_RESULT_CODE__SKIP_FOR_USER_CONSENT_REVOKED);
         }
 
-        // TODO(b/235841960): Consider using com.android.adservices.service.stats.Clock instead of
-        //  Java Clock
-        Instant jobStartTime = Clock.systemUTC().instant();
-        LoggerFactory.getFledgeLogger()
-                .d("Starting FLEDGE key fetch job at %s", jobStartTime.toString());
+        LoggerFactory.getFledgeLogger().d("Starting FLEDGE key fetch job");
 
-        BackgroundKeyFetchWorker.getInstance()
-                .runBackgroundKeyFetch()
-                .addCallback(
-                        new FutureCallback<Void>() {
-                            // Never manually reschedule the background key fetch job, since it is
-                            // already scheduled periodically and should try again as per its
-                            // schedule.
-                            @Override
-                            public void onSuccess(Void result) {
-                                boolean shouldRetry = false;
-                                AdServicesJobServiceLogger.getInstance()
-                                        .recordJobFinished(
-                                                FLEDGE_AD_SELECTION_ENCRYPTION_KEY_FETCH_JOB_ID,
-                                                /* isSuccessful= */ true,
-                                                shouldRetry);
-
-                                jobFinished(params, shouldRetry);
-                                sendBroadcastIntentIfEnabled();
-                            }
-
-                            @Override
-                            public void onFailure(Throwable t) {
-                                if (t instanceof InterruptedException) {
-                                    LoggerFactory.getFledgeLogger()
-                                            .e(
-                                                    t,
-                                                    "FLEDGE key background fetch interrupted while"
-                                                            + " waiting for key fetch payload");
-                                } else if (t instanceof ExecutionException) {
-                                    LoggerFactory.getFledgeLogger()
-                                            .e(
-                                                    t,
-                                                    "FLEDGE key background fetch failed due to"
-                                                            + " internal error");
-                                } else if (t instanceof TimeoutException) {
-                                    LoggerFactory.getFledgeLogger()
-                                            .e(t, "FLEDGE background key fetch timeout exceeded");
-                                } else {
-                                    LoggerFactory.getFledgeLogger()
-                                            .e(
-                                                    t,
-                                                    "FLEDGE background key fetch failed due to"
-                                                            + " unexpected error");
-                                }
-
-                                boolean shouldRetry = false;
-                                AdServicesJobServiceLogger.getInstance()
-                                        .recordJobFinished(
-                                                FLEDGE_AD_SELECTION_ENCRYPTION_KEY_FETCH_JOB_ID,
-                                                /* isSuccessful= */ false,
-                                                shouldRetry);
-
-                                jobFinished(params, shouldRetry);
-                                sendBroadcastIntentIfEnabled();
-                            }
-                        },
-                        AdServicesExecutors.getLightWeightExecutor());
-
-        return true;
+        return false;
     }
 
     @Override
     public boolean onStopJob(JobParameters params) {
         LoggerFactory.getFledgeLogger().d("BackgroundKeyFetchJobService.onStopJob");
-        BackgroundKeyFetchWorker.getInstance().stopWork();
 
         boolean shouldRetry = true;
 

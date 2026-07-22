@@ -16,11 +16,7 @@
 
 package com.android.adservices.service.stats;
 
-/**
- * Logger interface for ad filtering operation in {@link
- * com.android.adservices.service.adselection.AdSelectionRunner} and {@link
- * com.android.adservices.service.adselection.OnDeviceAdSelectionRunner}.
- */
+/** Logger interface for ad filtering operation. */
 public interface AdFilteringLogger {
     /** Sets the status code */
     void setStatusCode(int statusCode);

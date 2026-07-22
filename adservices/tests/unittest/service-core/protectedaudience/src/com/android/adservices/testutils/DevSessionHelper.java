@@ -22,6 +22,7 @@ import static com.android.adservices.service.devapi.DevSessionControllerResult.S
 import static com.google.common.truth.Truth.assertThat;
 
 import android.adservices.common.CommonFixture;
+
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.data.adselection.AppInstallDao;
@@ -31,18 +32,15 @@ import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.measurement.DatastoreManager;
 import com.android.adservices.data.signals.EncodedPayloadDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
-import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.common.DatabaseClearer;
+import com.android.adservices.service.devapi.DevSession;
 import com.android.adservices.service.devapi.DevSessionController;
 import com.android.adservices.service.devapi.DevSessionControllerImpl;
 import com.android.adservices.service.devapi.DevSessionControllerResult;
 import com.android.adservices.service.devapi.DevSessionInMemoryDataStore;
-import com.android.adservices.service.devapi.DevSession;
 import com.android.internal.util.Preconditions;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -87,9 +85,7 @@ public class DevSessionHelper {
                         new DatabaseClearer(
                                 customAudienceDao,
                                 appInstallDao,
-                                new AdFilteringFeatureFactory(
-                                                appInstallDao, frequencyCapDao, new Flags() {})
-                                        .getFrequencyCapDataClearer(),
+                                () -> 0,
                                 protectedSignalsDao,
                                 encodedPayloadDao,
                                 measurementDatastoreManager,

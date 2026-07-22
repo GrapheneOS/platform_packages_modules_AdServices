@@ -114,8 +114,6 @@ import androidx.test.core.app.ApplicationProvider;
 import com.android.adservices.MockWebServerRuleFactory;
 import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AppInstallDao;
-import com.android.adservices.data.adselection.FrequencyCapDao;
 import com.android.adservices.data.customaudience.AdDataConversionStrategy;
 import com.android.adservices.data.customaudience.AdDataConversionStrategyFactory;
 import com.android.adservices.data.customaudience.CustomAudienceDao;
@@ -126,9 +124,9 @@ import com.android.adservices.data.customaudience.DBPartialCustomAudience;
 import com.android.adservices.data.customaudience.DBScheduledCustomAudienceUpdate;
 import com.android.adservices.data.customaudience.DBScheduledCustomAudienceUpdateRequest;
 import com.android.adservices.service.FlagsFactory;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.common.AdRenderIdValidator;
 import com.android.adservices.service.common.FledgeAuthorizationFilter;
+import com.android.adservices.service.common.FrequencyCapAdDataValidator;
 import com.android.adservices.service.common.cache.CacheDatabase;
 import com.android.adservices.service.common.cache.CacheEntryDao;
 import com.android.adservices.service.common.cache.FledgeHttpCache;
@@ -239,11 +237,9 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
     private long mFledgeAuctionServerAdRenderIdMaxLength;
     @NonNull private CustomAudienceDao mCustomAudienceDao;
     @Mock private CustomAudienceDao mCustomAudienceDaoMock;
-    @Mock private AppInstallDao mAppInstallDaoMock;
-    @Mock private FrequencyCapDao mFrequencyCapDaoMock;
     @Mock private CustomAudienceImpl mCustomAudienceImplMock;
     @Mock private CustomAudienceQuantityChecker mCustomAudienceQuantityCheckerMock;
-    private AdFilteringFeatureFactory mAdFilteringFeatureFactory;
+    @Mock private FrequencyCapAdDataValidator mFrequencyCapAdDataValidatorMock;
     @Mock private AdServicesHttpsClient mAdServicesHttpsClientMock;
     private ScheduledUpdatesHandler mHandler;
     @Mock private ScheduleCustomAudienceUpdateStrategy mStrategyMock;
@@ -263,8 +259,6 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
     @Before
     public void setup() throws Exception {
         mocker.mockGetFlags(mFakeFlags);
-        mAdFilteringFeatureFactory =
-                new AdFilteringFeatureFactory(mAppInstallDaoMock, mFrequencyCapDaoMock, mFakeFlags);
 
         mHelper =
                 new AdditionalScheduleRequestsEnabledStrategyHelper(
@@ -281,7 +275,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -428,7 +422,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -577,7 +571,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -665,7 +659,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -1943,7 +1937,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2050,7 +2044,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2104,7 +2098,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2213,7 +2207,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2317,7 +2311,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2447,7 +2441,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2577,7 +2571,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2677,7 +2671,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2791,7 +2785,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2902,7 +2896,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -2959,7 +2953,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3078,7 +3072,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3206,7 +3200,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3261,7 +3255,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3317,7 +3311,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3376,7 +3370,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3431,7 +3425,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3490,7 +3484,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3577,7 +3571,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3643,7 +3637,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3744,7 +3738,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3857,7 +3851,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -3957,7 +3951,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -4046,7 +4040,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -4819,7 +4813,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -4840,7 +4834,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -4861,7 +4855,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -4882,7 +4876,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,
@@ -4904,7 +4898,7 @@ public final class ScheduledUpdatesHandlerTest extends AdServicesExtendedMockito
                         Clock.systemUTC(),
                         AdServicesExecutors.getBackgroundExecutor(),
                         AdServicesExecutors.getLightWeightExecutor(),
-                        mAdFilteringFeatureFactory.getFrequencyCapAdDataValidator(),
+                        mFrequencyCapAdDataValidatorMock,
                         mAdRenderIdValidator,
                         AD_DATA_CONVERSION_STRATEGY,
                         mCustomAudienceImplMock,

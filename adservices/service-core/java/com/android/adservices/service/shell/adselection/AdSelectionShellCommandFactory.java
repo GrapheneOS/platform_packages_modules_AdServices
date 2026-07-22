@@ -23,28 +23,15 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.Log;
 
-import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.data.adselection.AdSelectionDatabase;
 import com.android.adservices.data.adselection.AdSelectionEntryDao;
 import com.android.adservices.data.adselection.ConsentedDebugConfigurationDao;
-import com.android.adservices.data.adselection.SharedStorageDatabase;
-import com.android.adservices.data.customaudience.CustomAudienceDatabase;
-import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.AdFilteringFeatureFactory;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
-import com.android.adservices.service.adselection.AuctionServerPayloadMetricsStrategyDisabled;
-import com.android.adservices.service.adselection.BuyerInputGenerator;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorFactory;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorHelper;
-import com.android.adservices.service.adselection.CompressedBuyerInputCreatorNoOptimizations;
-import com.android.adservices.service.adselection.FrequencyCapAdFiltererNoOpImpl;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
-import com.android.adservices.service.customaudience.ComponentAdsListValidator;
-import com.android.adservices.service.customaudience.ComponentAdsStrategy;
 import com.android.adservices.service.devapi.DevSessionDataStore;
 import com.android.adservices.service.devapi.DevSessionDataStoreFactory;
 import com.android.adservices.service.shell.AdServicesShellCommandHandler;
@@ -55,7 +42,6 @@ import com.android.internal.annotations.VisibleForTesting;
 
 import com.google.common.collect.ImmutableSet;
 
-import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -75,7 +61,6 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
             boolean isConsentedDebugCliEnabled,
             boolean isAdSelectionCliEnabled,
             ConsentedDebugConfigurationDao consentedDebugConfigurationDao,
-            BuyerInputGenerator buyerInputGenerator,
             AuctionServerDataCompressor auctionServerDataCompressor,
             ConsentedDebugConfigurationGenerator consentedDebugConfigurationGenerator,
             AdSelectionEntryDao adSelectionEntryDao,
@@ -89,7 +74,6 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
                 ImmutableSet.of(
                         new ConsentedDebugShellCommand(consentedDebugConfigurationDao),
                         new GetAdSelectionDataCommand(
-                                buyerInputGenerator,
                                 auctionServerDataCompressor,
                                 consentedDebugConfigurationGenerator,
                                 devSessionDataStore),
@@ -106,49 +90,9 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
     @SuppressWarnings("AvoidStaticContext")
     public static AdSelectionShellCommandFactory newInstance(
             DebugFlags debugFlags, Flags flags, Context context) {
-        SharedStorageDatabase sharedStorageDatabase = SharedStorageDatabase.getInstance();
         AuctionServerDataCompressor auctionServerDataCompressor =
                 AuctionServerDataCompressorFactory.getDataCompressor(
                         flags.getFledgeAuctionServerCompressionAlgorithmVersion());
-        // TODO(b/342574944): Decide which fields need to be configurable and update.
-        AuctionServerDataCompressor dataCompressor =
-                AuctionServerDataCompressorFactory.getDataCompressor(
-                        flags.getFledgeAuctionServerCompressionAlgorithmVersion());
-        CompressedBuyerInputCreatorHelper compressedBuyerInputCreatorHelper =
-                new CompressedBuyerInputCreatorHelper(
-                        new AuctionServerPayloadMetricsStrategyDisabled(),
-                        flags.getPasExtendedMetricsEnabled(),
-                        flags.getFledgeAuctionServerOmitAdsEnabled());
-        CompressedBuyerInputCreatorFactory compressedBuyerInputCreatorFactory =
-                new CompressedBuyerInputCreatorFactory(
-                        compressedBuyerInputCreatorHelper,
-                        dataCompressor,
-                        flags.getFledgeGetAdSelectionDataSellerConfigurationEnabled(),
-                        CustomAudienceDatabase.getInstance().customAudienceDao(),
-                        ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
-                        CompressedBuyerInputCreatorNoOptimizations.VERSION,
-                        flags.getFledgeGetAdSelectionDataMaxNumEntirePayloadCompressions(),
-                        flags.getProtectedSignalsEncodedPayloadMaxSizeBytes(),
-                        Clock.systemUTC(),
-                        ComponentAdsStrategy.createInstance(
-                                flags.getEnableCustomAudienceComponentAds(),
-                                new ComponentAdsListValidator(
-                                        flags.getComponentAdRenderIdMaxLengthBytes(),
-                                        flags.getMaxComponentAdsPerCustomAudience())));
-        BuyerInputGenerator buyerInputGenerator =
-                new BuyerInputGenerator(
-                        new FrequencyCapAdFiltererNoOpImpl(),
-                        AdServicesExecutors.getLightWeightExecutor(),
-                        AdServicesExecutors.getBackgroundExecutor(),
-                        flags.getFledgeCustomAudienceActiveTimeWindowInMs(),
-                        flags.getFledgeAuctionServerEnableAdFilterInGetAdSelectionData(),
-                        flags.getProtectedSignalsPeriodicEncodingEnabled(),
-                        new AdFilteringFeatureFactory(
-                                        sharedStorageDatabase.appInstallDao(),
-                                        sharedStorageDatabase.frequencyCapDao(),
-                                        flags)
-                                .getAppInstallAdFilterer(),
-                        compressedBuyerInputCreatorFactory);
         AdSelectionDatabase adSelectionDatabase = AdSelectionDatabase.getInstance();
         ConsentedDebugConfigurationDao consentedDebugConfigurationDao =
                 adSelectionDatabase.consentedDebugConfigurationDao();
@@ -163,7 +107,6 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
                 debugFlags.getFledgeConsentedDebuggingCliEnabledStatus(),
                 debugFlags.getAdSelectionCommandsEnabled(),
                 consentedDebugConfigurationDao,
-                buyerInputGenerator,
                 auctionServerDataCompressor,
                 consentedDebugConfigurationGenerator,
                 adSelectionEntryDao,

@@ -16,8 +16,8 @@
 
 package com.android.adservices.service.adselection;
 
+import static com.android.adservices.service.adselection.CustomAudienceReportingSignalsArgumentUtil.CUSTOM_AUDIENCE_REPORTING_SIGNALS_ARG_NAME;
 import static com.android.adservices.service.adselection.CustomAudienceReportingSignalsArgumentUtil.NAME_FIELD_NAME;
-import static com.android.adservices.service.adselection.ReportImpressionScriptEngine.CUSTOM_AUDIENCE_REPORTING_SIGNALS_ARG_NAME;
 import static com.android.adservices.service.js.JSScriptArgument.recordArg;
 import static com.android.adservices.service.js.JSScriptArgument.stringArg;
 
