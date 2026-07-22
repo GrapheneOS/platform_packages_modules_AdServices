@@ -55,6 +55,7 @@ import com.android.modules.utils.build.SdkLevel;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -291,8 +292,6 @@ public final class SdkSandboxManager {
     private final ISdkSandboxManager mService;
     private final Context mContext;
 
-    private final SharedPreferencesSyncManager mSyncManager;
-
     private final ArrayMap<String, AppOwnedSdkSandboxInterface> mAppOwnedSdkSandboxInterfaces =
             new ArrayMap<>();
 
@@ -300,8 +299,6 @@ public final class SdkSandboxManager {
     public SdkSandboxManager(@NonNull Context context, @NonNull ISdkSandboxManager binder) {
         mContext = Objects.requireNonNull(context, "context should not be null");
         mService = Objects.requireNonNull(binder, "binder should not be null");
-        // TODO(b/239403323): There can be multiple package in the same app process
-        mSyncManager = SharedPreferencesSyncManager.getInstance(context, binder);
     }
 
     /** Returns the current state of the availability of the SDK sandbox feature. */
@@ -310,21 +307,16 @@ public final class SdkSandboxManager {
         return SDK_SANDBOX_STATE_DISABLED;
     }
 
-    /**
-     * Returns if SDK sandbox process corresponding to the app currently running.
-     */
+    /** Returns if SDK sandbox process corresponding to the app currently running. */
     @TestApi
     public boolean isSdkSandboxServiceRunning() {
         return false;
     }
 
-    /**
-     * Stops the SDK sandbox process corresponding to the app.
-     */
+    /** Stops the SDK sandbox process corresponding to the app. */
     @TestApi
     @RequiresPermission("com.android.app.sdksandbox.permission.STOP_SDK_SANDBOX")
-    public void stopSdkSandbox() {
-    }
+    public void stopSdkSandbox() {}
 
     /**
      * Adds a callback which gets registered for SDK sandbox lifecycle events, such as SDK sandbox
@@ -456,8 +448,7 @@ public final class SdkSandboxManager {
      *
      * @param sdkName name of the SDK to be unloaded.
      */
-    public void unloadSdk(@NonNull String sdkName) {
-    }
+    public void unloadSdk(@NonNull String sdkName) {}
 
     /**
      * Sends a request for a surface package to the SDK.
@@ -607,7 +598,6 @@ public final class SdkSandboxManager {
                 throw new IllegalArgumentException("keys cannot contain null");
             }
         }
-        mSyncManager.addSharedPreferencesSyncKeys(keys);
     }
 
     /**
@@ -624,7 +614,6 @@ public final class SdkSandboxManager {
                 throw new IllegalArgumentException("keys cannot contain null");
             }
         }
-        mSyncManager.removeSharedPreferencesSyncKeys(keys);
     }
 
     /**
@@ -633,12 +622,10 @@ public final class SdkSandboxManager {
      */
     @NonNull
     public Set<String> getSyncedSharedPreferencesKeys() {
-        return mSyncManager.getSharedPreferencesSyncKeys();
+        return Collections.emptySet();
     }
 
-    /**
-     * Return the AdServicesManager
-     */
+    /** Return the AdServicesManager */
     @Hide
     public IBinder getAdServicesManager() {
         try {
