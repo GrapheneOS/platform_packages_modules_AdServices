@@ -16,26 +16,15 @@
 
 package com.android.server.sdksandbox;
 
-import static com.android.server.sdksandbox.SdkSandboxSettingsListener.PROPERTY_ENFORCE_RESTRICTIONS;
-import static com.android.server.sdksandbox.SdkSandboxSettingsListener.PROPERTY_VERIFY_DEX_FILES;
-
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.android.adservices.common.AdServicesFlagsSetterRule;
-import com.android.adservices.shared.testing.annotations.SetFlagTrue;
-import com.android.server.sdksandbox.verifier.SdkDexVerifier;
-
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
@@ -48,18 +37,13 @@ import java.io.File;
 public class SdkSandboxVerifierReceiverUnitTest extends DeviceSupportedBaseTest {
 
     private static final Intent VERIFY_INTENT =
-            new Intent().setData(Uri.fromFile(new File("sdk.apk")));
-    private static final PackageInfo FAKE_PACKAGE_INFO = new PackageInfo();
-    private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+            new Intent()
+                    .setData(Uri.fromFile(new File("sdk.apk")))
+                    .putExtra(PackageManager.EXTRA_VERIFICATION_ID, 123);
 
-    private SdkSandboxSettingsListener mSdkSandboxSettingsListener;
     private SdkSandboxVerifierReceiver mVerifierReceiver;
     private Context mSpyContext;
     private PackageManager mSpyPm;
-    private SdkDexVerifier mDexVerifier;
-    private Handler mSpyHandler;
-
-    @Rule public final AdServicesFlagsSetterRule flags = AdServicesFlagsSetterRule.newInstance();
 
     @Before
     public void setup() {
@@ -72,46 +56,16 @@ public class SdkSandboxVerifierReceiverUnitTest extends DeviceSupportedBaseTest 
         mVerifierReceiver = new SdkSandboxVerifierReceiver();
         Context context = InstrumentationRegistry.getInstrumentation().getContext();
         mSpyContext = Mockito.spy(context);
-        mSdkSandboxSettingsListener = new SdkSandboxSettingsListener(mSpyContext, null);
 
-        mDexVerifier = SdkDexVerifier.getInstance();
-        mDexVerifier.setSdkSandboxSettingsListener(mSdkSandboxSettingsListener);
-
-        PackageManager pm = mSpyContext.getPackageManager();
-        mSpyPm = Mockito.spy(pm);
-        mSpyHandler = Mockito.spy(HANDLER);
+        mSpyPm = Mockito.spy(mSpyContext.getPackageManager());
 
         Mockito.when(mSpyContext.getPackageManager()).thenReturn(mSpyPm);
-        Mockito.when(mSpyPm.getPackageArchiveInfo(Mockito.anyString(), Mockito.anyInt()))
-                .thenReturn(FAKE_PACKAGE_INFO);
-    }
-
-    @SetFlagTrue(PROPERTY_ENFORCE_RESTRICTIONS)
-    @SetFlagTrue(PROPERTY_VERIFY_DEX_FILES)
-    @Test
-    public void verifierBroadcastReceived_startsDexParsing() {
-        mVerifierReceiver.verifySdkHandler(mSpyContext, VERIFY_INTENT, mSpyHandler);
-
-        Mockito.verify(mSpyHandler, Mockito.times(1)).post(Mockito.any());
     }
 
     @Test
-    public void verifierBroadcastReceived_doesNotStartDexParsing() {
-        flags.setFlag(PROPERTY_ENFORCE_RESTRICTIONS, false);
-        flags.setFlag(PROPERTY_VERIFY_DEX_FILES, false);
-        mVerifierReceiver.verifySdkHandler(mSpyContext, VERIFY_INTENT, mSpyHandler);
+    public void verifierBroadcastReceived_alwaysAllowsInstallation() {
+        mVerifierReceiver.verifySdkHandler(mSpyContext, VERIFY_INTENT);
 
-        Mockito.verify(mSpyHandler, Mockito.times(0)).post(Mockito.any());
-
-        flags.setFlag(PROPERTY_ENFORCE_RESTRICTIONS, true);
-        mVerifierReceiver.verifySdkHandler(mSpyContext, VERIFY_INTENT, mSpyHandler);
-
-        Mockito.verify(mSpyHandler, Mockito.times(0)).post(Mockito.any());
-
-        flags.setFlag(PROPERTY_ENFORCE_RESTRICTIONS, false);
-        flags.setFlag(PROPERTY_VERIFY_DEX_FILES, true);
-        mVerifierReceiver.verifySdkHandler(mSpyContext, VERIFY_INTENT, mSpyHandler);
-
-        Mockito.verify(mSpyHandler, Mockito.times(0)).post(Mockito.any());
+        Mockito.verify(mSpyPm).verifyPendingInstall(123, PackageManager.VERIFICATION_ALLOW);
     }
 }
