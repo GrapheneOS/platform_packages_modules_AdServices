@@ -329,7 +329,6 @@ public final class FrequencyCapFilters implements Parcelable {
         dest.writeTypedList(mKeyedFrequencyCapsForClickEvents);
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;

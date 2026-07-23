@@ -113,7 +113,6 @@ public final class AdData implements Parcelable {
         dest.writeString(mAdRenderId);
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;

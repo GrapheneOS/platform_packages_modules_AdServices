@@ -96,7 +96,6 @@ public final class AdServicesModuleStatesResponse implements Parcelable {
         return 0;
     }
 
-    @Hide
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         Objects.requireNonNull(out);
