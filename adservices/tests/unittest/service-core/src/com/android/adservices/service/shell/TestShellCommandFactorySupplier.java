@@ -24,7 +24,6 @@ import com.android.adservices.data.customaudience.CustomAudienceDao;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.BuyerInputGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.customaudience.BackgroundFetchRunner;
 import com.android.adservices.service.devapi.DevSessionController;
@@ -56,7 +55,6 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
     private final BackgroundFetchRunner mBackgroundFetchRunner;
     private final ConsentedDebugConfigurationDao mConsentedDebugConfigurationDao;
     private final SignalsProviderAndArgumentFactory mSignalsProviderAndArgumentFactory;
-    private final BuyerInputGenerator mBuyerInputGenerator;
     private final AuctionServerDataCompressor mAuctionServerDataCompressor;
     private final PeriodicEncodingJobRunner mEncodingJobRunner;
     private final EncoderLogicHandler mEncoderLogicHandler;
@@ -76,7 +74,6 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
             CustomAudienceDao customAudienceDao,
             ConsentedDebugConfigurationDao consentedDebugConfigurationDao,
             SignalsProviderAndArgumentFactory signalsProviderAndArgumentFactory,
-            BuyerInputGenerator buyerInputGenerator,
             AuctionServerDataCompressor auctionServerDataCompressor,
             PeriodicEncodingJobRunner encodingJobRunner,
             EncoderLogicHandler encoderLogicHandler,
@@ -102,8 +99,6 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
         mSignalsProviderAndArgumentFactory =
                 Objects.requireNonNull(
                         signalsProviderAndArgumentFactory, "ProtectedSignalsDao cannot be null");
-        mBuyerInputGenerator =
-                Objects.requireNonNull(buyerInputGenerator, "BuyerInputGenerator cannot be null");
         mAuctionServerDataCompressor =
                 Objects.requireNonNull(
                         auctionServerDataCompressor, "AuctionServerDataCompressor cannot be null");
@@ -145,7 +140,6 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
                         mIsConsentedDebugCliEnabled,
                         true,
                         mConsentedDebugConfigurationDao,
-                        mBuyerInputGenerator,
                         mAuctionServerDataCompressor,
                         mConsentedDebugConfigurationGenerator,
                         mAdSelectionEntryDao,

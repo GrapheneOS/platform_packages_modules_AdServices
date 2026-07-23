@@ -21,8 +21,6 @@ import android.annotation.Nullable;
 
 import com.google.auto.value.AutoValue;
 
-import java.util.Objects;
-
 /** Captures the winning and second highest scored bids after ad selection is finished. */
 @AutoValue
 public abstract class PostAuctionSignals {
@@ -49,30 +47,6 @@ public abstract class PostAuctionSignals {
     /** Builder */
     public static PostAuctionSignals.Builder builder() {
         return new AutoValue_PostAuctionSignals.Builder();
-    }
-
-    /**
-     * Generates post auction signals from winning ad and second highest ad.
-     *
-     * @param winningAd the winning ad outcome.
-     * @param secondHighestAd the second highest scored ad outcome.
-     * @return Post auction signals
-     */
-    public static PostAuctionSignals create(
-            @Nullable AdScoringOutcome winningAd, @Nullable AdScoringOutcome secondHighestAd) {
-        PostAuctionSignals.Builder builder = builder();
-        if (Objects.nonNull(winningAd)) {
-            builder.setWinningBid(winningAd.getAdWithScore().getAdWithBid().getBid())
-                    .setWinningBuyer(winningAd.getCustomAudienceSignals().getBuyer())
-                    .setWinningCustomAudienceName(winningAd.getCustomAudienceSignals().getName());
-        }
-        if (Objects.nonNull(secondHighestAd)) {
-            builder.setSecondHighestScoredBid(
-                            secondHighestAd.getAdWithScore().getAdWithBid().getBid())
-                    .setSecondHighestScoredBuyer(
-                            secondHighestAd.getCustomAudienceSignals().getBuyer());
-        }
-        return builder.build();
     }
 
     @AutoValue.Builder

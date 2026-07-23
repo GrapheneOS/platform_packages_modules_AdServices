@@ -15,6 +15,7 @@
  */
 package com.android.adservices.ui.settings;
 
+import static com.android.adservices.api.R.string.settingsUI_block_topic_title;
 import static com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection.GA_UX;
 
 import static com.google.common.truth.Truth.assertWithMessage;
@@ -182,9 +183,9 @@ public final class DialogFragmentTest extends AdservicesSettingsUiTestCase {
     public void blockTopicDialogTest() throws Exception {
         // open topics view
         ApkTestUtil.scrollToAndClick(sDevice, R.string.settingsUI_topics_ga_title);
-        UiObject2 blockTopicText =
-                ApkTestUtil.getElement(sDevice, R.string.settingsUI_block_topic_title, 0);
-        ApkTestUtil.assertNotNull(blockTopicText, R.string.settingsUI_block_topic_title);
+        ApkTestUtil.gentleSwipe(sDevice);
+        UiObject2 blockTopicText = ApkTestUtil.getElement(sDevice, settingsUI_block_topic_title, 0);
+        ApkTestUtil.assertNotNull(blockTopicText, settingsUI_block_topic_title);
 
         // click block
         blockTopicText.click();
@@ -200,8 +201,8 @@ public final class DialogFragmentTest extends AdservicesSettingsUiTestCase {
         // confirm
         positiveText.click();
         verify(mConsentManager, timeout(1000)).revokeConsentForTopic(any(Topic.class));
-        blockTopicText = ApkTestUtil.getElement(sDevice, R.string.settingsUI_block_topic_title, 0);
-        ApkTestUtil.assertNotNull(blockTopicText, R.string.settingsUI_block_topic_title);
+        blockTopicText = ApkTestUtil.getElement(sDevice, settingsUI_block_topic_title, 0);
+        ApkTestUtil.assertNotNull(blockTopicText, settingsUI_block_topic_title);
 
         // click block again
         blockTopicText.click();
@@ -295,6 +296,7 @@ public final class DialogFragmentTest extends AdservicesSettingsUiTestCase {
 
         // open apps view
         ApkTestUtil.scrollToAndClick(sDevice, R.string.settingsUI_apps_ga_title);
+        ApkTestUtil.gentleSwipe(sDevice);
         UiObject2 blockAppText =
                 ApkTestUtil.getElement(sDevice, R.string.settingsUI_block_app_title, 0);
         ApkTestUtil.assertNotNull(blockAppText, R.string.settingsUI_block_app_title);

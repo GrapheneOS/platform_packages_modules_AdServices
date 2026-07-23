@@ -20,11 +20,8 @@ import static android.adservices.exceptions.AdServicesNetworkException.ERROR_CLI
 import static android.adservices.exceptions.AdServicesNetworkException.ERROR_SERVER;
 import static android.adservices.exceptions.AdServicesNetworkException.ERROR_TOO_MANY_REQUESTS;
 
-import static com.android.adservices.service.common.httpclient.AdServicesHttpUtil.CONTENT_LENGTH_HDR;
-import static com.android.adservices.service.common.httpclient.AdServicesHttpUtil.REQUEST_PROPERTIES_OHTTP_CONTENT_TYPE;
 import static com.android.adservices.service.common.httpclient.AdServicesHttpUtil.REQUEST_PROPERTIES_PROTOBUF_CONTENT_TYPE;
 import static com.android.adservices.service.kanon.KAnonMessageEntity.KanonMessageEntityStatus.FAILED;
-import static com.android.adservices.service.kanon.KAnonMessageEntity.KanonMessageEntityStatus.JOINED;
 import static com.android.adservices.service.kanon.KAnonMessageEntity.KanonMessageEntityStatus.SIGNED;
 import static com.android.adservices.service.stats.kanon.KAnonSignJoinStatsConstants.KANON_JOB_RESULT_INITIALIZE_FAILED;
 import static com.android.adservices.service.stats.kanon.KAnonSignJoinStatsConstants.KANON_JOB_RESULT_SUCCESS;
@@ -46,14 +43,7 @@ import com.android.adservices.data.kanon.DBClientParameters;
 import com.android.adservices.data.kanon.DBServerParameters;
 import com.android.adservices.data.kanon.ServerParametersDao;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.encryption.KAnonObliviousHttpEncryptorImpl;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptor;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptorFactory;
 import com.android.adservices.service.common.UserProfileIdManager;
-import com.android.adservices.service.common.bhttp.BinaryHttpMessage;
-import com.android.adservices.service.common.bhttp.BinaryHttpMessageDeserializer;
-import com.android.adservices.service.common.bhttp.Fields;
-import com.android.adservices.service.common.bhttp.RequestControlData;
 import com.android.adservices.service.common.httpclient.AdServicesHttpClientRequest;
 import com.android.adservices.service.common.httpclient.AdServicesHttpClientResponse;
 import com.android.adservices.service.common.httpclient.AdServicesHttpUtil;
@@ -67,11 +57,9 @@ import com.android.adservices.service.stats.kanon.KAnonBackgroundJobStatusStats;
 import com.android.adservices.service.stats.kanon.KAnonGetChallengeStatusStats;
 import com.android.adservices.service.stats.kanon.KAnonImmediateSignJoinStatusStats;
 import com.android.adservices.service.stats.kanon.KAnonInitializeStatusStats;
-import com.android.adservices.service.stats.kanon.KAnonJoinStatusStats;
 import com.android.adservices.service.stats.kanon.KAnonSignJoinStatsConstants;
 import com.android.adservices.service.stats.kanon.KAnonSignStatusStats;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Preconditions;
 import com.google.common.io.BaseEncoding;
 import com.google.common.util.concurrent.FluentFuture;
@@ -81,9 +69,6 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.InvalidProtocolBufferException;
-
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import private_join_and_compute.anonymous_counting_tokens.AndroidRequestMetadata;
 import private_join_and_compute.anonymous_counting_tokens.AttestationScheme;
@@ -101,21 +86,16 @@ import private_join_and_compute.anonymous_counting_tokens.RegisterClientResponse
 import private_join_and_compute.anonymous_counting_tokens.RequestMetadata;
 import private_join_and_compute.anonymous_counting_tokens.SchemeParameters;
 import private_join_and_compute.anonymous_counting_tokens.ServerPublicParameters;
-import private_join_and_compute.anonymous_counting_tokens.Token;
 import private_join_and_compute.anonymous_counting_tokens.TokensResponse;
 import private_join_and_compute.anonymous_counting_tokens.TokensSet;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -134,9 +114,7 @@ public class KAnonCallerImpl implements KAnonCaller {
     @NonNull private KAnonMessageManager mKAnonMessageManager;
     @NonNull private ClientParametersDao mClientParametersDao;
     @NonNull private ServerParametersDao mServerParametersDao;
-    @NonNull private BinaryHttpMessageDeserializer mBinaryHttpMessageDeserializer;
     @NonNull private AdServicesLogger mAdServicesLogger;
-    @NonNull private ObliviousHttpEncryptorFactory mObliviousHttpEncryptorFactory;
     @NonNull private UUID mClientId;
     @Nullable private String mServerParamVersion;
     @Nullable private String mClientParamsVersion;
@@ -148,14 +126,6 @@ public class KAnonCallerImpl implements KAnonCaller {
 
     private final DevContext DEV_CONTEXT_DISABLED = DevContext.createForDevOptionsDisabled();
     private final int SIGN_BATCH_SIZE;
-    private final String BINARY_HTTP_AUTHORITY_URL;
-    private final String JOIN_VERSION = "v2";
-    private final String BB_SIGNATURE_JSON_KEY = "bb_signature";
-    private final String NONCE_BYTES_JSON_KEY = "nonce_bytes";
-    private final String TOKEN_V0_JSON_KEY = "token_v0";
-    private final String ACT_JSON_KEY = "act";
-    private final String HTTPS = "https";
-    private final String SERVER_PARAMS_VERSION_JSON_KEY = "server_params_version";
     private final String SET_TYPE;
     private final KAnonAction RECOVER_TOKENS_ACT = KAnonAction.RECOVER_TOKENS_ACT;
 
@@ -167,12 +137,10 @@ public class KAnonCallerImpl implements KAnonCaller {
             @NonNull ClientParametersDao clientParametersDao,
             @NonNull ServerParametersDao serverParametersDao,
             @NonNull UserProfileIdManager userProfileIdManager,
-            @NonNull BinaryHttpMessageDeserializer binaryHttpMessageDeserializer,
             @NonNull Flags flags,
             @NonNull KAnonMessageManager kAnonMessageManager,
             @NonNull AdServicesLogger adServicesLogger,
-            @NonNull KeyAttestationFactory keyAttestationFactory,
-            @NonNull ObliviousHttpEncryptorFactory obliviousHttpEncryptorFactory) {
+            @NonNull KeyAttestationFactory keyAttestationFactory) {
         Objects.requireNonNull(lightweightExecutorService);
         Objects.requireNonNull(backgroundExecutorService);
         Objects.requireNonNull(anonymousCountingTokens);
@@ -180,12 +148,10 @@ public class KAnonCallerImpl implements KAnonCaller {
         Objects.requireNonNull(clientParametersDao);
         Objects.requireNonNull(serverParametersDao);
         Objects.requireNonNull(userProfileIdManager);
-        Objects.requireNonNull(binaryHttpMessageDeserializer);
         Objects.requireNonNull(flags);
         Objects.requireNonNull(kAnonMessageManager);
         Objects.requireNonNull(adServicesLogger);
         Objects.requireNonNull(keyAttestationFactory);
-        Objects.requireNonNull(obliviousHttpEncryptorFactory);
 
         mLightweightExecutorService = lightweightExecutorService;
         mBackgroundExecutorService = backgroundExecutorService;
@@ -194,11 +160,9 @@ public class KAnonCallerImpl implements KAnonCaller {
         mKAnonMessageManager = kAnonMessageManager;
         mServerParametersDao = serverParametersDao;
         mClientParametersDao = clientParametersDao;
-        mBinaryHttpMessageDeserializer = binaryHttpMessageDeserializer;
         mFlags = flags;
         mClientId = mUserProfileIdManager.getOrCreateId();
         mAdServicesLogger = adServicesLogger;
-        mObliviousHttpEncryptorFactory = obliviousHttpEncryptorFactory;
         mRequestMetadata =
                 RequestMetadata.newBuilder()
                         .setAndroidRequestMetadata(
@@ -213,7 +177,6 @@ public class KAnonCallerImpl implements KAnonCaller {
 
         mFlags = flags;
         SIGN_BATCH_SIZE = mFlags.getFledgeKAnonSignBatchSize();
-        BINARY_HTTP_AUTHORITY_URL = mFlags.getFledgeKAnonUrlAuthorityToJoin();
         SET_TYPE = mFlags.getFledgeKAnonSetTypeToSignJoin();
         mAdServicesHttpsClient = adServicesHttpsClient;
         mSchemeParameters = KAnonUtil.getSchemeParameters();
@@ -389,9 +352,7 @@ public class KAnonCallerImpl implements KAnonCaller {
                             .transformAsync(
                                     ignoredVoid -> signRequest(messagesSublist),
                                     mBackgroundExecutorService)
-                            .transformAsync(
-                                    tokensSet -> joinRequest(messagesSublist, tokensSet),
-                                    mBackgroundExecutorService));
+                            .transform(tokensSet -> null, mLightweightExecutorService));
         }
         return Futures.whenAllComplete(signAndJoinBatchesFutures)
                 .call(() -> null, mLightweightExecutorService);
@@ -448,11 +409,6 @@ public class KAnonCallerImpl implements KAnonCaller {
                             return immediateFailedFuture(e);
                         },
                         mBackgroundExecutorService);
-    }
-
-    private ListenableFuture<Void> joinRequest(
-            List<KAnonMessageEntity> messageEntities, TokensSet tokensSet) {
-        return performJoinRequest(messageEntities, tokensSet);
     }
 
     /**
@@ -1006,213 +962,6 @@ public class KAnonCallerImpl implements KAnonCaller {
                                                     "Verify tokens response failed",
                                                     KAnonAction.VERIFY_TOKENS_RESPONSE_ACT)),
                             mBackgroundExecutorService);
-        }
-    }
-
-    private ListenableFuture<Void> performJoinRequest(
-            List<KAnonMessageEntity> messageEntities, TokensSet tokensSet) {
-        List<ListenableFuture<Void>> joinFuturesList = new ArrayList<>();
-        for (int i = 0; i < messageEntities.size(); i++) {
-            sLogger.v(
-                    "Making join request for message with message adselection id: "
-                            + messageEntities.get(i).getAdSelectionId());
-            Token token = tokensSet.getTokens(i);
-            KAnonMessageEntity currentMessage = messageEntities.get(i);
-            ObliviousHttpEncryptor kAnonObliviousHttpEncryptor =
-                    mObliviousHttpEncryptorFactory.getKAnonObliviousHttpEncryptor();
-            joinFuturesList.add(
-                    FluentFuture.from(
-                                    doJoinRequest(
-                                            currentMessage, token, kAnonObliviousHttpEncryptor))
-                            .transformAsync(
-                                    joinResponse ->
-                                            deserializeJoinRequest(
-                                                    joinResponse,
-                                                    currentMessage.getAdSelectionId(),
-                                                    kAnonObliviousHttpEncryptor),
-                                    mBackgroundExecutorService)
-                            .transformAsync(
-                                    deserializedJoinRequest ->
-                                            readAndUpdateStatusFromBinaryHttp(
-                                                    deserializedJoinRequest, currentMessage),
-                                    mBackgroundExecutorService)
-                            .transformAsync(
-                                    ignoredVoid -> {
-                                        if (mFlags.getFledgeKAnonLoggingEnabled()) {
-                                            int totalMessages = 1;
-                                            int failedMessages = 0;
-                                            KAnonJoinStatusStats kAnonJoinStatusStats =
-                                                    KAnonJoinStatusStats.builder()
-                                                            .setTotalMessages(totalMessages)
-                                                            .setWasSuccessful(true)
-                                                            .setNumberOfFailedMessages(
-                                                                    failedMessages)
-                                                            .build();
-                                            mAdServicesLogger.logKAnonJoinStats(
-                                                    kAnonJoinStatusStats);
-                                        }
-                                        return immediateVoidFuture();
-                                    },
-                                    mBackgroundExecutorService)
-                            .catchingAsync(
-                                    Throwable.class,
-                                    e -> {
-                                        sLogger.e(e, "Error while performing the join request");
-                                        if (mFlags.getFledgeKAnonLoggingEnabled()) {
-                                            boolean wasSuccessful = false;
-                                            int totalMessages = 0;
-                                            int failedMessages = 1;
-                                            KAnonJoinStatusStats kAnonJoinStatusStats =
-                                                    KAnonJoinStatusStats.builder()
-                                                            .setWasSuccessful(wasSuccessful)
-                                                            .setTotalMessages(totalMessages)
-                                                            .setNumberOfFailedMessages(
-                                                                    failedMessages)
-                                                            .build();
-                                            mAdServicesLogger.logKAnonJoinStats(
-                                                    kAnonJoinStatusStats);
-                                        }
-                                        return immediateFailedFuture(e);
-                                    },
-                                    mBackgroundExecutorService));
-        }
-        return Futures.whenAllComplete(joinFuturesList)
-                .call(() -> null, mLightweightExecutorService);
-    }
-
-    private BinaryHttpMessage createBinaryHttpRequest(
-            KAnonMessageEntity message, Token currentToken) throws JSONException {
-        sLogger.v("Creating binary http request object for join request");
-        String bbSignature =
-                BaseEncoding.base64()
-                        .encode(currentToken.getTokenV0().getBbSignature().toByteArray());
-        JSONObject tokenV0 = new JSONObject().put(BB_SIGNATURE_JSON_KEY, bbSignature);
-        JSONObject token = new JSONObject();
-        String nonBytes = BaseEncoding.base64().encode(currentToken.getNonceBytes().toByteArray());
-        token.put(NONCE_BYTES_JSON_KEY, nonBytes);
-        token.put(TOKEN_V0_JSON_KEY, tokenV0);
-        JSONObject objectForBhttp =
-                new JSONObject()
-                        .put(ACT_JSON_KEY, token)
-                        .put(SERVER_PARAMS_VERSION_JSON_KEY, mServerParamVersion);
-        String body = objectForBhttp.toString();
-
-        // Create a binary http message object for this request.
-        return BinaryHttpMessage.knownLengthRequestBuilder(
-                        RequestControlData.builder()
-                                .setMethod(AdServicesHttpUtil.HttpMethodType.POST.name())
-                                .setScheme(HTTPS)
-                                .setAuthority(BINARY_HTTP_AUTHORITY_URL)
-                                .setPath(getPathToJoinInBinaryHttp(message))
-                                .build())
-                .setHeaderFields(
-                        Fields.builder()
-                                .appendField(
-                                        CONTENT_LENGTH_HDR,
-                                        Integer.toString(
-                                                body.getBytes(StandardCharsets.UTF_8).length))
-                                .appendField(
-                                        "Date",
-                                        DateTimeFormatter.ofPattern(
-                                                        "EEE, dd MMM yyyy HH:mm:ss z",
-                                                        Locale.ENGLISH)
-                                                .withZone(ZoneId.of("GMT"))
-                                                .format(Instant.now()))
-                                .build())
-                .setContent(body.getBytes())
-                .build();
-    }
-
-    @VisibleForTesting
-    String getPathToJoinInBinaryHttp(KAnonMessageEntity message) {
-        return String.format("/%s/%s:join", JOIN_VERSION, getStringToSignJoinFromMessage(message));
-    }
-
-    /** This method makes a JOIN for the given message and token. */
-    private FluentFuture<AdServicesHttpClientResponse> doJoinRequest(
-            KAnonMessageEntity message,
-            Token currentToken,
-            ObliviousHttpEncryptor kAnonObliviousHttpEncryptor) {
-        BinaryHttpMessage binaryHttpMessage;
-        try {
-            binaryHttpMessage = createBinaryHttpRequest(message, currentToken);
-        } catch (JSONException e) {
-            throw new KAnonSignJoinException("Error while creating binary http request");
-        }
-        sLogger.v("Encrypting the binary http message");
-        byte[] dataInBinaryHttpMessage = binaryHttpMessage.serialize();
-        return FluentFuture.from(
-                        kAnonObliviousHttpEncryptor.encryptBytes(
-                                dataInBinaryHttpMessage,
-                                message.getAdSelectionId(),
-                                mFlags.getFledgeAuctionServerAuctionKeyFetchTimeoutMs(),
-                                null,
-                                DEV_CONTEXT_DISABLED))
-                .transformAsync(
-                        byteRequest ->
-                                immediateFuture(
-                                        AdServicesHttpClientRequest.builder()
-                                                .setUri(Uri.parse(mFlags.getFledgeKAnonJoinUrl()))
-                                                .setRequestProperties(
-                                                        REQUEST_PROPERTIES_OHTTP_CONTENT_TYPE)
-                                                .setHttpMethodType(
-                                                        AdServicesHttpUtil.HttpMethodType.POST)
-                                                .setBodyInBytes(byteRequest)
-                                                .setDevContext(DEV_CONTEXT_DISABLED)
-                                                .build()),
-                        mBackgroundExecutorService)
-                .transformAsync(
-                        joinRequest -> {
-                            sLogger.v("Making HTTPS call to join request");
-                            return mAdServicesHttpsClient.performRequestGetResponseInBase64String(
-                                        joinRequest);
-                        },
-                        mBackgroundExecutorService)
-                .catchingAsync(
-                        Throwable.class,
-                        t -> {
-                            throw new KAnonSignJoinException(
-                                    "Error while making the http call",
-                                    t,
-                                    KAnonAction.JOIN_HTTP_CALL);
-                        },
-                        mBackgroundExecutorService);
-    }
-
-    /**
-     * This method decrypts the join call response using {@link KAnonObliviousHttpEncryptorImpl} and
-     * then parses it into {@link BinaryHttpMessage}.
-     */
-    private ListenableFuture<BinaryHttpMessage> deserializeJoinRequest(
-            AdServicesHttpClientResponse joinResponse,
-            long contextId,
-            ObliviousHttpEncryptor kAnonObliviousHttpEncryptor) {
-        sLogger.v("Deserializing the encrypted join response");
-        byte[] decryptedOhttpResponse =
-                kAnonObliviousHttpEncryptor.decryptBytes(
-                        BaseEncoding.base64().decode(joinResponse.getResponseBody()), contextId);
-        return immediateFuture(mBinaryHttpMessageDeserializer.deserialize(decryptedOhttpResponse));
-    }
-
-    /**
-     * This method reads the {@link BinaryHttpMessage} response for the JOIN call and updates the
-     * status for {@link KAnonMessageEntity} in the database.
-     */
-    private ListenableFuture<Void> readAndUpdateStatusFromBinaryHttp(
-            BinaryHttpMessage binaryHttpMessage, KAnonMessageEntity kAnonMessageEntity) {
-        sLogger.v("Reading the decrypted response status for join request");
-        if (binaryHttpMessage.getResponseControlData().getFinalStatusCode() == 200) {
-            sLogger.v(
-                    "Response code is 200. Updating message status to JOINED in database for"
-                            + " message : "
-                            + kAnonMessageEntity.getAdSelectionId());
-            return updateMessagesStatusInDatabase(List.of(kAnonMessageEntity), JOINED);
-        } else {
-            sLogger.v("Non 200 response code for join request, Join call failed");
-            throw new KAnonSignJoinException(
-                    "Join called failed: Binary Http message status: "
-                            + binaryHttpMessage.getResponseControlData().getFinalStatusCode(),
-                    KAnonAction.BINARY_HTTP_RESPONSE);
         }
     }
 

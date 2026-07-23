@@ -20,7 +20,6 @@ import static com.android.adservices.service.common.httpclient.AdServicesHttpUti
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
@@ -30,8 +29,6 @@ import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.adservices.concurrency.AdServicesExecutors;
-import com.android.adservices.data.adselection.AdSelectionServerDatabase;
-import com.android.adservices.data.adselection.EncryptionKeyDao;
 import com.android.adservices.data.common.UserProfileIdDao;
 import com.android.adservices.data.kanon.ClientParametersDao;
 import com.android.adservices.data.kanon.DBClientParameters;
@@ -42,12 +39,7 @@ import com.android.adservices.data.kanon.KAnonMessageConstants;
 import com.android.adservices.data.kanon.KAnonMessageDao;
 import com.android.adservices.data.kanon.ServerParametersDao;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.encryption.AdSelectionEncryptionKeyManager;
-import com.android.adservices.service.adselection.encryption.KAnonObliviousHttpEncryptorImpl;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptor;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptorFactory;
 import com.android.adservices.service.common.UserProfileIdManager;
-import com.android.adservices.service.common.bhttp.BinaryHttpMessageDeserializer;
 import com.android.adservices.service.common.cache.CacheDatabase;
 import com.android.adservices.service.common.cache.CacheEntryDao;
 import com.android.adservices.service.common.cache.FledgeHttpCache;
@@ -74,6 +66,14 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import private_join_and_compute.anonymous_counting_tokens.AndroidRequestMetadata;
+import private_join_and_compute.anonymous_counting_tokens.ClientParameters;
+import private_join_and_compute.anonymous_counting_tokens.RegisterClientRequest;
+import private_join_and_compute.anonymous_counting_tokens.RegisterClientResponse;
+import private_join_and_compute.anonymous_counting_tokens.RequestMetadata;
+import private_join_and_compute.anonymous_counting_tokens.ServerPublicParameters;
+import private_join_and_compute.anonymous_counting_tokens.Transcript;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Clock;
@@ -83,14 +83,6 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
-
-import private_join_and_compute.anonymous_counting_tokens.AndroidRequestMetadata;
-import private_join_and_compute.anonymous_counting_tokens.ClientParameters;
-import private_join_and_compute.anonymous_counting_tokens.RegisterClientRequest;
-import private_join_and_compute.anonymous_counting_tokens.RegisterClientResponse;
-import private_join_and_compute.anonymous_counting_tokens.RequestMetadata;
-import private_join_and_compute.anonymous_counting_tokens.ServerPublicParameters;
-import private_join_and_compute.anonymous_counting_tokens.Transcript;
 
 // All the tests of this CL are ignored because they make calls to the actual server and these will
 // fail
@@ -110,10 +102,8 @@ public class KAnonCallerImplFullIntegrationTests {
     private ClientParametersDao mClientParametersDao;
     private ServerParametersDao mServerParametersDao;
     private KAnonMessageDao mKAnonMessageDao;
-    private BinaryHttpMessageDeserializer mBinaryHttpMessageDeserializer;
     private KAnonMessageManager mKAnonMessageManager;
     private Flags mFlags;
-    private EncryptionKeyDao mEncryptionKeyDao;
 
     private String mServerParamVersion;
     private ClientParameters mClientParameters;
@@ -130,7 +120,6 @@ public class KAnonCallerImplFullIntegrationTests {
     @Mock private UserProfileIdDao mockUserProfileIdDao;
     @Mock private AdServicesLogger mockAdServicesLogger;
     @Mock private KeyAttestationFactory mockKeyAttestationFactory;
-    @Mock private ObliviousHttpEncryptorFactory mObliviousHttpEncryptorFactory;
 
     private UserProfileIdManager mUserProfileIdManager;
 
@@ -149,7 +138,7 @@ public class KAnonCallerImplFullIntegrationTests {
         HttpCache cache = new FledgeHttpCache(cacheEntryDao, MAX_AGE_SECONDS, MAX_ENTRIES);
         mAdServicesHttpsClient = new AdServicesHttpsClient(mExecutorService, cache);
         mLightweightExecutorService = AdServicesExecutors.getLightWeightExecutor();
-        mLightweightExecutorService = AdServicesExecutors.getBackgroundExecutor();
+        mBackgroundExecutorService = AdServicesExecutors.getBackgroundExecutor();
         mAnonymousCountingTokens = new AnonymousCountingTokensImpl();
         KAnonDatabase kAnonDatabase =
                 Room.inMemoryDatabaseBuilder(CONTEXT, KAnonDatabase.class).build();
@@ -160,23 +149,6 @@ public class KAnonCallerImplFullIntegrationTests {
         mKAnonMessageDao = kAnonDatabase.kAnonMessageDao();
         mFlags = new KAnonSignAndJoinRunnerTestFlags();
         mKAnonMessageManager = new KAnonMessageManager(mKAnonMessageDao, mFlags, mockClock);
-        mEncryptionKeyDao =
-                Room.inMemoryDatabaseBuilder(CONTEXT, AdSelectionServerDatabase.class)
-                        .build()
-                        .encryptionKeyDao();
-        ObliviousHttpEncryptor kAnonObliviousHttpEncryptor =
-                new KAnonObliviousHttpEncryptorImpl(
-                        new AdSelectionEncryptionKeyManager(
-                                mEncryptionKeyDao,
-                                mFlags,
-                                mAdServicesHttpsClient,
-                                AdServicesExecutors.getLightWeightExecutor(),
-                                mockAdServicesLogger),
-                        AdServicesExecutors.getLightWeightExecutor());
-        doReturn(kAnonObliviousHttpEncryptor)
-                .when(mObliviousHttpEncryptorFactory)
-                .getKAnonObliviousHttpEncryptor();
-        mBinaryHttpMessageDeserializer = new BinaryHttpMessageDeserializer();
 
         when(mockClock.instant()).thenReturn(FIXED_INSTANT);
 
@@ -210,12 +182,10 @@ public class KAnonCallerImplFullIntegrationTests {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mBinaryHttpMessageDeserializer,
                                 mFlags,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
         CountDownLatch countDownLatch = new CountDownLatch(1);
         kAnonCaller.signAndJoinMessages(
                 messageEntities, KAnonCaller.KAnonCallerSource.IMMEDIATE_SIGN_JOIN);
@@ -224,7 +194,7 @@ public class KAnonCallerImplFullIntegrationTests {
 
         List<KAnonMessageEntity> messageEntitiesAfterProcessing =
                 kAnonMessageManager.fetchNKAnonMessagesWithStatus(
-                        10, KAnonMessageEntity.KanonMessageEntityStatus.JOINED);
+                        10, KAnonMessageEntity.KanonMessageEntityStatus.SIGNED);
 
         assertThat(messageEntitiesAfterProcessing.size()).isEqualTo(messageEntities.size());
     }
@@ -252,12 +222,10 @@ public class KAnonCallerImplFullIntegrationTests {
                         mClientParametersDao,
                         mServerParametersDao,
                         mUserProfileIdManager,
-                        mBinaryHttpMessageDeserializer,
                         mFlags,
                         mKAnonMessageManager,
                         mockAdServicesLogger,
-                        mockKeyAttestationFactory,
-                        mObliviousHttpEncryptorFactory);
+                        mockKeyAttestationFactory);
         CountDownLatch countdownLatch = new CountDownLatch(1);
         runner.signAndJoinMessages(
                 messageEntities, KAnonCaller.KAnonCallerSource.IMMEDIATE_SIGN_JOIN);
@@ -265,7 +233,7 @@ public class KAnonCallerImplFullIntegrationTests {
 
         List<KAnonMessageEntity> messageEntitiesAfterProcessing =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
-                        10, KAnonMessageEntity.KanonMessageEntityStatus.JOINED);
+                        10, KAnonMessageEntity.KanonMessageEntityStatus.SIGNED);
         List<DBClientParameters> clientParametersInDBAfter =
                 mClientParametersDao.getActiveClientParameters(Instant.now());
         assertThat(clientParametersInDBAfter.size()).isEqualTo(1);

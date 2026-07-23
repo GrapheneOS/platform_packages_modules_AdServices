@@ -43,8 +43,6 @@ public class ObliviousHttpRequestContextMarshaller {
     public ObliviousHttpRequestContextMarshaller(EncryptionContextDao encryptionContextDao) {
         Objects.requireNonNull(encryptionContextDao);
         mEncryptionContextDao = encryptionContextDao;
-        // TODO(b/235841960): Use the same injected clock as AdSelectionRunner
-        //  after aligning on Clock usage
         mClock = Clock.systemUTC();
     }
 

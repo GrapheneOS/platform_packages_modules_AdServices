@@ -33,8 +33,6 @@ import android.util.Base64;
 import com.android.adservices.LoggerFactory;
 import com.android.adservices.service.adselection.AdSelectionIdGenerator;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.BuyerInputGenerator;
-import com.android.adservices.service.adselection.PayloadOptimizationContext;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.devapi.DevSessionDataStore;
 import com.android.adservices.service.devapi.DevSessionState;
@@ -47,7 +45,6 @@ import com.android.adservices.service.proto.bidding_auction_servers.BiddingAucti
 import com.android.adservices.service.shell.AbstractShellCommand;
 import com.android.adservices.service.shell.ShellCommandArgParserHelper;
 import com.android.adservices.service.shell.ShellCommandResult;
-import com.android.adservices.service.stats.GetAdSelectionDataApiCalledStats;
 import com.android.adservices.service.stats.ShellCommandStats;
 import com.android.internal.annotations.VisibleForTesting;
 
@@ -129,18 +126,15 @@ public class GetAdSelectionDataCommand extends AbstractShellCommand {
     // Timeouts for all database calls (read and writes to the main database or other files).
     private static final int DB_TIMEOUT_SEC = 3;
 
-    private final BuyerInputGenerator mBuyerInputGenerator;
     private final AuctionServerDataCompressor mAuctionServerDataCompressor;
     private final ConsentedDebugConfigurationGenerator mConsentedDebugConfigurationGenerator;
     private final DevSessionDataStore mDevSessionDataStore;
     private final AdSelectionIdGenerator mAdSelectionIdGenerator;
 
     public GetAdSelectionDataCommand(
-            BuyerInputGenerator buyerInputGenerator,
             AuctionServerDataCompressor auctionServerDataCompressor,
             ConsentedDebugConfigurationGenerator consentedDebugConfigurationGenerator,
             DevSessionDataStore devSessionDataStore) {
-        mBuyerInputGenerator = buyerInputGenerator;
         mAuctionServerDataCompressor = auctionServerDataCompressor;
         mConsentedDebugConfigurationGenerator = consentedDebugConfigurationGenerator;
         mDevSessionDataStore = devSessionDataStore;
@@ -330,11 +324,7 @@ public class GetAdSelectionDataCommand extends AbstractShellCommand {
 
     private Map<AdTechIdentifier, AuctionServerDataCompressor.CompressedData> getBuyerInputs()
             throws ExecutionException, InterruptedException, TimeoutException {
-        return mBuyerInputGenerator
-                .createCompressedBuyerInputs(
-                        PayloadOptimizationContext.builder().build(),
-                        GetAdSelectionDataApiCalledStats.builder())
-                .get(DB_TIMEOUT_SEC, SECONDS);
+        return new HashMap<>();
     }
 
     private ConsentedDebugConfiguration getConsentedDebugConfiguration() {

@@ -20,7 +20,6 @@ import android.adservices.common.AdData;
 import android.annotation.NonNull;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.data.adselection.DBAdSelection;
 import com.android.adservices.data.common.DBAdData;
 import com.android.adservices.service.js.JSScriptArgument;
 import com.android.adservices.service.js.JSScriptRecordArgument;
@@ -34,11 +33,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * Real implementation of the {@link AdCounterKeyCopier} for copying ad counter keys to a {@link
- * DBAdSelection} for caching in the ad selection database.
+ * AdData} for caching in the ad selection database.
  */
 public class AdCounterKeyCopierImpl implements AdCounterKeyCopier {
     private static final LoggerFactory.Logger sLogger = LoggerFactory.getFledgeLogger();
@@ -117,17 +115,5 @@ public class AdCounterKeyCopierImpl implements AdCounterKeyCopier {
         }
 
         return targetBuilder.setAdCounterKeys(keysSet);
-    }
-
-    @Override
-    @NonNull
-    public DBAdSelection.Builder copyAdCounterKeys(
-            @NonNull DBAdSelection.Builder targetBuilder, @NonNull AdScoringOutcome sourceOutcome) {
-        Objects.requireNonNull(targetBuilder);
-        Objects.requireNonNull(sourceOutcome);
-        Set<Integer> keys =
-                sourceOutcome.getAdWithScore().getAdWithBid().getAdData().getAdCounterKeys();
-        sLogger.v("Copying %d ad counter keys to ad selection entry builder", keys.size());
-        return targetBuilder.setAdCounterIntKeys(keys);
     }
 }

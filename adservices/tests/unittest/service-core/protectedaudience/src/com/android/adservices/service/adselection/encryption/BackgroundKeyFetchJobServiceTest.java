@@ -17,14 +17,9 @@
 package com.android.adservices.service.adselection.encryption;
 
 import static com.android.adservices.spe.AdServicesJobInfo.FLEDGE_AD_SELECTION_ENCRYPTION_KEY_FETCH_JOB;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doAnswer;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doCallRealMethod;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.staticMockMarker;
-
-import static com.google.common.util.concurrent.Futures.immediateFailedFuture;
-import static com.google.common.util.concurrent.Futures.immediateFuture;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -34,7 +29,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -53,8 +47,6 @@ import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.modules.utils.testing.ExtendedMockitoRule.MockStatic;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
 
-import com.google.common.util.concurrent.FluentFuture;
-
 import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
@@ -62,17 +54,12 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.Spy;
 
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
-
 // The actual scheduling of the job needs to be mocked out because the test application does
 // not have the required permissions to schedule the job with the constraints requested by
 // the BackgroundKeyFetchJobService, and adding them is non-trivial.
 @SpyStatic(FlagsFactory.class)
 @MockStatic(ConsentManager.class)
 @SpyStatic(BackgroundKeyFetchJobService.class)
-@SpyStatic(BackgroundKeyFetchWorker.class)
 @MockStatic(ServiceCompatUtils.class)
 public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobServiceTestCase {
 
@@ -92,9 +79,6 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
             new BackgroundKeyFetchJobServiceTest.FlagsWithDisabledBgF();
     private final Flags mFlagsWithAdSelectionDataKillSwitchOn =
             new BackgroundKeyFetchJobServiceTest.FlagsWithKillSwitchOn();
-    private final Flags mFlagsWithAdSelectionDataKillSwitchOff =
-            new BackgroundKeyFetchJobServiceTest.FlagsWithKillSwitchOff();
-    @Mock private BackgroundKeyFetchWorker mBgFWorkerMock;
     @Mock private JobParameters mJobParametersMock;
     @Mock private ConsentManager mConsentManagerMock;
 
@@ -134,9 +118,7 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
         assertFalse(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
 
         assertNull(JOB_SCHEDULER.getPendingJob(FLEDGE_AD_SELECTION_ENCRYPTION_KEY_FETCH_JOB_ID));
-        verify(mBgFWorkerMock, never()).runBackgroundKeyFetch();
         verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
@@ -158,147 +140,14 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
         assertFalse(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
 
         assertNull(JOB_SCHEDULER.getPendingJob(FLEDGE_AD_SELECTION_ENCRYPTION_KEY_FETCH_JOB_ID));
-        verify(mBgFWorkerMock, never()).runBackgroundKeyFetch();
         verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
-    public void testOnStartJobAdSelectionDataKillSwitchOff() throws Exception {
-        mocker.mockGetFlags(mFlagsWithAdSelectionDataKillSwitchOff);
-        doReturn(mConsentManagerMock).when(ConsentManager::getInstance);
-        doReturn(AdServicesApiConsent.GIVEN)
-                .when(mConsentManagerMock)
-                .getConsent(AdServicesApiType.FLEDGE);
-        doReturn(mBgFWorkerMock).when(BackgroundKeyFetchWorker::getInstance);
-        doReturn(FluentFuture.from(immediateFuture(null)))
-                .when(mBgFWorkerMock)
-                .runBackgroundKeyFetch();
-        CountDownLatch jobFinishedCountDown = new CountDownLatch(1);
-
-        doAnswer(
-                        unusedInvocation -> {
-                            jobFinishedCountDown.countDown();
-                            return null;
-                        })
-                .when(mBgFJobServiceSpy)
-                .jobFinished(mJobParametersMock, false);
-
-        assertTrue(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
-        jobFinishedCountDown.await();
-
-        ExtendedMockito.verify(BackgroundKeyFetchWorker::getInstance);
-        verify(mBgFWorkerMock).runBackgroundKeyFetch();
-        verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
-    }
-
-    @Test
-    public void testOnStartJobUpdateSuccessdd() throws Exception {
-        Flags flagsWithEnabledBgFGaUxDisabled =
-                new BackgroundKeyFetchJobServiceTest.FlagsWithEnabledBgFGaUxEnabled();
-        mocker.mockGetFlags(flagsWithEnabledBgFGaUxDisabled);
-
-        CountDownLatch jobFinishedCountDown = new CountDownLatch(1);
-
-        doReturn(mConsentManagerMock).when(ConsentManager::getInstance);
-        doReturn(AdServicesApiConsent.GIVEN).when(mConsentManagerMock).getConsent(any());
-        doReturn(mBgFWorkerMock).when(BackgroundKeyFetchWorker::getInstance);
-        doReturn(FluentFuture.from(immediateFuture(null)))
-                .when(mBgFWorkerMock)
-                .runBackgroundKeyFetch();
-        doAnswer(
-                        unusedInvocation -> {
-                            jobFinishedCountDown.countDown();
-                            return null;
-                        })
-                .when(mBgFJobServiceSpy)
-                .jobFinished(mJobParametersMock, false);
-
-        assertTrue(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
-        jobFinishedCountDown.await();
-
-        ExtendedMockito.verify(BackgroundKeyFetchWorker::getInstance);
-        verify(mBgFWorkerMock).runBackgroundKeyFetch();
-        verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
-    }
-
-    @Test
-    public void testOnStartJobUpdateTimeoutHandled() throws Exception {
-        Flags flagsWithEnabledBgFGaUxDisabled =
-                new BackgroundKeyFetchJobServiceTest.FlagsWithEnabledBgFGaUxDisabled();
-        mocker.mockGetFlags(flagsWithEnabledBgFGaUxDisabled);
-
-        CountDownLatch jobFinishedCountDown = new CountDownLatch(1);
-
-        doReturn(mConsentManagerMock).when(ConsentManager::getInstance);
-        doReturn(AdServicesApiConsent.GIVEN)
-                .when(mConsentManagerMock)
-                .getConsent(AdServicesApiType.FLEDGE);
-        doReturn(mBgFWorkerMock).when(BackgroundKeyFetchWorker::getInstance);
-        doReturn(FluentFuture.from(immediateFailedFuture(new TimeoutException("testing timeout"))))
-                .when(mBgFWorkerMock)
-                .runBackgroundKeyFetch();
-        doAnswer(
-                        unusedInvocation -> {
-                            jobFinishedCountDown.countDown();
-                            return null;
-                        })
-                .when(mBgFJobServiceSpy)
-                .jobFinished(mJobParametersMock, false);
-
-        assertTrue(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
-        jobFinishedCountDown.await();
-
-        ExtendedMockito.verify(BackgroundKeyFetchWorker::getInstance);
-        verify(mBgFWorkerMock).runBackgroundKeyFetch();
-        verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
-    }
-
-    @Test
-    public void testOnStartJobUpdateExecutionExceptionHandled() throws Exception {
-        CountDownLatch jobFinishedCountDown = new CountDownLatch(1);
-        mocker.mockGetFlags(mFlagsWithEnabledBgFGaUxDisabled);
-        doReturn(mConsentManagerMock).when(ConsentManager::getInstance);
-        doReturn(AdServicesApiConsent.GIVEN)
-                .when(mConsentManagerMock)
-                .getConsent(AdServicesApiType.FLEDGE);
-        doReturn(mBgFWorkerMock).when(BackgroundKeyFetchWorker::getInstance);
-        doReturn(
-                        FluentFuture.from(
-                                immediateFailedFuture(
-                                        new ExecutionException("testing timeout", null))))
-                .when(mBgFWorkerMock)
-                .runBackgroundKeyFetch();
-        doAnswer(
-                        unusedInvocation -> {
-                            jobFinishedCountDown.countDown();
-                            return null;
-                        })
-                .when(mBgFJobServiceSpy)
-                .jobFinished(mJobParametersMock, false);
-
-        assertTrue(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
-        jobFinishedCountDown.await();
-
-        ExtendedMockito.verify(BackgroundKeyFetchWorker::getInstance);
-        verify(mBgFWorkerMock).runBackgroundKeyFetch();
-        verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
-    }
-
-    @Test
-    public void testOnStopJobCallsStopWork() {
+    public void testOnStopJob() {
         mocker.mockGetFlags(mMockFlags);
 
-        doReturn(mBgFWorkerMock).when(BackgroundKeyFetchWorker::getInstance);
-        doNothing().when(mBgFWorkerMock).stopWork();
-
         assertTrue(mBgFJobServiceSpy.onStopJob(mJobParametersMock));
-
-        verify(mBgFWorkerMock).stopWork();
     }
 
     @Test
@@ -309,7 +158,6 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
         BackgroundKeyFetchJobService.scheduleIfNeeded(sContext, mFlagsWithDisabledBgF, false);
 
         ExtendedMockito.verify(() -> BackgroundKeyFetchJobService.schedule(any(), any()), never());
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
@@ -322,7 +170,6 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
                 sContext, mFlagsWithEnabledBgFGaUxDisabled, false);
 
         ExtendedMockito.verify(() -> BackgroundKeyFetchJobService.schedule(any(), any()));
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
@@ -343,7 +190,6 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
                 sContext, mFlagsWithEnabledBgFGaUxDisabled, false);
 
         ExtendedMockito.verify(() -> BackgroundKeyFetchJobService.schedule(any(), any()), never());
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
@@ -365,14 +211,11 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
                 sContext, mFlagsWithEnabledBgFGaUxDisabled, true);
 
         ExtendedMockito.verify(() -> BackgroundKeyFetchJobService.schedule(any(), any()));
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
     public void testScheduleFlagDisabled() {
         BackgroundKeyFetchJobService.schedule(sContext, mFlagsWithDisabledBgF);
-
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     @Test
@@ -401,9 +244,7 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
         assertFalse(mBgFJobServiceSpy.onStartJob(mJobParametersMock));
 
         assertNull(JOB_SCHEDULER.getPendingJob(FLEDGE_AD_SELECTION_ENCRYPTION_KEY_FETCH_JOB_ID));
-        verify(mBgFWorkerMock, never()).runBackgroundKeyFetch();
         verify(mBgFJobServiceSpy).jobFinished(mJobParametersMock, false);
-        verifyNoMoreInteractions(staticMockMarker(BackgroundKeyFetchWorker.class));
     }
 
     private static class FlagsWithEnabledBgFGaUxDisabled implements Flags {
@@ -415,28 +256,6 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
         @Override
         public boolean getGaUxFeatureEnabled() {
             return false;
-        }
-
-        @Override
-        public boolean getGlobalKillSwitch() {
-            return false;
-        }
-
-        @Override
-        public boolean getFledgeAuctionServerKillSwitch() {
-            return false;
-        }
-    }
-
-    private static class FlagsWithEnabledBgFGaUxEnabled implements Flags {
-        @Override
-        public boolean getFledgeAuctionServerBackgroundKeyFetchJobEnabled() {
-            return true;
-        }
-
-        @Override
-        public boolean getGaUxFeatureEnabled() {
-            return true;
         }
 
         @Override
@@ -481,24 +300,6 @@ public final class BackgroundKeyFetchJobServiceTest extends AdServicesJobService
 
         // For testing the corner case where the BgF is enabled but overall Ad Selection Data
         // kill switch is on
-        @Override
-        public boolean getFledgeAuctionServerBackgroundKeyFetchJobEnabled() {
-            return true;
-        }
-
-        @Override
-        public boolean getGlobalKillSwitch() {
-            return false;
-        }
-    }
-
-    private static class FlagsWithKillSwitchOff implements Flags {
-
-        @Override
-        public boolean getFledgeAuctionServerKillSwitch() {
-            return false;
-        }
-
         @Override
         public boolean getFledgeAuctionServerBackgroundKeyFetchJobEnabled() {
             return true;

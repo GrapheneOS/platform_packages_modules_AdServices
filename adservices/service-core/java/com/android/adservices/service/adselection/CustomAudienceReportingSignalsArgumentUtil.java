@@ -33,6 +33,8 @@ public class CustomAudienceReportingSignalsArgumentUtil {
 
     // TODO: (b/228094391): Put these common constants in a separate class
     public static final String NAME_FIELD_NAME = "name";
+    public static final String CUSTOM_AUDIENCE_REPORTING_SIGNALS_ARG_NAME =
+            "custom_audience_reporting_signals";
 
     // No instance of this class is supposed to be created
     private CustomAudienceReportingSignalsArgumentUtil() {}

@@ -18,8 +18,6 @@ package com.android.adservices.service.kanon;
 
 import static android.adservices.exceptions.AdServicesNetworkException.ERROR_SERVER;
 
-import static com.android.adservices.service.common.httpclient.AdServicesHttpUtil.EMPTY_BODY;
-import static com.android.adservices.service.common.httpclient.AdServicesHttpUtil.REQUEST_PROPERTIES_OHTTP_CONTENT_TYPE;
 import static com.android.adservices.service.common.httpclient.AdServicesHttpUtil.REQUEST_PROPERTIES_PROTOBUF_CONTENT_TYPE;
 import static com.android.adservices.service.stats.kanon.KAnonSignJoinStatsConstants.KANON_JOB_RESULT_INITIALIZE_FAILED;
 import static com.android.adservices.service.stats.kanon.KAnonSignJoinStatsConstants.KANON_JOB_RESULT_SUCCESS;
@@ -29,8 +27,6 @@ import static com.google.common.util.concurrent.Futures.immediateFuture;
 
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -54,13 +50,7 @@ import com.android.adservices.data.kanon.KAnonMessageConstants;
 import com.android.adservices.data.kanon.KAnonMessageDao;
 import com.android.adservices.data.kanon.ServerParametersDao;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptor;
-import com.android.adservices.service.adselection.encryption.ObliviousHttpEncryptorFactory;
 import com.android.adservices.service.common.UserProfileIdManager;
-import com.android.adservices.service.common.bhttp.BinaryHttpMessage;
-import com.android.adservices.service.common.bhttp.BinaryHttpMessageDeserializer;
-import com.android.adservices.service.common.bhttp.Fields;
-import com.android.adservices.service.common.bhttp.ResponseControlData;
 import com.android.adservices.service.common.cache.CacheDatabase;
 import com.android.adservices.service.common.cache.CacheEntryDao;
 import com.android.adservices.service.common.cache.FledgeHttpCache;
@@ -76,7 +66,6 @@ import com.android.adservices.service.stats.kanon.KAnonImmediateSignJoinStatusSt
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.io.BaseEncoding;
-import com.google.common.util.concurrent.FluentFuture;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
@@ -92,15 +81,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.time.Clock;
-import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-
 import private_join_and_compute.anonymous_counting_tokens.AndroidRequestMetadata;
 import private_join_and_compute.anonymous_counting_tokens.ClientParameters;
 import private_join_and_compute.anonymous_counting_tokens.GeneratedTokensRequestProto;
@@ -112,6 +92,15 @@ import private_join_and_compute.anonymous_counting_tokens.RequestMetadata;
 import private_join_and_compute.anonymous_counting_tokens.ServerPublicParameters;
 import private_join_and_compute.anonymous_counting_tokens.TokensSet;
 import private_join_and_compute.anonymous_counting_tokens.Transcript;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
 
 @RunWith(MockitoJUnitRunner.class)
 public class KAnonCallerImplTest {
@@ -141,11 +130,8 @@ public class KAnonCallerImplTest {
     @Mock private UserProfileIdDao mockUserProfileIdDao;
     @Mock private AdServicesHttpsClient mockAdServicesHttpClient;
     @Mock private AnonymousCountingTokens mockAnonymousCountingTokens;
-    @Mock private BinaryHttpMessageDeserializer mockBinaryHttpMessageDeserializer;
-    @Mock private ObliviousHttpEncryptor mockKAnonOblivivousHttpEncryptorImpl;
     @Mock private AdServicesLogger mockAdServicesLogger;
     @Mock private KeyAttestationFactory mockKeyAttestationFactory;
-    @Mock private ObliviousHttpEncryptorFactory mockObliviousHttpEncryptorFactory;
     private UserProfileIdManager mUserProfileIdManager;
     private KAnonCallerImpl mKAnonCaller;
     @Captor private ArgumentCaptor<KAnonBackgroundJobStatusStats> argumentCaptorBackgroundJobStats;
@@ -184,8 +170,6 @@ public class KAnonCallerImplTest {
         mTranscript = Transcript.parseDelimitedFrom(inputStream);
         UUID userId = UUID.randomUUID();
         when(mockUserProfileIdDao.getUserProfileId()).thenReturn(userId);
-        when(mockObliviousHttpEncryptorFactory.getKAnonObliviousHttpEncryptor())
-                .thenReturn(mockKAnonOblivivousHttpEncryptorImpl);
         mKAnonCaller =
                 Mockito.spy(
                         new KAnonCallerImpl(
@@ -196,12 +180,10 @@ public class KAnonCallerImplTest {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mockBinaryHttpMessageDeserializer,
                                 mFlags,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mockObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
     }
 
     @Test
@@ -217,17 +199,12 @@ public class KAnonCallerImplTest {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mockBinaryHttpMessageDeserializer,
                                 mFlags,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mockObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
         CountDownLatch countdownLatch = new CountDownLatch(1);
         setupMockWithCountDownLatch(countdownLatch);
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyLong(), anyLong(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(EMPTY_BODY)));
         createAndPersistKAnonMessages();
         List<KAnonMessageEntity> kanonMessageList =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
@@ -239,7 +216,7 @@ public class KAnonCallerImplTest {
 
         List<KAnonMessageEntity> messagesFromDBAfter =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
-                        10, KAnonMessageEntity.KanonMessageEntityStatus.JOINED);
+                        10, KAnonMessageEntity.KanonMessageEntityStatus.SIGNED);
 
         assertThat(messagesFromDBAfter.size()).isEqualTo(kanonMessageList.size());
     }
@@ -258,17 +235,12 @@ public class KAnonCallerImplTest {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mockBinaryHttpMessageDeserializer,
                                 flagsWithBatchSizeOne,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mockObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
         CountDownLatch countdownLatch = new CountDownLatch(1);
         setupMockWithCountDownLatch(countdownLatch);
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyLong(), anyLong(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(EMPTY_BODY)));
         // we are persisting 2 messages and setting match size as 1
         createAndPersistKAnonMessages();
         List<KAnonMessageEntity> kanonMessageList =
@@ -281,41 +253,9 @@ public class KAnonCallerImplTest {
 
         List<KAnonMessageEntity> messagesFromDBAfter =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
-                        10, KAnonMessageEntity.KanonMessageEntityStatus.JOINED);
+                        10, KAnonMessageEntity.KanonMessageEntityStatus.SIGNED);
 
         assertThat(messagesFromDBAfter.size()).isEqualTo(kanonMessageList.size());
-    }
-
-    @Test
-    public void test_signSuccessfulButJoinUnsuccessful_shouldUpdateKAnonMessageStatusToSignedDB()
-            throws IOException, InterruptedException {
-        CountDownLatch countDownLatch = new CountDownLatch(1);
-        setupMockWithCountDownLatch(countDownLatch);
-        createAndPersistKAnonMessages();
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyLong(), anyLong(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(EMPTY_BODY)));
-        BinaryHttpMessage binaryHttpMessage =
-                BinaryHttpMessage.knownLengthResponseBuilder(
-                                ResponseControlData.builder().setFinalStatusCode(400).build())
-                        .setHeaderFields(Fields.builder().appendField("Server", "Apache").build())
-                        .setContent("Hello, world!\r\n".getBytes())
-                        .build();
-        when(mockBinaryHttpMessageDeserializer.deserialize(any())).thenReturn(binaryHttpMessage);
-
-        List<KAnonMessageEntity> kanonMessageList =
-                mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
-                        2, KAnonMessageEntity.KanonMessageEntityStatus.NOT_PROCESSED);
-
-        mKAnonCaller.signAndJoinMessages(
-                kanonMessageList, KAnonCaller.KAnonCallerSource.IMMEDIATE_SIGN_JOIN);
-        countDownLatch.await();
-
-        List<KAnonMessageEntity> kanonMessageListAfter =
-                mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
-                        2, KAnonMessageEntity.KanonMessageEntityStatus.SIGNED);
-
-        assertThat(kanonMessageListAfter.size()).isEqualTo(kanonMessageList.size());
     }
 
     @Test
@@ -449,17 +389,12 @@ public class KAnonCallerImplTest {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mockBinaryHttpMessageDeserializer,
                                 mFlags,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mockObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
         CountDownLatch countdownLatch = new CountDownLatch(1);
         setupMockWithCountDownLatch(countdownLatch);
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyLong(), anyLong(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(EMPTY_BODY)));
         createAndPersistKAnonMessages();
         List<KAnonMessageEntity> kanonMessageList =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
@@ -491,17 +426,12 @@ public class KAnonCallerImplTest {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mockBinaryHttpMessageDeserializer,
                                 mFlags,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mockObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
         CountDownLatch countdownLatch = new CountDownLatch(1);
         setupMockWithCountDownLatch(countdownLatch);
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyLong(), anyLong(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(EMPTY_BODY)));
         createAndPersistKAnonMessages();
         List<KAnonMessageEntity> kanonMessageList =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
@@ -539,17 +469,12 @@ public class KAnonCallerImplTest {
                                 mClientParametersDao,
                                 mServerParametersDao,
                                 mUserProfileIdManager,
-                                mockBinaryHttpMessageDeserializer,
                                 mFlags,
                                 mKAnonMessageManager,
                                 mockAdServicesLogger,
-                                mockKeyAttestationFactory,
-                                mockObliviousHttpEncryptorFactory));
+                                mockKeyAttestationFactory));
         CountDownLatch countdownLatch = new CountDownLatch(1);
         setupMockWithCountDownLatch(countdownLatch);
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyLong(), anyLong(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(EMPTY_BODY)));
         createAndPersistKAnonMessages();
         List<KAnonMessageEntity> kanonMessageList =
                 mKAnonMessageManager.fetchNKAnonMessagesWithStatus(
@@ -672,25 +597,6 @@ public class KAnonCallerImplTest {
     }
 
     @Test
-    public void getPathToJoinInBinaryHttp_shouldReturnCorrectString() {
-
-        String expectedString =
-                "/v2/types/fledge/sets/nEW2Xx96S2B1zRqAgXsX4mRl0MAhgKcYZBb-Lsa5djg:join";
-        KAnonMessageEntity kAnonMessageEntity =
-                KAnonMessageEntity.builder()
-                        .setMessageId(1L)
-                        .setAdSelectionId(12L)
-                        .setCorrespondingClientParametersExpiryInstant(Instant.now())
-                        .setStatus(KAnonMessageEntity.KanonMessageEntityStatus.NOT_PROCESSED)
-                        .setHashSet("nEW2Xx96S2B1zRqAgXsX4mRl0MAhgKcYZBb-Lsa5djg")
-                        .build();
-
-        String actualString = mKAnonCaller.getPathToJoinInBinaryHttp(kAnonMessageEntity);
-
-        assertThat(actualString).isEqualTo(expectedString);
-    }
-
-    @Test
     public void signJoinMessages_withEmptyList_throwsIllegalArgumentException() {
         assertThrows(
                 IllegalArgumentException.class,
@@ -793,15 +699,6 @@ public class KAnonCallerImplTest {
                         DEV_CONTEXT_DISABLED,
                         AdServicesHttpUtil.HttpMethodType.POST,
                         getTokensRequest.toByteArray());
-        AdServicesHttpClientRequest joinRequest =
-                AdServicesHttpClientRequest.create(
-                        Uri.parse(mFlags.getFledgeKAnonJoinUrl()),
-                        REQUEST_PROPERTIES_OHTTP_CONTENT_TYPE,
-                        ImmutableSet.of(),
-                        false,
-                        DEV_CONTEXT_DISABLED,
-                        AdServicesHttpUtil.HttpMethodType.POST,
-                        EMPTY_BODY);
 
         TokensSet tokensSet =
                 TokensSet.newBuilder().addAllTokens(mTranscript.getTokensList()).build();
@@ -815,11 +712,6 @@ public class KAnonCallerImplTest {
                 .thenReturn(tokensSet);
         when(mockAnonymousCountingTokens.generateTokensRequest(any(), any(), any(), any(), any()))
                 .thenReturn(generatedTokensRequestProto);
-        when(mockKAnonOblivivousHttpEncryptorImpl.encryptBytes(
-                        any(byte[].class), anyInt(), anyInt(), any(), any()))
-                .thenReturn(FluentFuture.from(immediateFuture(new byte[0])));
-        when(mockKAnonOblivivousHttpEncryptorImpl.decryptBytes(any(), anyInt()))
-                .thenReturn(new byte[0]);
         when(mockAdServicesHttpClient.performRequestGetResponseInBase64String(httpGetTokensRequest))
                 .thenReturn(
                         immediateFuture(
@@ -844,19 +736,6 @@ public class KAnonCallerImplTest {
                                                                         .build()
                                                                         .toByteArray()))
                                         .build()));
-        when(mockAdServicesHttpClient.performRequestGetResponseInBase64String(joinRequest))
-                .thenReturn(
-                        immediateFuture(
-                                AdServicesHttpClientResponse.builder()
-                                        .setResponseBody(BaseEncoding.base64().encode(EMPTY_BODY))
-                                        .build()));
-        BinaryHttpMessage binaryHttpMessage =
-                BinaryHttpMessage.knownLengthResponseBuilder(
-                                ResponseControlData.builder().setFinalStatusCode(200).build())
-                        .setHeaderFields(Fields.builder().appendField("Server", "Apache").build())
-                        .setContent("Hello, world!\r\n".getBytes())
-                        .build();
-        when(mockBinaryHttpMessageDeserializer.deserialize(any())).thenReturn(binaryHttpMessage);
     }
 
     private void persistServerParametersInDB() {

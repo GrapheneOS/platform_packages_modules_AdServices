@@ -16,7 +16,6 @@
 
 package com.android.adservices.service.adselection;
 
-import static com.android.adservices.service.adselection.AdSelectionScriptEngine.CUSTOM_AUDIENCE_BIDDING_SIGNALS_ARG_NAME;
 import static com.android.adservices.service.js.JSScriptArgument.jsonArg;
 import static com.android.adservices.service.js.JSScriptArgument.numericArg;
 import static com.android.adservices.service.js.JSScriptArgument.recordArg;
@@ -36,6 +35,8 @@ import org.junit.Test;
 import java.time.Instant;
 
 public class CustomAudienceBiddingSignalsArgumentUtilTest {
+    private static final String CUSTOM_AUDIENCE_BIDDING_SIGNALS_ARG_NAME =
+            "custom_audience_bidding_signals";
     private final CustomAudienceSignals mCustomAudienceSignals1 = createCustomAudience("1");
 
     @Test

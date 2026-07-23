@@ -19,7 +19,6 @@ package com.android.adservices.service.adselection;
 import android.adservices.common.AdData;
 import android.annotation.NonNull;
 
-import com.android.adservices.data.adselection.DBAdSelection;
 import com.android.adservices.data.common.DBAdData;
 import com.android.adservices.service.js.JSScriptRecordArgument;
 
@@ -65,14 +64,4 @@ public interface AdCounterKeyCopier {
     @NonNull
     AdData.Builder copyAdCounterKeys(
             @NonNull AdData.Builder targetBuilder, @NonNull JSONObject sourceObject);
-
-    /**
-     * Copies the ad counter keys from the winning ad's {@link AdScoringOutcome} to the given {@link
-     * DBAdSelection.Builder} which will be persisted into the ad selection table and returns it.
-     *
-     * <p>Note that the given {@code targetBuilder} will be modified.
-     */
-    @NonNull
-    DBAdSelection.Builder copyAdCounterKeys(
-            @NonNull DBAdSelection.Builder targetBuilder, @NonNull AdScoringOutcome sourceOutcome);
 }

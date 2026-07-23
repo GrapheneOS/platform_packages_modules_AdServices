@@ -1452,8 +1452,7 @@ public interface Flags extends ModuleSharedFlags {
     }
 
     /**
-     * Returns the timeout constant in milliseconds that limits the {@link
-     * com.android.adservices.service.adselection.AdOutcomeSelectorImpl#runAdOutcomeSelector}
+     * Returns the timeout constant in milliseconds that limits the ad outcome selection process.
      */
     default long getAdSelectionSelectingOutcomeTimeoutMs() {
         return FLEDGE_AD_SELECTION_SELECTING_OUTCOME_TIMEOUT_MS;

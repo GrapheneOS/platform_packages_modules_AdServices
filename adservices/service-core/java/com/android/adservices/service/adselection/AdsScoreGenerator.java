@@ -16,26 +16,9 @@
 
 package com.android.adservices.service.adselection;
 
-import android.adservices.adselection.AdSelectionConfig;
-import android.adservices.exceptions.AdServicesException;
-import android.annotation.NonNull;
-
-import com.google.common.util.concurrent.FluentFuture;
-
-import java.util.List;
-
 /**
  * Interface that generates Scores for Ads that have been through auction
  */
 public interface AdsScoreGenerator {
 
-    /**
-     * @param adBiddingOutcomes results from running bidding
-     * @param adSelectionConfig data provided by seller for running ad Selection
-     * @return a Future of {link @AdScoringOutcome}
-     * @throws AdServicesException in case of scoring failure
-     */
-    FluentFuture<List<AdScoringOutcome>> runAdScoring(
-            @NonNull List<AdBiddingOutcome> adBiddingOutcomes,
-            @NonNull AdSelectionConfig adSelectionConfig) throws AdServicesException;
 }
