@@ -162,7 +162,6 @@ public final class AppInstallFilters implements Parcelable {
         AdServicesParcelableUtil.writeStringSetToParcel(dest, mPackageNames);
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;

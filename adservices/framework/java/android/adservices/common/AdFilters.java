@@ -181,7 +181,6 @@ public final class AdFilters implements Parcelable {
                 (targetParcel, sourceFilters) -> sourceFilters.writeToParcel(targetParcel, flags));
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;

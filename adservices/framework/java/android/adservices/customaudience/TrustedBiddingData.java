@@ -17,7 +17,6 @@
 package android.adservices.customaudience;
 
 import android.annotation.FlaggedApi;
-import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.Uri;
@@ -79,7 +78,6 @@ public final class TrustedBiddingData implements Parcelable {
         dest.writeStringList(mTrustedBiddingKeys);
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;

@@ -210,7 +210,6 @@ public final class CustomAudience implements Parcelable {
                 + '}';
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;
