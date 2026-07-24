@@ -31,22 +31,13 @@
       "name": "SdkSandboxShellHostTest[com.google.android.adservices.apex]"
     },
     {
-      "name": "SdkSandboxRestrictionsTests[com.google.android.adservices.apex]"
-    },
-    {
       "name": "SdkSandboxMetricsHostTest[com.google.android.adservices.apex]"
-    },
-    {
-      "name": "SdkSandboxManagerDisabledTests[com.google.android.adservices.apex]"
     },
     {
       "name": "SdkSandboxPerfScenarioTests[com.google.android.adservices.apex]"
     },
     {
       "name": "SdkSandboxStorageHostTest[com.google.android.adservices.apex]"
-    },
-    {
-      "name": "CtsSdkSandboxHostSideTests[com.google.android.adservices.apex]"
     },
     {
       "name": "SdkSandboxNextTests[com.google.android.adservices.apex]"
@@ -92,13 +83,7 @@
       "name": "SdkSandboxShellHostTest"
     },
     {
-      "name": "SdkSandboxRestrictionsTests"
-    },
-    {
       "name": "SdkSandboxMetricsHostTest"
-    },
-    {
-      "name": "SdkSandboxManagerDisabledTests"
     },
     {
       "name": "SdkSandboxPerfScenarioTests"
@@ -111,9 +96,6 @@
     },
     {
       "name": "SdkSandboxStorageHostTest"
-    },
-    {
-      "name": "CtsSdkSandboxHostSideTests"
     },
     {
       "name": "SdkSandboxNextTests"

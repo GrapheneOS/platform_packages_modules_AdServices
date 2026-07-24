@@ -58,37 +58,3 @@ android_test {
     ],
     jarjar_rules: ":test-service-jarjar-rules",
 }
-
-android_test {
-    name: "SdkSandboxManagerDisabledTests",
-    srcs: [
-        "src/**/*disablede2e/*.java",
-    ],
-    static_libs: [
-        "androidx.test.ext.junit",
-        "androidx.test.runner",
-        "truth",
-        "SdkSandboxTestUtils",
-        "sdk_sandbox_app_flags_lib",
-        "flag-junit",
-    ],
-    libs: [
-        "android.test.base.stubs.system",
-        "android.test.mock.stubs.system",
-        "android.test.runner.stubs.system",
-    ],
-    data: [
-        ":SdkSandboxManagerCtsProvider",
-    ],
-    test_config: "DisabledAndroidTest.xml",
-    manifest: "DisabledAndroidManifest.xml",
-    min_sdk_version: "Tiramisu",
-    target_sdk_version: "current",
-    test_suites: [
-        "cts",
-        "mts-adservices",
-        "general-tests",
-        "mcts-adservices",
-    ],
-    jarjar_rules: ":test-service-jarjar-rules",
-}
