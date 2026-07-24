@@ -18,17 +18,12 @@ package com.android.adservices.service.shell.signals;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.mockito.Mockito.when;
-
 import com.android.adservices.common.AdServicesMockitoTestCase;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.service.shell.NoOpShellCommand;
 import com.android.adservices.service.shell.ShellCommand;
 import com.android.adservices.service.shell.ShellCommandFactory;
-import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
-import com.android.adservices.service.signals.ProtectedSignalsArgument;
-import com.android.adservices.service.signals.SignalsProviderAndArgumentFactory;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
 
@@ -42,23 +37,16 @@ public final class SignalsShellCommandFactoryTest extends AdServicesMockitoTestC
     private static final boolean SIGNALS_CLI_ENABLED = true;
     private ShellCommandFactory mFactory;
 
-    @Mock private PeriodicEncodingJobRunner mMockPeriodicEncodingJobRunner;
     @Mock private EncoderLogicHandler mMockEncoderLogicHandler;
     @Mock private EncodingExecutionLogHelper mMockEncodingExecutionLogHelper;
     @Mock private EncodingJobRunStatsLogger mMockEncodingJobRunStatsLogger;
     @Mock private EncoderLogicMetadataDao mMockEncoderLogicMetadataDao;
-    @Mock private ProtectedSignalsArgument mMockProtectedSignalsArgument;
-    @Mock private SignalsProviderAndArgumentFactory mMockSignalsProviderAndArgumentFactory;
 
     @Before
     public void setup() {
-        when(mMockSignalsProviderAndArgumentFactory.getProtectedSignalsArgument())
-                .thenReturn(mMockProtectedSignalsArgument);
         mFactory =
                 new SignalsShellCommandFactory(
                         SIGNALS_CLI_ENABLED,
-                        mMockSignalsProviderAndArgumentFactory,
-                        mMockPeriodicEncodingJobRunner,
                         mMockEncoderLogicHandler,
                         mMockEncodingExecutionLogHelper,
                         mMockEncodingJobRunStatsLogger,
@@ -94,8 +82,6 @@ public final class SignalsShellCommandFactoryTest extends AdServicesMockitoTestC
         mFactory =
                 new SignalsShellCommandFactory(
                         false,
-                        mMockSignalsProviderAndArgumentFactory,
-                        mMockPeriodicEncodingJobRunner,
                         mMockEncoderLogicHandler,
                         mMockEncodingExecutionLogHelper,
                         mMockEncodingJobRunStatsLogger,
@@ -109,8 +95,6 @@ public final class SignalsShellCommandFactoryTest extends AdServicesMockitoTestC
         mFactory =
                 new SignalsShellCommandFactory(
                         false,
-                        mMockSignalsProviderAndArgumentFactory,
-                        mMockPeriodicEncodingJobRunner,
                         mMockEncoderLogicHandler,
                         mMockEncodingExecutionLogHelper,
                         mMockEncodingJobRunStatsLogger,
@@ -124,8 +108,6 @@ public final class SignalsShellCommandFactoryTest extends AdServicesMockitoTestC
         mFactory =
                 new SignalsShellCommandFactory(
                         SIGNALS_CLI_ENABLED,
-                        mMockSignalsProviderAndArgumentFactory,
-                        mMockPeriodicEncodingJobRunner,
                         mMockEncoderLogicHandler,
                         mMockEncodingExecutionLogHelper,
                         mMockEncodingJobRunStatsLogger,

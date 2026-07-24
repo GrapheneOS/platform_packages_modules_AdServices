@@ -17,31 +17,23 @@
 package com.android.adservices.service.signals.updateprocessors.append;
 
 import static org.junit.Assert.assertThrows;
-import static org.mockito.Mockito.when;
 
 import com.android.adservices.common.AdServicesMockitoTestCase;
 import com.android.adservices.service.signals.SignalUpdates.UpdateSchemaVersion;
-import com.android.adservices.service.signals.updateprocessors.evictionpriority.EvictionPriorityHandlerFactory;
-import com.android.adservices.service.signals.updateprocessors.evictionpriority.EvictionPriorityHandlerNoOpImpl;
 import com.android.adservices.shared.testing.annotations.RequiresSdkLevelAtLeastT;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mock;
 
 @RequiresSdkLevelAtLeastT(reason = "PAS is only supported on T+")
 public class AppendFactoryTest extends AdServicesMockitoTestCase {
     private static final int UNSUPPORTED_VERSION = -1;
 
-    @Mock private EvictionPriorityHandlerFactory mEvictionPriorityHandlerFactoryMock;
-
     private AppendFactory mAppendFactory;
 
     @Before
     public void setup() {
-        when(mEvictionPriorityHandlerFactoryMock.getHandler())
-                .thenReturn(new EvictionPriorityHandlerNoOpImpl());
-        mAppendFactory = new AppendFactory(mEvictionPriorityHandlerFactoryMock);
+        mAppendFactory = new AppendFactory();
     }
 
     @Test
@@ -49,10 +41,6 @@ public class AppendFactoryTest extends AdServicesMockitoTestCase {
         expect.withMessage("v0 processor")
                 .that(mAppendFactory.getUpdateProcessor(UpdateSchemaVersion.V0))
                 .isInstanceOf(AppendV0.class);
-
-        expect.withMessage("v1 processor")
-                .that(mAppendFactory.getUpdateProcessor(UpdateSchemaVersion.V1))
-                .isInstanceOf(AppendV1.class);
     }
 
     @Test

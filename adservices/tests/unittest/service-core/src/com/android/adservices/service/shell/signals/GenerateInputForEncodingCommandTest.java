@@ -44,7 +44,6 @@ import com.android.adservices.service.signals.ProtectedSignal;
 import com.android.adservices.service.signals.ProtectedSignalsArgument;
 import com.android.adservices.service.signals.ProtectedSignalsFixture;
 import com.android.adservices.service.signals.SignalsProvider;
-import com.android.adservices.service.signals.SignalsProviderAndArgumentFactory;
 import com.android.adservices.service.stats.ShellCommandStats;
 import com.android.adservices.shared.testing.SupportedByConditionRule;
 
@@ -78,7 +77,6 @@ public final class GenerateInputForEncodingCommandTest
 
     @Mock private SignalsProvider mSignalsProvider;
     @Mock private ProtectedSignalsArgument mProtectedSignalsArgument;
-    @Mock private SignalsProviderAndArgumentFactory mSignalsProviderAndArgumentFactory;
 
     // For executing the generated script after the command runs.
     private JSScriptEngine mJSScriptEngine;
@@ -119,10 +117,6 @@ public final class GenerateInputForEncodingCommandTest
         }
         // Kill the JSScriptEngine to ensure it re-creates the JavascriptEngine isolate.
         mJSScriptEngine.shutdown().get(JS_SCRIPT_ENGINE_TIMEOUT_SEC, TimeUnit.SECONDS);
-
-        when(mSignalsProviderAndArgumentFactory.getSignalsProvider()).thenReturn(mSignalsProvider);
-        when(mSignalsProviderAndArgumentFactory.getProtectedSignalsArgument())
-                .thenReturn(mProtectedSignalsArgument);
     }
 
     @After
@@ -188,7 +182,8 @@ public final class GenerateInputForEncodingCommandTest
     public void testRun_withoutBuyerParam_throwsException() {
         Result actualResult =
                 run(
-                        new GenerateInputForEncodingCommand(mSignalsProviderAndArgumentFactory),
+                        new GenerateInputForEncodingCommand(
+                                mSignalsProvider, mProtectedSignalsArgument),
                         SignalsShellCommandFactory.COMMAND_PREFIX,
                         GenerateInputForEncodingCommand.CMD);
 
@@ -201,7 +196,7 @@ public final class GenerateInputForEncodingCommandTest
 
     private Result runCommandAndGetResult(AdTechIdentifier buyer) {
         return run(
-                new GenerateInputForEncodingCommand(mSignalsProviderAndArgumentFactory),
+                new GenerateInputForEncodingCommand(mSignalsProvider, mProtectedSignalsArgument),
                 SignalsShellCommandFactory.COMMAND_PREFIX,
                 GenerateInputForEncodingCommand.CMD,
                 "--buyer",

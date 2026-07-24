@@ -24,7 +24,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.data.enrollment.EnrollmentDao;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
@@ -32,15 +31,10 @@ import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
-import com.android.adservices.service.common.RetryStrategy;
-import com.android.adservices.service.common.RetryStrategyFactory;
 import com.android.adservices.service.shell.AdServicesShellCommandHandler;
 import com.android.adservices.service.shell.NoOpShellCommand;
 import com.android.adservices.service.shell.ShellCommand;
 import com.android.adservices.service.shell.ShellCommandFactory;
-import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
-import com.android.adservices.service.signals.SignalsProviderAndArgumentFactory;
-import com.android.adservices.service.signals.SignalsScriptEngine;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelperImpl;
@@ -49,6 +43,7 @@ import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLoggerImpl;
 import com.android.adservices.shared.util.Clock;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 
 import java.util.List;
@@ -64,8 +59,6 @@ public class SignalsShellCommandFactory implements ShellCommandFactory {
 
     public SignalsShellCommandFactory(
             boolean isSignalsCliEnabled,
-            SignalsProviderAndArgumentFactory signalsProviderAndArgumentFactory,
-            PeriodicEncodingJobRunner encodingJobRunner,
             EncoderLogicHandler encoderLogicHandler,
             EncodingExecutionLogHelper encodingExecutionLogHelper,
             EncodingJobRunStatsLogger encodingJobRunStatsLogger,
@@ -73,9 +66,10 @@ public class SignalsShellCommandFactory implements ShellCommandFactory {
         mIsSignalsCliEnabled = isSignalsCliEnabled;
         Set<ShellCommand> allCommandsMap =
                 ImmutableSet.of(
-                        new GenerateInputForEncodingCommand(signalsProviderAndArgumentFactory),
+                        new GenerateInputForEncodingCommand(
+                                buyer -> Map.of(),
+                                (rawSignals, maxSizeInBytes) -> ImmutableList.of()),
                         new TriggerEncodingCommand(
-                                encodingJobRunner,
                                 encoderLogicHandler,
                                 encodingExecutionLogHelper,
                                 encodingJobRunStatsLogger,
@@ -96,25 +90,8 @@ public class SignalsShellCommandFactory implements ShellCommandFactory {
             Flags flags,
             Context context) {
         EncoderLogicHandler encoderLogicHandler = new EncoderLogicHandler(context);
-        SignalsProviderAndArgumentFactory signalsProviderAndArgumentFactory =
-                new SignalsProviderAndArgumentFactory(
-                        protectedSignalsDao, flags.getPasEncodingJobImprovementsEnabled());
         return new SignalsShellCommandFactory(
                 debugFlags.getProtectedAppSignalsCommandsEnabled(),
-                signalsProviderAndArgumentFactory,
-                new PeriodicEncodingJobRunner(
-                        signalsProviderAndArgumentFactory,
-                        protectedSignalsDao,
-                        new SignalsScriptEngine(
-                                flags::getIsolateMaxHeapSizeBytes,
-                                getRetryStrategy(flags),
-                                debugFlags::getAdServicesJsIsolateConsoleMessagesInLogsEnabled),
-                        flags.getProtectedSignalsMaxJsFailureExecutionOnCertainVersionBeforeStop(),
-                        flags.getProtectedSignalsEncodedPayloadMaxSizeBytes(),
-                        encoderLogicHandler,
-                        ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
-                        AdServicesExecutors.getBackgroundExecutor(),
-                        AdServicesExecutors.getLightWeightExecutor()),
                 encoderLogicHandler,
                 new EncodingExecutionLogHelperImpl(
                         AdServicesLoggerImpl.getInstance(),
@@ -125,13 +102,6 @@ public class SignalsShellCommandFactory implements ShellCommandFactory {
                         EncodingJobRunStats.builder(),
                         flags.getFledgeEnableForcedEncodingAfterSignalsUpdate()),
                 ProtectedSignalsDatabase.getInstance().getEncoderLogicMetadataDao());
-    }
-
-    private static RetryStrategy getRetryStrategy(Flags flags) {
-        return RetryStrategyFactory.createInstance(
-                        flags.getAdServicesRetryStrategyEnabled(),
-                        AdServicesExecutors.getLightWeightExecutor())
-                .createRetryStrategy(flags.getAdServicesJsScriptEngineMaxRetryAttempts());
     }
 
     @Nullable

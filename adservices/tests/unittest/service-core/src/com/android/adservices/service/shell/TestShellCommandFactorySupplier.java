@@ -32,8 +32,6 @@ import com.android.adservices.service.shell.adselection.AdSelectionShellCommandF
 import com.android.adservices.service.shell.adservicesapi.AdServicesApiShellCommandFactory;
 import com.android.adservices.service.shell.customaudience.CustomAudienceShellCommandFactory;
 import com.android.adservices.service.shell.signals.SignalsShellCommandFactory;
-import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
-import com.android.adservices.service.signals.SignalsProviderAndArgumentFactory;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
 
@@ -54,9 +52,7 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
     private final CustomAudienceDao mCustomAudienceDao;
     private final BackgroundFetchRunner mBackgroundFetchRunner;
     private final ConsentedDebugConfigurationDao mConsentedDebugConfigurationDao;
-    private final SignalsProviderAndArgumentFactory mSignalsProviderAndArgumentFactory;
     private final AuctionServerDataCompressor mAuctionServerDataCompressor;
-    private final PeriodicEncodingJobRunner mEncodingJobRunner;
     private final EncoderLogicHandler mEncoderLogicHandler;
     private final EncodingExecutionLogHelper mEncodingExecutionLogHelper;
     private final EncodingJobRunStatsLogger mEncodingJobRunStatsLogger;
@@ -73,9 +69,7 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
             BackgroundFetchRunner backgroundFetchRunner,
             CustomAudienceDao customAudienceDao,
             ConsentedDebugConfigurationDao consentedDebugConfigurationDao,
-            SignalsProviderAndArgumentFactory signalsProviderAndArgumentFactory,
             AuctionServerDataCompressor auctionServerDataCompressor,
-            PeriodicEncodingJobRunner encodingJobRunner,
             EncoderLogicHandler encoderLogicHandler,
             EncodingExecutionLogHelper encodingExecutionLogHelper,
             EncodingJobRunStatsLogger encodingJobRunStatsLogger,
@@ -96,14 +90,9 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
                 Objects.requireNonNull(
                         consentedDebugConfigurationDao,
                         "ConsentedDebugConfigurationDao cannot be null");
-        mSignalsProviderAndArgumentFactory =
-                Objects.requireNonNull(
-                        signalsProviderAndArgumentFactory, "ProtectedSignalsDao cannot be null");
         mAuctionServerDataCompressor =
                 Objects.requireNonNull(
                         auctionServerDataCompressor, "AuctionServerDataCompressor cannot be null");
-        mEncodingJobRunner =
-                Objects.requireNonNull(encodingJobRunner, "EncodingJobRunner cannot be null");
         mEncoderLogicHandler =
                 Objects.requireNonNull(encoderLogicHandler, "EncoderLogicHandler cannot be null");
         mEncodingExecutionLogHelper =
@@ -146,8 +135,6 @@ public class TestShellCommandFactorySupplier extends ShellCommandFactorySupplier
                         mDevSessionDataStore),
                 new SignalsShellCommandFactory(
                         mIsSignalsCliEnabled,
-                        mSignalsProviderAndArgumentFactory,
-                        mEncodingJobRunner,
                         mEncoderLogicHandler,
                         mEncodingExecutionLogHelper,
                         mEncodingJobRunStatsLogger,

@@ -16,9 +16,6 @@
 
 package com.android.adservices.service.signals;
 
-import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PAS_FAILED_PER_BUYER_ENCODING;
-import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__PAS;
-
 import android.adservices.common.AdTechIdentifier;
 import android.content.Context;
 
@@ -31,7 +28,6 @@ import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
-import com.android.adservices.errorlogging.ErrorLogUtil;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
@@ -43,9 +39,6 @@ import com.android.adservices.service.profiling.Tracing;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
-import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
-import com.android.adservices.service.stats.pas.EncodingExecutionLogHelperImpl;
-import com.android.adservices.service.stats.pas.EncodingExecutionLogHelperNoOpImpl;
 import com.android.adservices.service.stats.pas.EncodingJobRunStats;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLoggerImpl;
@@ -77,23 +70,16 @@ public final class PeriodicEncodingJobWorker {
 
     public static final String PAYLOAD_PERSISTENCE_ERROR_MSG = "Failed to persist encoded payload";
 
-    private final int mPerBuyerEncodingTimeoutMs;
-    private final int mEncodedPayLoadMaxSizeBytes;
-
     private final EncoderLogicHandler mEncoderLogicHandler;
     private final EncoderLogicMetadataDao mEncoderLogicMetadataDao;
-    private final EncodedPayloadDao mEncodedPayloadDao;
 
     private final ListeningExecutorService mBackgroundExecutor;
     private final ListeningExecutorService mLightWeightExecutor;
-    private final EnrollmentDao mEnrollmentDao;
-    private final Clock mClock;
     private final AdServicesLogger mAdServicesLogger;
     private final SingletonRunner<Void> mSingletonRunner =
             new SingletonRunner<>(JOB_DESCRIPTION, this::doRun);
 
     private final Flags mFlags;
-    private final PeriodicEncodingJobRunner mPeriodicEncodingJobRunner;
 
     private final EncodingJobRunStatsLogger mEncodingJobRunStatsLogger;
 
@@ -112,27 +98,10 @@ public final class PeriodicEncodingJobWorker {
             AdServicesLogger adServicesLogger) {
         mEncoderLogicHandler = encoderLogicHandler;
         mEncoderLogicMetadataDao = encoderLogicMetadataDao;
-        mEncodedPayloadDao = encodedPayloadDao;
         mBackgroundExecutor = backgroundExecutor;
         mLightWeightExecutor = lightWeightExecutor;
         mFlags = flags;
-        mEncodedPayLoadMaxSizeBytes = mFlags.getProtectedSignalsEncodedPayloadMaxSizeBytes();
-        mEnrollmentDao = enrollmentDao;
-        mClock = clock;
         mAdServicesLogger = adServicesLogger;
-        mPerBuyerEncodingTimeoutMs = mFlags.getPasScriptExecutionTimeoutMs();
-        mPeriodicEncodingJobRunner =
-                new PeriodicEncodingJobRunner(
-                        new SignalsProviderAndArgumentFactory(
-                                protectedSignalsDao, flags.getPasEncodingJobImprovementsEnabled()),
-                        protectedSignalsDao,
-                        scriptEngine,
-                        mFlags.getProtectedSignalsMaxJsFailureExecutionOnCertainVersionBeforeStop(),
-                        mEncodedPayLoadMaxSizeBytes,
-                        mEncoderLogicHandler,
-                        mEncodedPayloadDao,
-                        mBackgroundExecutor,
-                        mLightWeightExecutor);
 
         mEncodingJobRunStatsLogger =
                 mFlags.getPasExtendedMetricsEnabled()
@@ -285,28 +254,7 @@ public final class PeriodicEncodingJobWorker {
             DBEncoderLogicMetadata metadata,
             boolean extendedLoggingEnabled,
             EncodingJobRunStatsLogger encodingJobRunStatsLogger) {
-        EncodingExecutionLogHelper logHelper;
-        if (extendedLoggingEnabled) {
-            logHelper =
-                    new EncodingExecutionLogHelperImpl(mAdServicesLogger, mClock, mEnrollmentDao);
-        } else {
-            logHelper = new EncodingExecutionLogHelperNoOpImpl();
-        }
-        int timeoutSeconds = mPerBuyerEncodingTimeoutMs / 1000;
-        return mPeriodicEncodingJobRunner
-                .runEncodingPerBuyer(metadata, timeoutSeconds, logHelper, encodingJobRunStatsLogger)
-                .catching(
-                        Exception.class,
-                        (e) -> {
-                            handleFailedPerBuyerEncoding(metadata);
-                            encodingJobRunStatsLogger.addOneSignalEncodingFailures();
-                            ErrorLogUtil.e(
-                                    e,
-                                    AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PAS_FAILED_PER_BUYER_ENCODING,
-                                    AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__PAS);
-                            return null;
-                        },
-                        mLightWeightExecutor);
+        return FluentFuture.from(Futures.immediateVoidFuture());
     }
 
     // TODO(b/294900119) We should do the update of encoding logic in a separate job, & remove this
@@ -330,9 +278,5 @@ public final class PeriodicEncodingJobWorker {
                         },
                         mLightWeightExecutor);
     }
-
-    private void handleFailedPerBuyerEncoding(DBEncoderLogicMetadata logic) {
-        mEncoderLogicHandler.updateEncoderFailedCount(
-                logic.getBuyer(), logic.getFailedEncodingCount() + 1);
-    }
 }
+

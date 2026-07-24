@@ -61,6 +61,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -160,10 +161,12 @@ public class PeriodicEncodingJobWorkerTest extends AdServicesExtendedMockitoTest
     }
 
     @Test
+    @Ignore("Tested PeriodicEncodingJobRunner which was removed")
     @ExpectErrorLogUtilWithExceptionCall(
             errorCode = AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PAS_FAILED_PER_BUYER_ENCODING)
     @ExpectErrorLogUtilWithExceptionCall(
-            errorCode = AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PAS_VALIDATE_AND_PERSIST_ENCODED_PAYLOAD_FAILURE)
+            errorCode =
+                    AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PAS_VALIDATE_AND_PERSIST_ENCODED_PAYLOAD_FAILURE)
     public void testEncodeProtectedSignalsGracefullyHandleFailures()
             throws ExecutionException, InterruptedException, TimeoutException {
         setupEncodingJobRunStatsLogging();
@@ -215,6 +218,7 @@ public class PeriodicEncodingJobWorkerTest extends AdServicesExtendedMockitoTest
     }
 
     @Test
+    @Ignore("Tested PeriodicEncodingJobRunner which was removed")
     @ExpectErrorLogUtilWithExceptionCall(
             errorCode = AD_SERVICES_ERROR_REPORTED__ERROR_CODE__PAS_FAILED_PER_BUYER_ENCODING,
             times = 3)

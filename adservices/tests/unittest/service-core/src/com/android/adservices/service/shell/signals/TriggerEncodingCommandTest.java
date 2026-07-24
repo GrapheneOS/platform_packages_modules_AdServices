@@ -21,8 +21,6 @@ import static com.android.adservices.service.stats.ShellCommandStats.RESULT_GENE
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 import android.adservices.common.AdTechIdentifier;
@@ -33,7 +31,6 @@ import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.shell.ShellCommandTestCase;
-import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
 import com.android.adservices.service.stats.ShellCommandStats;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
@@ -53,7 +50,6 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
     @ShellCommandStats.Command
     private static final int EXPECTED_COMMAND = COMMAND_APP_SIGNALS_TRIGGER_ENCODING;
 
-    @Mock private PeriodicEncodingJobRunner mPeriodicEncodingJobRunner;
     @Mock private EncoderLogicHandler mEncoderLogicHandler;
     @Mock private EncodingExecutionLogHelper mEncodingExecutionLogHelper;
     @Mock private EncodingJobRunStatsLogger mEncodingJobRunStatsLogger;
@@ -63,8 +59,6 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
     public void testRun_happyPath_returnsSuccess() {
         when(mEncoderLogicHandler.downloadAndUpdate(BUYER, DevContext.createForDevIdentity()))
                 .thenReturn(FluentFuture.from(Futures.immediateFuture(true)));
-        when(mPeriodicEncodingJobRunner.runEncodingPerBuyer(any(), anyInt(), any(), any()))
-                .thenReturn(FluentFuture.from(Futures.immediateVoidFuture()));
         when(mEncoderLogicMetadataDao.getMetadata(BUYER))
                 .thenReturn(
                         DBEncoderLogicMetadata.builder()
@@ -77,7 +71,6 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
         Result actualResult =
                 run(
                         new TriggerEncodingCommand(
-                                mPeriodicEncodingJobRunner,
                                 mEncoderLogicHandler,
                                 mEncodingExecutionLogHelper,
                                 mEncodingJobRunStatsLogger,
@@ -95,8 +88,6 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
     public void testRun_withFailedDownload_returnsFailure() {
         when(mEncoderLogicHandler.downloadAndUpdate(BUYER, DevContext.createForDevIdentity()))
                 .thenReturn(FluentFuture.from(Futures.immediateFuture(false)));
-        when(mPeriodicEncodingJobRunner.runEncodingPerBuyer(any(), anyInt(), any(), any()))
-                .thenReturn(FluentFuture.from(Futures.immediateVoidFuture()));
         when(mEncoderLogicMetadataDao.getMetadata(BUYER))
                 .thenReturn(
                         DBEncoderLogicMetadata.builder()
@@ -109,7 +100,6 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
         Result actualResult =
                 run(
                         new TriggerEncodingCommand(
-                                mPeriodicEncodingJobRunner,
                                 mEncoderLogicHandler,
                                 mEncodingExecutionLogHelper,
                                 mEncodingJobRunStatsLogger,
@@ -133,13 +123,10 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
                         i -> {
                             throw new IllegalStateException("some failure");
                         });
-        when(mPeriodicEncodingJobRunner.runEncodingPerBuyer(any(), anyInt(), any(), any()))
-                .thenReturn(FluentFuture.from(Futures.immediateVoidFuture()));
 
         Result actualResult =
                 run(
                         new TriggerEncodingCommand(
-                                mPeriodicEncodingJobRunner,
                                 mEncoderLogicHandler,
                                 mEncodingExecutionLogHelper,
                                 mEncodingJobRunStatsLogger,
@@ -161,7 +148,6 @@ public final class TriggerEncodingCommandTest extends ShellCommandTestCase<Trigg
         Result actualResult =
                 run(
                         new TriggerEncodingCommand(
-                                mPeriodicEncodingJobRunner,
                                 mEncoderLogicHandler,
                                 mEncodingExecutionLogHelper,
                                 mEncodingJobRunStatsLogger,
