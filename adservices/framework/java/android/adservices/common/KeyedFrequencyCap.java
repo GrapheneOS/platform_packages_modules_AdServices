@@ -202,7 +202,6 @@ public final class KeyedFrequencyCap implements Parcelable {
         dest.writeLong(mInterval.getSeconds());
     }
 
-    @Hide
     @Override
     public int describeContents() {
         return 0;
