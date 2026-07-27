@@ -43,13 +43,6 @@ public class UpdatePropertiesFactoryTest extends AdServicesMockitoTestCase {
     }
 
     @Test
-    public void testGetUpdateProcessor_supportedVersions() {
-        expect.withMessage("v1 processor")
-                .that(mUpdatePropertiesFactory.getUpdateProcessor(UpdateSchemaVersion.V1))
-                .isInstanceOf(UpdatePropertiesV1.class);
-    }
-
-    @Test
     public void testGetUpdateProcessor_unsupportedVersion() {
         assertThrows(
                 "Expected exception",

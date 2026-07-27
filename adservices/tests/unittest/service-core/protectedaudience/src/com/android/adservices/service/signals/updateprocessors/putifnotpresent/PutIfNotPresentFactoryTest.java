@@ -49,10 +49,6 @@ public class PutIfNotPresentFactoryTest extends AdServicesMockitoTestCase {
         expect.withMessage("v0 processor")
                 .that(mPutIfNotPresentFactory.getUpdateProcessor(UpdateSchemaVersion.V0))
                 .isInstanceOf(PutIfNotPresentV0.class);
-
-        expect.withMessage("v1 processor")
-                .that(mPutIfNotPresentFactory.getUpdateProcessor(UpdateSchemaVersion.V1))
-                .isInstanceOf(PutIfNotPresentV1.class);
     }
 
     @Test

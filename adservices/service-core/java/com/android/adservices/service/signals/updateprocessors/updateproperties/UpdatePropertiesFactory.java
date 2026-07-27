@@ -18,7 +18,6 @@ package com.android.adservices.service.signals.updateprocessors.updateproperties
 
 import static com.android.adservices.service.signals.updateprocessors.updateproperties.UpdateProperties.UPDATE_PROPERTIES;
 
-import com.android.adservices.service.signals.SignalUpdates;
 import com.android.adservices.service.signals.updateprocessors.UpdateProcessor;
 import com.android.adservices.service.signals.updateprocessors.UpdateProcessorFactory;
 import com.android.adservices.service.signals.updateprocessors.evictionpriority.EvictionPriorityHandlerFactory;
@@ -30,23 +29,13 @@ import java.util.Locale;
 
 /** Factory class for the {@link UpdateProperties} update processor. */
 public class UpdatePropertiesFactory extends UpdateProcessorFactory {
-    private static final List<Integer> SUPPORTED_VERSIONS =
-            ImmutableList.of(SignalUpdates.UpdateSchemaVersion.V1);
+    private static final List<Integer> SUPPORTED_VERSIONS = ImmutableList.of();
 
-    private final EvictionPriorityHandlerFactory mEvictionPriorityHandlerFactory;
-
-    public UpdatePropertiesFactory(EvictionPriorityHandlerFactory evictionPriorityHandlerFactory) {
-        mEvictionPriorityHandlerFactory = evictionPriorityHandlerFactory;
-    }
+    public UpdatePropertiesFactory(EvictionPriorityHandlerFactory evictionPriorityHandlerFactory) {}
 
     @Override
     public UpdateProcessor getUpdateProcessor(int version) {
-        return switch (version) {
-            case SignalUpdates.UpdateSchemaVersion.V0 -> throwVersionNotSupportedException(version);
-            case SignalUpdates.UpdateSchemaVersion.V1 ->
-                    new UpdatePropertiesV1(mEvictionPriorityHandlerFactory.getHandler());
-            default -> throwVersionNotSupportedException(version);
-        };
+        return throwVersionNotSupportedException(version);
     }
 
     private UpdateProcessor throwVersionNotSupportedException(int version) {
