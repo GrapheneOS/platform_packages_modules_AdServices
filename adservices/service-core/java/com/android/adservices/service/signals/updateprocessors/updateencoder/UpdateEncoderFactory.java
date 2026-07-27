@@ -34,7 +34,7 @@ public class UpdateEncoderFactory extends UpdateProcessorFactory {
     @Override
     public UpdateEncoder getUpdateProcessor(@UpdateSchemaVersion int version) {
         return switch (version) {
-            case UpdateSchemaVersion.V0, UpdateSchemaVersion.V1 -> new UpdateEncoderV0();
+            case UpdateSchemaVersion.V0, UpdateSchemaVersion.V1 -> null;
             default ->
                     throw new IllegalArgumentException(
                             String.format(
