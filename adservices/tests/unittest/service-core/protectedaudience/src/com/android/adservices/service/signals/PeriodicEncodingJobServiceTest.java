@@ -20,17 +20,13 @@ import static com.android.adservices.spe.AdServicesJobInfo.PERIODIC_SIGNALS_ENCO
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doCallRealMethod;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.staticMockMarker;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
 
 import static com.google.common.truth.Truth.assertWithMessage;
-import static com.google.common.util.concurrent.Futures.immediateFailedFuture;
-import static com.google.common.util.concurrent.Futures.immediateFuture;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import android.app.job.JobInfo;
@@ -47,15 +43,12 @@ import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.consent.AdServicesApiConsent;
 import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.consent.ConsentManager;
-import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
 import com.android.adservices.shared.testing.HandlerIdleSyncCallback;
 import com.android.adservices.shared.testing.JobServiceLoggingCallback;
 import com.android.adservices.shared.testing.concurrency.JobServiceCallback;
 import com.android.adservices.spe.AdServicesJobServiceLogger;
 import com.android.modules.utils.testing.ExtendedMockitoRule.MockStatic;
 import com.android.modules.utils.testing.ExtendedMockitoRule.SpyStatic;
-
-import com.google.common.util.concurrent.FluentFuture;
 
 import org.junit.After;
 import org.junit.Before;
@@ -64,13 +57,9 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.Spy;
 
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeoutException;
-
 @SpyStatic(FlagsFactory.class)
 @MockStatic(ConsentManager.class)
 @SpyStatic(PeriodicEncodingJobService.class)
-@SpyStatic(PeriodicEncodingJobWorker.class)
 @SpyStatic(AdServicesJobServiceLogger.class)
 @MockStatic(ServiceCompatUtils.class)
 public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTestCase {
@@ -82,14 +71,11 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
     private static final long MINIMUM_SCHEDULING_DELAY_MS = 60L * 60L * 1000L;
     private static final long PERIOD = 42 * 60 * 1000;
     private static final JobScheduler JOB_SCHEDULER = sContext.getSystemService(JobScheduler.class);
-    private static final int PAS_ENCODING_SOURCE_TYPE =
-            AdsRelevanceStatusUtils.PAS_ENCODING_SOURCE_TYPE_ENCODING_JOB_SERVICE;
 
     @Spy
     private final PeriodicEncodingJobService mSpyEncodingJobService =
             new PeriodicEncodingJobService();
 
-    @Mock private PeriodicEncodingJobWorker mMockPeriodicEncodingJobWorker;
     @Mock private JobParameters mMockJobParameters;
     @Mock private ConsentManager mMockConsentManager;
 
@@ -142,9 +128,7 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
 
         assertOnStartIgnored();
         assertNoPendingJob();
-        verifyEncodeProtectedSignalsNeverCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -177,29 +161,19 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
 
         assertOnStartIgnored();
         assertNoPendingJob();
-        verifyEncodeProtectedSignalsNeverCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
     public void testOnStartJobProtectedSignalsKillSwitchOff() throws Exception {
         mockDisableRelevantKillSwitches();
-        doReturn(mMockPeriodicEncodingJobWorker)
-                .when(() -> PeriodicEncodingJobWorker.getInstance());
-        doReturn(FluentFuture.from(immediateFuture(null)))
-                .when(mMockPeriodicEncodingJobWorker)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyEncodingJobService);
 
         assertOnStartSucceeded();
         callback.assertJobFinished();
 
-        verify(() -> PeriodicEncodingJobWorker.getInstance());
-        verifyEncodeProtectedSignalsCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -235,21 +209,11 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyEncodingJobService);
         mockDisableRelevantKillSwitches();
-        doReturn(mMockPeriodicEncodingJobWorker)
-                .when(() -> PeriodicEncodingJobWorker.getInstance());
-        doReturn(
-                        FluentFuture.from(
-                                immediateFailedFuture(new InterruptedException("testing timeout"))))
-                .when(mMockPeriodicEncodingJobWorker)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
 
         assertOnStartSucceeded();
         callback.assertJobFinished();
 
-        verify(() -> PeriodicEncodingJobWorker.getInstance());
-        verifyEncodeProtectedSignalsCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -257,23 +221,11 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyEncodingJobService);
         mockDisableRelevantKillSwitches();
-        doReturn(mMockPeriodicEncodingJobWorker)
-                .when(() -> PeriodicEncodingJobWorker.getInstance());
-
-        doReturn(
-                        FluentFuture.from(
-                                immediateFailedFuture(
-                                        new ExecutionException("testing timeout", null))))
-                .when(mMockPeriodicEncodingJobWorker)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
 
         assertOnStartSucceeded();
         callback.assertJobFinished();
 
-        verify(() -> PeriodicEncodingJobWorker.getInstance());
-        verifyEncodeProtectedSignalsCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -282,10 +234,7 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
                 mocker.mockNoOpAdServicesJobServiceLogger(mContext, mFakeFlags);
         JobServiceLoggingCallback callback = syncLogExecutionStats(logger);
 
-        doReturn(mMockPeriodicEncodingJobWorker).when(PeriodicEncodingJobWorker::getInstance);
-        doNothing().when(mMockPeriodicEncodingJobWorker).stopWork();
         assertOnStopSucceeded();
-        verify(mMockPeriodicEncodingJobWorker).stopWork();
         verifyOnStopJobLogged(logger, callback);
     }
 
@@ -299,7 +248,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         PeriodicEncodingJobService.scheduleIfNeeded(sContext, mFakeFlags, false);
 
         verify(() -> PeriodicEncodingJobService.schedule(any(), any()), never());
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -312,7 +260,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         PeriodicEncodingJobService.scheduleIfNeeded(sContext, mFakeFlags, false);
 
         verify(() -> PeriodicEncodingJobService.schedule(any(), any()));
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -337,7 +284,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         PeriodicEncodingJobService.scheduleIfNeeded(sContext, mFakeFlags, false);
 
         verify(() -> PeriodicEncodingJobService.schedule(any(), any()), never());
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -362,7 +308,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         PeriodicEncodingJobService.scheduleIfNeeded(sContext, mFakeFlags, false);
 
         verify(() -> PeriodicEncodingJobService.schedule(any(), any()));
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -385,7 +330,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         PeriodicEncodingJobService.scheduleIfNeeded(sContext, mFakeFlags, false);
 
         verify(() -> PeriodicEncodingJobService.schedule(any(), any()), never());
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -406,7 +350,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         PeriodicEncodingJobService.scheduleIfNeeded(sContext, mFakeFlags, true);
 
         verify(() -> PeriodicEncodingJobService.schedule(any(), any()));
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -415,8 +358,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         mockGetProtectedSignalsPeriodicEncodingEnabled(false);
 
         PeriodicEncodingJobService.schedule(sContext, mFakeFlags);
-
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     @Test
@@ -442,9 +383,7 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
 
         assertOnStartIgnored();
         assertNoPendingJob();
-        verifyEncodeProtectedSignalsNeverCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
 
         // Verify logging has not happened even though logging is enabled because this field is not
         // logged
@@ -455,37 +394,20 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyEncodingJobService);
 
-        doReturn(mMockPeriodicEncodingJobWorker)
-                .when(() -> PeriodicEncodingJobWorker.getInstance());
-        doReturn(FluentFuture.from(immediateFailedFuture(new TimeoutException("testing timeout"))))
-                .when(mMockPeriodicEncodingJobWorker)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
-
         assertOnStartSucceeded();
         callback.assertJobFinished();
 
-        verify(() -> PeriodicEncodingJobWorker.getInstance());
-        verifyEncodeProtectedSignalsCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     private void testOnStartJobUpdateSuccess() throws Exception {
         JobServiceCallback callback =
                 new JobServiceCallback().expectJobFinished(mSpyEncodingJobService);
-        doReturn(mMockPeriodicEncodingJobWorker)
-                .when(() -> PeriodicEncodingJobWorker.getInstance());
-        doReturn(FluentFuture.from(immediateFuture(null)))
-                .when(mMockPeriodicEncodingJobWorker)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
 
         assertOnStartSucceeded();
         callback.assertJobFinished();
 
-        verify(() -> PeriodicEncodingJobWorker.getInstance());
-        verifyEncodeProtectedSignalsCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     private void testOnStartJobFlagDisabled() {
@@ -502,9 +424,7 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
 
         assertOnStartIgnored();
         assertNoPendingJob();
-        verifyEncodeProtectedSignalsNeverCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     private void testOnStartJobConsentRevokedGaUxEnabled() {
@@ -522,9 +442,7 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
 
         assertOnStartIgnored();
         assertNoPendingJob();
-        verifyEncodeProtectedSignalsNeverCalled();
         verifyJobFinished();
-        verifyNoMoreInteractions(staticMockMarker(PeriodicEncodingJobWorker.class));
     }
 
     private void mockGetProtectedSignalPeriodicEncodingJobPeriodMs(long value) {
@@ -611,15 +529,6 @@ public final class PeriodicEncodingJobServiceTest extends AdServicesJobServiceTe
                         PROTECTED_SIGNALS_PERIODIC_ENCODING_JOB_ID)
                 .that(JOB_SCHEDULER.getPendingJob(PROTECTED_SIGNALS_PERIODIC_ENCODING_JOB_ID))
                 .isNull();
-    }
-
-    private void verifyEncodeProtectedSignalsNeverCalled() {
-        verify(mMockPeriodicEncodingJobWorker, never())
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
-    }
-
-    private void verifyEncodeProtectedSignalsCalled() {
-        verify(mMockPeriodicEncodingJobWorker).encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE);
     }
 
     private void verifyJobFinished() {

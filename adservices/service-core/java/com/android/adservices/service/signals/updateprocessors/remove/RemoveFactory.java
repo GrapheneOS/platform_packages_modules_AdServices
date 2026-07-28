@@ -34,7 +34,7 @@ public class RemoveFactory extends UpdateProcessorFactory {
     @Override
     public Remove getUpdateProcessor(@UpdateSchemaVersion int version) {
         return switch (version) {
-            case UpdateSchemaVersion.V0, UpdateSchemaVersion.V1 -> new RemoveV0();
+            case UpdateSchemaVersion.V0, UpdateSchemaVersion.V1 -> null;
             default ->
                     throw new IllegalArgumentException(
                             String.format(

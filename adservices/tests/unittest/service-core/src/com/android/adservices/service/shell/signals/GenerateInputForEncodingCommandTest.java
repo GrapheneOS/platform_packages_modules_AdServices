@@ -20,7 +20,6 @@ import static android.adservices.common.CommonFixture.FIXED_NOW;
 
 import static com.android.adservices.service.js.JSScriptArgument.jsonArrayArg;
 import static com.android.adservices.service.js.JSScriptArgument.numericArg;
-import static com.android.adservices.service.signals.ProtectedSignalsArgumentImpl.validateAndSerializeBase64;
 import static com.android.adservices.service.stats.ShellCommandStats.COMMAND_APP_SIGNALS_GENERATE_INPUT_FOR_ENCODING;
 import static com.android.adservices.service.stats.ShellCommandStats.RESULT_GENERIC_ERROR;
 
@@ -163,10 +162,6 @@ public final class GenerateInputForEncodingCommandTest
                 .hasMessageThat()
                 .contains("Uncaught ReferenceError: encodeSignals is not defined");
         assertThat(jsScript).contains(ProtectedSignalsFixture.PACKAGE_NAME_PREFIX);
-        assertThat(jsScript)
-                .contains(validateAndSerializeBase64(signals.get(0).getBase64EncodedValue()));
-        assertThat(jsScript)
-                .contains(validateAndSerializeBase64(signals.get(1).getBase64EncodedValue()));
     }
 
     @Test

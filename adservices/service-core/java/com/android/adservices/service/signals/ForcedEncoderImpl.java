@@ -16,13 +16,10 @@
 
 package com.android.adservices.service.signals;
 
-import static com.android.adservices.service.stats.AdsRelevanceStatusUtils.PAS_ENCODING_SOURCE_TYPE_SERVICE_IMPL;
-
 import android.adservices.common.AdTechIdentifier;
 import android.content.Context;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.data.signals.DBEncodedPayload;
 import com.android.adservices.data.signals.EncodedPayloadDao;
 import com.android.adservices.data.signals.EncoderLogicHandler;
@@ -33,7 +30,6 @@ import com.android.adservices.shared.util.Clock;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.util.concurrent.FluentFuture;
 import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListeningExecutorService;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -43,9 +39,7 @@ public class ForcedEncoderImpl implements ForcedEncoder {
     private final long mFledgeForcedEncodingAfterSignalsUpdateCooldownSeconds;
     private final EncoderLogicHandler mEncoderLogicHandler;
     private final EncodedPayloadDao mEncodedPayloadDao;
-    private final PeriodicEncodingJobWorker mEncodingJobWorker;
     private final ProtectedSignalsDao mProtectedSignalsDao;
-    private final ListeningExecutorService mExecutor;
     private final Clock mClock;
 
     @VisibleForTesting
@@ -54,8 +48,6 @@ public class ForcedEncoderImpl implements ForcedEncoder {
             EncoderLogicHandler encoderLogicHandler,
             EncodedPayloadDao encodedPayloadDao,
             ProtectedSignalsDao protectedSignalsDao,
-            PeriodicEncodingJobWorker encodingJobWorker,
-            ListeningExecutorService executor,
             Clock clock) {
         Objects.requireNonNull(
                 encoderLogicHandler, "Non-null instance of EncoderLogicHandler required.");
@@ -63,18 +55,12 @@ public class ForcedEncoderImpl implements ForcedEncoder {
                 encodedPayloadDao, "Non-null instance of EncodedPayloadDao required.");
         Objects.requireNonNull(
                 protectedSignalsDao, "Non-null instance of ProtectedSignalsDao required.");
-        Objects.requireNonNull(
-                encoderLogicHandler, "Non-null instance of PeriodicEncodingJobWorker required.");
-        Objects.requireNonNull(
-                encoderLogicHandler, "Non-null instance of ListeningExecutorService required.");
 
         mFledgeForcedEncodingAfterSignalsUpdateCooldownSeconds =
                 fledgeForcedEncodingAfterSignalsUpdateCooldownSeconds;
         mEncoderLogicHandler = encoderLogicHandler;
         mEncodedPayloadDao = encodedPayloadDao;
         mProtectedSignalsDao = protectedSignalsDao;
-        mEncodingJobWorker = encodingJobWorker;
-        mExecutor = executor;
         mClock = clock;
     }
 
@@ -85,8 +71,6 @@ public class ForcedEncoderImpl implements ForcedEncoder {
                 new EncoderLogicHandler(context),
                 ProtectedSignalsDatabase.getInstance().getEncodedPayloadDao(),
                 ProtectedSignalsDatabase.getInstance().protectedSignalsDao(),
-                PeriodicEncodingJobWorker.getInstance(),
-                AdServicesExecutors.getBackgroundExecutor(),
                 Clock.getInstance());
     }
 
@@ -158,16 +142,7 @@ public class ForcedEncoderImpl implements ForcedEncoder {
         if (shouldAttemptForcedEncodingForBuyer(buyer)) {
             sLogger.v("Can attempt forced encoding for buyer %s", buyer);
 
-            // TODO(b/381310604): Trigger the whole encoding and encoder update flow for only the
-            //  calling buyer.
-            forcedEncodingfuture =
-                    forcedEncodingfuture.transformAsync(
-                            ignored ->
-                                    mEncodingJobWorker
-                                            .encodeProtectedSignals(
-                                                    PAS_ENCODING_SOURCE_TYPE_SERVICE_IMPL)
-                                            .transform(unused -> true, mExecutor),
-                            mExecutor);
+            forcedEncodingfuture = FluentFuture.from(Futures.immediateFuture(true));
         }
 
         return forcedEncodingfuture;

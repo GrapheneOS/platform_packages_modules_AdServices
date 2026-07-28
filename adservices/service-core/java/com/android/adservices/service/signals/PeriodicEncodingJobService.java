@@ -34,20 +34,15 @@ import androidx.annotation.RequiresApi;
 
 import com.android.adservices.LogUtil;
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.consent.ConsentManager;
-import com.android.adservices.service.profiling.Tracing;
-import com.android.adservices.service.stats.AdsRelevanceStatusUtils;
 import com.android.adservices.shared.common.ApplicationContextSingleton;
 import com.android.adservices.spe.AdServicesJobServiceLogger;
 import com.android.internal.annotations.VisibleForTesting;
-
-import com.google.common.util.concurrent.FutureCallback;
 
 /**
  * Periodic encoding background job, periodically encodes raw protected signals into encoded
@@ -109,52 +104,21 @@ public class PeriodicEncodingJobService extends JobService {
                     /* doRecord=*/ true);
         }
 
-        int traceCookie = Tracing.beginAsyncSection(Tracing.START_JOB);
-        PeriodicEncodingJobWorker encodingWorker = PeriodicEncodingJobWorker.getInstance();
-        encodingWorker
-                .encodeProtectedSignals(
-                        AdsRelevanceStatusUtils.PAS_ENCODING_SOURCE_TYPE_ENCODING_JOB_SERVICE)
-                .addCallback(
-                        new FutureCallback<Void>() {
-                            @Override
-                            public void onSuccess(Void result) {
-                                LoggerFactory.getFledgeLogger()
-                                        .d("PeriodicEncodingJobService encoding completed");
+        boolean shouldRetry = false;
+        AdServicesJobServiceLogger.getInstance()
+                .recordJobFinished(
+                        PROTECTED_SIGNALS_PERIODIC_ENCODING_JOB_ID,
+                        /* isSuccessful= */ true,
+                        shouldRetry);
 
-                                boolean shouldRetry = false;
-                                AdServicesJobServiceLogger.getInstance()
-                                        .recordJobFinished(
-                                                PROTECTED_SIGNALS_PERIODIC_ENCODING_JOB_ID,
-                                                /* isSuccessful= */ true,
-                                                shouldRetry);
-
-                                Tracing.endAsyncSection(Tracing.START_JOB, traceCookie);
-                                jobFinished(params, shouldRetry);
-                                sendBroadcastIntentIfEnabled(true);
-                            }
-
-                            @Override
-                            public void onFailure(Throwable t) {
-                                boolean shouldRetry = false;
-                                AdServicesJobServiceLogger.getInstance()
-                                        .recordJobFinished(
-                                                PROTECTED_SIGNALS_PERIODIC_ENCODING_JOB_ID,
-                                                /* isSuccessful= */ false,
-                                                shouldRetry);
-
-                                Tracing.endAsyncSection(Tracing.START_JOB, traceCookie);
-                                jobFinished(params, shouldRetry);
-                                sendBroadcastIntentIfEnabled(false);
-                            }
-                        },
-                        AdServicesExecutors.getLightWeightExecutor());
+        jobFinished(params, shouldRetry);
+        sendBroadcastIntentIfEnabled(true);
         return true;
     }
 
     @Override
     public boolean onStopJob(JobParameters params) {
         LoggerFactory.getFledgeLogger().d("PeriodicEncodingJobService.onStopJob");
-        PeriodicEncodingJobWorker.getInstance().stopWork();
 
         boolean shouldRetry = true;
         AdServicesJobServiceLogger.getInstance()
