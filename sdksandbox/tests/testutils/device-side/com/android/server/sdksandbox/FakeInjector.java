@@ -24,23 +24,54 @@ import java.util.List;
 
 public class FakeInjector extends SdkSandboxManagerService.Injector {
     private SdkSandboxStorageManager mSdkSandboxStorageManager = null;
+    private SdkSandboxServiceProvider mSdkSandboxServiceProvider = null;
+    private SdkSandboxPulledAtoms mSdkSandboxPulledAtoms = null;
+    private SdkSandboxStatsdLogger mSdkSandboxStatsdLogger = null;
+    private SdkSandboxRestrictionManager mSdkSandboxRestrictionManager = null;
     private ArrayDeque<Long> mLatencyTimeSeries = new ArrayDeque<>();
 
-    public FakeInjector(Context context) {
-        super(context);
-    }
-
-    public FakeInjector(Context context, SdkSandboxStorageManager sdkSandboxStorageManager) {
+    FakeInjector(
+            Context context,
+            SdkSandboxStorageManager sdkSandboxStorageManager,
+            SdkSandboxServiceProvider sdkSandboxServiceProvider,
+            SdkSandboxPulledAtoms sdkSandboxPulledAtoms,
+            SdkSandboxStatsdLogger sdkSandboxStatsdLogger,
+            SdkSandboxRestrictionManager sdkSandboxRestrictionManager) {
         super(context);
         mSdkSandboxStorageManager = sdkSandboxStorageManager;
+        mSdkSandboxServiceProvider = sdkSandboxServiceProvider;
+        mSdkSandboxPulledAtoms = sdkSandboxPulledAtoms;
+        mSdkSandboxStatsdLogger = sdkSandboxStatsdLogger;
+        mSdkSandboxRestrictionManager = sdkSandboxRestrictionManager;
+    }
+
+    public FakeInjector(Context spyContext) {
+        super(spyContext);
+    }
+
+    @Override
+    public SdkSandboxServiceProvider getSdkSandboxServiceProvider() {
+        return mSdkSandboxServiceProvider;
+    }
+
+    @Override
+    public SdkSandboxPulledAtoms getSdkSandboxPulledAtoms() {
+        return mSdkSandboxPulledAtoms;
     }
 
     @Override
     public SdkSandboxStorageManager getSdkSandboxStorageManager() {
-        if (mSdkSandboxStorageManager != null) {
-            return mSdkSandboxStorageManager;
-        }
-        return super.getSdkSandboxStorageManager();
+        return mSdkSandboxStorageManager;
+    }
+
+    @Override
+    public SdkSandboxStatsdLogger getSdkSandboxStatsdLogger() {
+        return mSdkSandboxStatsdLogger;
+    }
+
+    @Override
+    public SdkSandboxRestrictionManager getSdkSandboxRestrictionManager() {
+        return mSdkSandboxRestrictionManager;
     }
 
     @Override

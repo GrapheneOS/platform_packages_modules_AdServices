@@ -26,6 +26,7 @@ import static org.mockito.ArgumentMatchers.eq;
 
 import android.Manifest;
 import android.app.sdksandbox.testutils.FakeSdkSandboxManagerLocal;
+import android.app.sdksandbox.testutils.FakeSdkSandboxService;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -40,6 +41,7 @@ import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.dx.mockito.inline.extended.StaticMockitoSessionBuilder;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.pm.PackageManagerLocal;
+import com.android.server.sdksandbox.testutils.FakeSdkSandboxProvider;
 import com.android.server.wm.ActivityInterceptorCallback;
 import com.android.server.wm.ActivityInterceptorCallbackRegistry;
 
@@ -62,7 +64,9 @@ public class SdkSandboxRestrictionsUnitTestNoOpImpl extends DeviceSupportedBaseT
     private ArgumentCaptor<ActivityInterceptorCallback> mInterceptorCallbackArgumentCaptor =
             ArgumentCaptor.forClass(ActivityInterceptorCallback.class);
     private SdkSandboxManagerLocal mSdkSandboxManagerLocal;
+    private SdkSandboxSettingsListener mSdkSandboxSettingsListener;
     private SdkSandboxManagerService.Injector mInjector;
+    private SdkSandboxRestrictionManager mSdkSandboxRestrictionManager;
 
     @Rule(order = 0)
     public final CheckFlagsRule checkFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
@@ -88,7 +92,7 @@ public class SdkSandboxRestrictionsUnitTestNoOpImpl extends DeviceSupportedBaseT
         mStaticMockSession = mockitoSessionBuilder.startMocking();
 
         if (SdkLevel.isAtLeastU()) {
-            // mock the activity interceptor registry and capture the callback if called
+            // mock the activity interceptor registry anc capture the callback if called
             ActivityInterceptorCallbackRegistry registryMock =
                     Mockito.mock(ActivityInterceptorCallbackRegistry.class);
             ExtendedMockito.doReturn(registryMock)
@@ -110,6 +114,8 @@ public class SdkSandboxRestrictionsUnitTestNoOpImpl extends DeviceSupportedBaseT
                         // for Context#registerReceiverForAllUsers
                         Manifest.permission.INTERACT_ACROSS_USERS_FULL);
 
+        mSdkSandboxRestrictionManager = Mockito.spy(new SdkSandboxRestrictionManager(context));
+
         mInjector =
                 Mockito.spy(
                         new FakeInjector(
@@ -117,19 +123,31 @@ public class SdkSandboxRestrictionsUnitTestNoOpImpl extends DeviceSupportedBaseT
                                 new SdkSandboxStorageManager(
                                         context,
                                         new FakeSdkSandboxManagerLocal(),
+                                        Mockito.mock(SdkSandboxSettingsListener.class),
                                         Mockito.spy(PackageManagerLocal.class),
                                         /* rootDir= */ context.getDir(
                                                         "test_dir", Context.MODE_PRIVATE)
-                                                .getPath())));
+                                                .getPath()),
+                                new FakeSdkSandboxProvider(
+                                        Mockito.spy(FakeSdkSandboxService.class)),
+                                Mockito.spy(SdkSandboxPulledAtoms.class),
+                                new SdkSandboxStatsdLogger(),
+                                mSdkSandboxRestrictionManager));
         mService = new SdkSandboxManagerService(context, mInjector);
         mSdkSandboxManagerLocal = mService.getLocalManager();
         assertThat(mSdkSandboxManagerLocal).isNotNull();
+
+        mSdkSandboxSettingsListener = mService.getSdkSandboxSettingsListener();
 
         ExtendedMockito.doReturn(true).when(() -> Process.isSdkSandboxUid(Mockito.anyInt()));
     }
 
     @After
     public void tearDown() {
+        if (mSdkSandboxSettingsListener != null) {
+            mSdkSandboxSettingsListener.unregisterPropertiesListener();
+        }
+
         if (mStaticMockSession != null) {
             mStaticMockSession.finishMocking();
         }

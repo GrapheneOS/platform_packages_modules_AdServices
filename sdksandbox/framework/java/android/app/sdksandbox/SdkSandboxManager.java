@@ -35,6 +35,7 @@ import android.annotation.SystemApi;
 import android.annotation.SystemService;
 import android.annotation.TestApi;
 import android.app.Activity;
+import android.app.sdksandbox.flags.Flags;
 import android.app.sdksandbox.sdkprovider.SdkSandboxActivityHandler;
 import android.app.sdksandbox.sdkprovider.SdkSandboxController;
 import android.content.Context;
@@ -45,11 +46,14 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.OutcomeReceiver;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.util.ArrayMap;
 import android.util.Log;
+import android.view.SurfaceControlViewHost.SurfacePackage;
 
 import androidx.annotation.RequiresApi;
 
+import com.android.internal.annotations.GuardedBy;
 import com.android.modules.utils.build.SdkLevel;
 
 import java.lang.annotation.Retention;
@@ -168,6 +172,13 @@ public final class SdkSandboxManager {
             "android.app.sdksandbox.extra.EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME";
 
     private static final String TAG = "SdkSandboxManager";
+    private TimeProvider mTimeProvider;
+
+    static class TimeProvider {
+        long elapsedRealtime() {
+            return SystemClock.elapsedRealtime();
+        }
+    }
 
     @Hide
     @IntDef(
@@ -291,6 +302,10 @@ public final class SdkSandboxManager {
     private final ISdkSandboxManager mService;
     private final Context mContext;
 
+    @GuardedBy("mLifecycleCallbacks")
+    private final ArrayList<SdkSandboxProcessDeathCallbackProxy> mLifecycleCallbacks =
+            new ArrayList<>();
+
     private final SharedPreferencesSyncManager mSyncManager;
 
     private final ArrayMap<String, AppOwnedSdkSandboxInterface> mAppOwnedSdkSandboxInterfaces =
@@ -302,12 +317,16 @@ public final class SdkSandboxManager {
         mService = Objects.requireNonNull(binder, "binder should not be null");
         // TODO(b/239403323): There can be multiple package in the same app process
         mSyncManager = SharedPreferencesSyncManager.getInstance(context, binder);
+        mTimeProvider = new TimeProvider();
     }
 
     /** Returns the current state of the availability of the SDK sandbox feature. */
     @SdkSandboxState
     public static int getSdkSandboxState() {
-        return SDK_SANDBOX_STATE_DISABLED;
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return SDK_SANDBOX_STATE_DISABLED;
+        }
+        return SDK_SANDBOX_STATE_ENABLED_PROCESS_ISOLATION;
     }
 
     /**
@@ -315,7 +334,14 @@ public final class SdkSandboxManager {
      */
     @TestApi
     public boolean isSdkSandboxServiceRunning() {
-        return false;
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return false;
+        }
+        try {
+            return mService.isSdkSandboxServiceRunning(mContext.getPackageName());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -324,6 +350,14 @@ public final class SdkSandboxManager {
     @TestApi
     @RequiresPermission("com.android.app.sdksandbox.permission.STOP_SDK_SANDBOX")
     public void stopSdkSandbox() {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
+        try {
+            mService.stopSdkSandbox(mContext.getPackageName());
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -339,6 +373,27 @@ public final class SdkSandboxManager {
     public void addSdkSandboxProcessDeathCallback(
             @NonNull @CallbackExecutor Executor callbackExecutor,
             @NonNull SdkSandboxProcessDeathCallback callback) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
+        Objects.requireNonNull(callbackExecutor, "callbackExecutor should not be null");
+        Objects.requireNonNull(callback, "callback should not be null");
+
+        synchronized (mLifecycleCallbacks) {
+            final SdkSandboxProcessDeathCallbackProxy callbackProxy =
+                    new SdkSandboxProcessDeathCallbackProxy(callbackExecutor, callback);
+            SandboxLatencyInfo sandboxLatencyInfo =
+                    new SandboxLatencyInfo(
+                            SandboxLatencyInfo.METHOD_ADD_SDK_SANDBOX_LIFECYCLE_CALLBACK);
+            sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+            try {
+                mService.addSdkSandboxProcessDeathCallback(
+                        mContext.getPackageName(), sandboxLatencyInfo, callbackProxy);
+            } catch (RemoteException e) {
+                throw e.rethrowFromSystemServer();
+            }
+            mLifecycleCallbacks.add(callbackProxy);
+        }
     }
 
     /**
@@ -352,6 +407,31 @@ public final class SdkSandboxManager {
      */
     public void removeSdkSandboxProcessDeathCallback(
             @NonNull SdkSandboxProcessDeathCallback callback) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
+        Objects.requireNonNull(callback, "callback should not be null");
+        synchronized (mLifecycleCallbacks) {
+            for (int i = mLifecycleCallbacks.size() - 1; i >= 0; i--) {
+                final SdkSandboxProcessDeathCallbackProxy callbackProxy =
+                        mLifecycleCallbacks.get(i);
+                if (callbackProxy.callback == callback) {
+                    SandboxLatencyInfo sandboxLatencyInfo =
+                            new SandboxLatencyInfo(
+                                    SandboxLatencyInfo
+                                            .METHOD_REMOVE_SDK_SANDBOX_LIFECYCLE_CALLBACK);
+                    sandboxLatencyInfo.setTimeAppCalledSystemServer(
+                            mTimeProvider.elapsedRealtime());
+                    try {
+                        mService.removeSdkSandboxProcessDeathCallback(
+                                mContext.getPackageName(), sandboxLatencyInfo, callbackProxy);
+                    } catch (RemoteException e) {
+                        throw e.rethrowFromSystemServer();
+                    }
+                    mLifecycleCallbacks.remove(i);
+                }
+            }
+        }
     }
 
     /**
@@ -366,13 +446,26 @@ public final class SdkSandboxManager {
      */
     public void registerAppOwnedSdkSandboxInterface(
             @NonNull AppOwnedSdkSandboxInterface appOwnedSdkSandboxInterface) {
-        String appOwnedSdkSandboxInterfaceName = appOwnedSdkSandboxInterface.getName();
-        if (mAppOwnedSdkSandboxInterfaces.containsKey(appOwnedSdkSandboxInterfaceName)) {
-            throw new IllegalStateException(
-                    "Already registered interface of name " + appOwnedSdkSandboxInterfaceName);
+        if (Flags.sdkSandboxNoOpImpl()) {
+            String appOwnedSdkSandboxInterfaceName = appOwnedSdkSandboxInterface.getName();
+            if (mAppOwnedSdkSandboxInterfaces.containsKey(appOwnedSdkSandboxInterfaceName)) {
+                throw new IllegalStateException(
+                        "Already registered interface of name " + appOwnedSdkSandboxInterfaceName);
+            }
+            mAppOwnedSdkSandboxInterfaces.put(
+                    appOwnedSdkSandboxInterfaceName, appOwnedSdkSandboxInterface);
+            return;
         }
-        mAppOwnedSdkSandboxInterfaces.put(
-                appOwnedSdkSandboxInterfaceName, appOwnedSdkSandboxInterface);
+        SandboxLatencyInfo sandboxLatencyInfo =
+                new SandboxLatencyInfo(
+                        SandboxLatencyInfo.METHOD_REGISTER_APP_OWNED_SDK_SANDBOX_INTERFACE);
+        sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+        try {
+            mService.registerAppOwnedSdkSandboxInterface(
+                    mContext.getPackageName(), appOwnedSdkSandboxInterface, sandboxLatencyInfo);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -381,7 +474,20 @@ public final class SdkSandboxManager {
      * @param name the name under which AppOwnedSdkSandboxInterface was registered.
      */
     public void unregisterAppOwnedSdkSandboxInterface(@NonNull String name) {
-        mAppOwnedSdkSandboxInterfaces.remove(name);
+        if (Flags.sdkSandboxNoOpImpl()) {
+            mAppOwnedSdkSandboxInterfaces.remove(name);
+            return;
+        }
+        SandboxLatencyInfo sandboxLatencyInfo =
+                new SandboxLatencyInfo(
+                        SandboxLatencyInfo.METHOD_UNREGISTER_APP_OWNED_SDK_SANDBOX_INTERFACE);
+        sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+        try {
+            mService.unregisterAppOwnedSdkSandboxInterface(
+                    mContext.getPackageName(), name, sandboxLatencyInfo);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -391,7 +497,19 @@ public final class SdkSandboxManager {
      *     AppOwnedSdkSandboxInterface}
      */
     public @NonNull List<AppOwnedSdkSandboxInterface> getAppOwnedSdkSandboxInterfaces() {
-        return new ArrayList<>(mAppOwnedSdkSandboxInterfaces.values());
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return new ArrayList<>(mAppOwnedSdkSandboxInterfaces.values());
+        }
+        SandboxLatencyInfo sandboxLatencyInfo =
+                new SandboxLatencyInfo(
+                        SandboxLatencyInfo.METHOD_GET_APP_OWNED_SDK_SANDBOX_INTERFACES);
+        sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+        try {
+            return mService.getAppOwnedSdkSandboxInterfaces(
+                    mContext.getPackageName(), sandboxLatencyInfo);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -428,11 +546,41 @@ public final class SdkSandboxManager {
         Objects.requireNonNull(executor, "executor should not be null");
         Objects.requireNonNull(receiver, "receiver should not be null");
 
-        executor.execute(
-                () ->
-                        receiver.onError(
-                                new LoadSdkException(
-                                        LOAD_SDK_SDK_SANDBOX_DISABLED, "SDK sandbox is disabled")));
+        if (Flags.sdkSandboxNoOpImpl()) {
+            executor.execute(
+                    () ->
+                            receiver.onError(
+                                    new LoadSdkException(
+                                            LOAD_SDK_SDK_SANDBOX_DISABLED,
+                                            "SDK sandbox is disabled")));
+            return;
+        }
+
+        final LoadSdkReceiverProxy callbackProxy =
+                new LoadSdkReceiverProxy(executor, receiver, mService);
+
+        IBinder appProcessToken;
+        // Context.getProcessToken() only exists on U+.
+        if (SdkLevel.isAtLeastU()) {
+            appProcessToken = mContext.getProcessToken();
+        } else {
+            appProcessToken = null;
+        }
+        // TODO(b/297352617): add timeAppCalledSystemServer to the constructor.
+        SandboxLatencyInfo sandboxLatencyInfo =
+                new SandboxLatencyInfo(SandboxLatencyInfo.METHOD_LOAD_SDK);
+        sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+        try {
+            mService.loadSdk(
+                    mContext.getPackageName(),
+                    appProcessToken,
+                    sdkName,
+                    sandboxLatencyInfo,
+                    params,
+                    callbackProxy);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -441,7 +589,18 @@ public final class SdkSandboxManager {
      * @return List of {@link SandboxedSdk} containing all currently loaded SDKs.
      */
     public @NonNull List<SandboxedSdk> getSandboxedSdks() {
-        return new ArrayList<>();
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return new ArrayList<>();
+        }
+
+        SandboxLatencyInfo sandboxLatencyInfo =
+                new SandboxLatencyInfo(SandboxLatencyInfo.METHOD_GET_SANDBOXED_SDKS);
+        sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+        try {
+            return mService.getSandboxedSdks(mContext.getPackageName(), sandboxLatencyInfo);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -457,6 +616,18 @@ public final class SdkSandboxManager {
      * @param sdkName name of the SDK to be unloaded.
      */
     public void unloadSdk(@NonNull String sdkName) {
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
+        Objects.requireNonNull(sdkName, "sdkName should not be null");
+        try {
+            SandboxLatencyInfo sandboxLatencyInfo =
+                    new SandboxLatencyInfo(SandboxLatencyInfo.METHOD_UNLOAD_SDK);
+            sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+            mService.unloadSdk(mContext.getPackageName(), sdkName, sandboxLatencyInfo);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -503,12 +674,68 @@ public final class SdkSandboxManager {
         Objects.requireNonNull(params, "params should not be null");
         Objects.requireNonNull(callbackExecutor, "callbackExecutor should not be null");
         Objects.requireNonNull(receiver, "receiver should not be null");
-        callbackExecutor.execute(
-                () ->
-                        receiver.onError(
-                                new RequestSurfacePackageException(
-                                        REQUEST_SURFACE_PACKAGE_SDK_NOT_LOADED,
-                                        "SDK is not loaded")));
+        if (Flags.sdkSandboxNoOpImpl()) {
+            callbackExecutor.execute(
+                    () ->
+                            receiver.onError(
+                                    new RequestSurfacePackageException(
+                                            REQUEST_SURFACE_PACKAGE_SDK_NOT_LOADED,
+                                            "SDK is not loaded")));
+            return;
+        }
+        try {
+            int width = params.getInt(EXTRA_WIDTH_IN_PIXELS, -1); // -1 means invalid width
+            if (width <= 0) {
+                throw new IllegalArgumentException(
+                        "Field params should have the entry for the key ("
+                                + EXTRA_WIDTH_IN_PIXELS
+                                + ") with positive integer value");
+            }
+
+            int height = params.getInt(EXTRA_HEIGHT_IN_PIXELS, -1); // -1 means invalid height
+            if (height <= 0) {
+                throw new IllegalArgumentException(
+                        "Field params should have the entry for the key ("
+                                + EXTRA_HEIGHT_IN_PIXELS
+                                + ") with positive integer value");
+            }
+
+            int displayId = params.getInt(EXTRA_DISPLAY_ID, -1); // -1 means invalid displayId
+            if (displayId < 0) {
+                throw new IllegalArgumentException(
+                        "Field params should have the entry for the key ("
+                                + EXTRA_DISPLAY_ID
+                                + ") with integer >= 0");
+            }
+
+            IBinder hostToken = params.getBinder(EXTRA_HOST_TOKEN);
+            if (hostToken == null) {
+                throw new IllegalArgumentException(
+                        "Field params should have the entry for the key ("
+                                + EXTRA_HOST_TOKEN
+                                + ") with not null IBinder value");
+            }
+
+            SandboxLatencyInfo sandboxLatencyInfo =
+                    new SandboxLatencyInfo(SandboxLatencyInfo.METHOD_REQUEST_SURFACE_PACKAGE);
+            sandboxLatencyInfo.setTimeAppCalledSystemServer(mTimeProvider.elapsedRealtime());
+
+            final RequestSurfacePackageReceiverProxy callbackProxy =
+                    new RequestSurfacePackageReceiverProxy(callbackExecutor, receiver, mService);
+
+            mService.requestSurfacePackage(
+                    mContext.getPackageName(),
+                    sdkName,
+                    hostToken,
+                    displayId,
+                    width,
+                    height,
+                    sandboxLatencyInfo,
+                    params,
+                    callbackProxy);
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
+        }
     }
 
     /**
@@ -539,6 +766,39 @@ public final class SdkSandboxManager {
             @NonNull Activity fromActivity, @NonNull IBinder sdkActivityToken) {
         if (!SdkLevel.isAtLeastU()) {
             throw new UnsupportedOperationException();
+        }
+
+        if (Flags.sdkSandboxNoOpImpl()) {
+            return;
+        }
+
+        long timeEventStarted = mTimeProvider.elapsedRealtime();
+
+        Intent intent = new Intent();
+        intent.setAction(ACTION_START_SANDBOXED_ACTIVITY);
+        intent.setPackage(mContext.getPackageManager().getSdkSandboxPackageName());
+
+        Bundle params = new Bundle();
+        params.putBinder(EXTRA_SANDBOXED_ACTIVITY_HANDLER, sdkActivityToken);
+        params.putLong(EXTRA_SANDBOXED_ACTIVITY_INITIATION_TIME, timeEventStarted);
+        intent.putExtras(params);
+
+        fromActivity.startActivity(intent);
+
+        logStartSdkSandboxActivityLatency(timeEventStarted);
+    }
+
+    // TODO(b/304459399): move Sandbox Activity latency logging to its own class
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private void logStartSdkSandboxActivityLatency(long timeEventStarted) {
+        try {
+            // TODO(b/305240130): retrieve SDK info from sandbox process
+            mService.logSandboxActivityApiLatency(
+                    StatsdUtil.SANDBOX_ACTIVITY_EVENT_OCCURRED__METHOD__START_SDK_SANDBOX_ACTIVITY,
+                    StatsdUtil.SANDBOX_ACTIVITY_EVENT_OCCURRED__CALL_RESULT__SUCCESS,
+                    (int) (mTimeProvider.elapsedRealtime() - timeEventStarted));
+        } catch (RemoteException e) {
+            throw e.rethrowFromSystemServer();
         }
     }
 
@@ -581,6 +841,24 @@ public final class SdkSandboxManager {
                 yield RESULT_CODE_UNSPECIFIED;
             }
         };
+    }
+
+    @Hide
+    private static class SdkSandboxProcessDeathCallbackProxy
+            extends ISdkSandboxProcessDeathCallback.Stub {
+        private final Executor mExecutor;
+        public final SdkSandboxProcessDeathCallback callback;
+
+        SdkSandboxProcessDeathCallbackProxy(
+                Executor executor, SdkSandboxProcessDeathCallback lifecycleCallback) {
+            mExecutor = executor;
+            callback = lifecycleCallback;
+        }
+
+        @Override
+        public void onSdkSandboxDied() {
+            mExecutor.execute(() -> callback.onSdkSandboxDied());
+        }
     }
 
     /**
@@ -634,6 +912,106 @@ public final class SdkSandboxManager {
     @NonNull
     public Set<String> getSyncedSharedPreferencesKeys() {
         return mSyncManager.getSharedPreferencesSyncKeys();
+    }
+
+    @Hide
+    private static class LoadSdkReceiverProxy extends ILoadSdkCallback.Stub {
+        private final Executor mExecutor;
+        private final OutcomeReceiver<SandboxedSdk, LoadSdkException> mCallback;
+        private final ISdkSandboxManager mService;
+
+        LoadSdkReceiverProxy(
+                Executor executor,
+                OutcomeReceiver<SandboxedSdk, LoadSdkException> callback,
+                ISdkSandboxManager service) {
+            mExecutor = executor;
+            mCallback = callback;
+            mService = service;
+        }
+
+        @Override
+        public void onLoadSdkSuccess(
+                SandboxedSdk sandboxedSdk, SandboxLatencyInfo sandboxLatencyInfo) {
+            logSandboxApiLatency(sandboxLatencyInfo);
+            mExecutor.execute(() -> mCallback.onResult(sandboxedSdk));
+        }
+
+        @Override
+        public void onLoadSdkFailure(
+                LoadSdkException exception, SandboxLatencyInfo sandboxLatencyInfo) {
+            sandboxLatencyInfo.setResultCode(getResultCodeForLoadSdkException(exception));
+            logSandboxApiLatency(sandboxLatencyInfo);
+            mExecutor.execute(() -> mCallback.onError(exception));
+        }
+
+        private void logSandboxApiLatency(SandboxLatencyInfo sandboxLatencyInfo) {
+            sandboxLatencyInfo.setTimeAppReceivedCallFromSystemServer(
+                    SystemClock.elapsedRealtime());
+            try {
+                mService.logSandboxApiLatency(sandboxLatencyInfo);
+            } catch (RemoteException e) {
+                Log.w(
+                        TAG,
+                        "Remote exception while calling logSandboxApiLatency."
+                                + "Error: "
+                                + e.getMessage());
+            }
+        }
+    }
+
+    @Hide
+    private static class RequestSurfacePackageReceiverProxy
+            extends IRequestSurfacePackageCallback.Stub {
+        private final Executor mExecutor;
+        private final OutcomeReceiver<Bundle, RequestSurfacePackageException> mReceiver;
+        private final ISdkSandboxManager mService;
+
+        RequestSurfacePackageReceiverProxy(
+                Executor executor,
+                OutcomeReceiver<Bundle, RequestSurfacePackageException> receiver,
+                ISdkSandboxManager service) {
+            mExecutor = executor;
+            mReceiver = receiver;
+            mService = service;
+        }
+
+        @Override
+        public void onSurfacePackageReady(
+                SurfacePackage surfacePackage,
+                int surfacePackageId,
+                Bundle params,
+                SandboxLatencyInfo sandboxLatencyInfo) {
+            logSandboxApiLatency(sandboxLatencyInfo);
+            mExecutor.execute(
+                    () -> {
+                        params.putParcelable(EXTRA_SURFACE_PACKAGE, surfacePackage);
+                        mReceiver.onResult(params);
+                    });
+        }
+
+        @Override
+        public void onSurfacePackageError(
+                int errorCode, String errorMsg, SandboxLatencyInfo sandboxLatencyInfo) {
+            logSandboxApiLatency(sandboxLatencyInfo);
+            mExecutor.execute(
+                    () ->
+                            mReceiver.onError(
+                                    new RequestSurfacePackageException(errorCode, errorMsg)));
+        }
+
+        private void logSandboxApiLatency(SandboxLatencyInfo sandboxLatencyInfo) {
+            sandboxLatencyInfo.setTimeAppReceivedCallFromSystemServer(
+                    SystemClock.elapsedRealtime());
+            try {
+                mService.logSandboxApiLatency(sandboxLatencyInfo);
+            } catch (RemoteException e) {
+                Log.w(
+                        TAG,
+                        "Remote exception while calling logSandboxApiLatency."
+                                + "Error: "
+                                + e.getMessage());
+            }
+        }
     }
 
     /**
