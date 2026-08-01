@@ -18,13 +18,19 @@ package com.android.adservices.service.signals.updateprocessors.updateencoder;
 
 import static com.android.adservices.service.signals.updateprocessors.updateencoder.UpdateEncoder.UPDATE_ENCODER;
 
+import com.android.adservices.data.signals.DBProtectedSignal;
 import com.android.adservices.service.signals.SignalUpdates.UpdateSchemaVersion;
+import com.android.adservices.service.signals.updateprocessors.UpdateOutput;
 import com.android.adservices.service.signals.updateprocessors.UpdateProcessorFactory;
+import com.android.adservices.service.stats.pas.UpdateSignalsProcessReportedLogger;
 
 import com.google.common.collect.ImmutableList;
 
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /** Factory class for the {@link UpdateEncoder} update processor. */
 public class UpdateEncoderFactory extends UpdateProcessorFactory {
@@ -34,7 +40,17 @@ public class UpdateEncoderFactory extends UpdateProcessorFactory {
     @Override
     public UpdateEncoder getUpdateProcessor(@UpdateSchemaVersion int version) {
         return switch (version) {
-            case UpdateSchemaVersion.V0, UpdateSchemaVersion.V1 -> null;
+            case UpdateSchemaVersion.V0, UpdateSchemaVersion.V1 ->
+                    new UpdateEncoder() {
+                        @Override
+                        public UpdateOutput processUpdates(
+                                Object updates,
+                                Map<ByteBuffer, Set<DBProtectedSignal>> current,
+                                UpdateSignalsProcessReportedLogger
+                                        updateSignalsProcessReportedLogger) {
+                            return new UpdateOutput();
+                        }
+                    };
             default ->
                     throw new IllegalArgumentException(
                             String.format(
