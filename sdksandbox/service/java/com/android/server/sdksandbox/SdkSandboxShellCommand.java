@@ -16,8 +16,6 @@
 
 package com.android.server.sdksandbox;
 
-import android.app.sdksandbox.LoadSdkException;
-import android.app.sdksandbox.SandboxLatencyInfo;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager.NameNotFoundException;
@@ -25,19 +23,14 @@ import android.os.Binder;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import android.os.UserHandle;
-import android.util.ArraySet;
 import android.util.Log;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.BasicShellCommandHandler;
-import com.android.sdksandbox.ISdkSandboxService;
-import com.android.server.sdksandbox.SdkSandboxManagerService.LocalImpl;
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Arrays;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 class SdkSandboxShellCommand extends BasicShellCommandHandler {
 
@@ -127,40 +120,14 @@ class SdkSandboxShellCommand extends BasicShellCommandHandler {
     }
 
     private int runAppendTestAllowlistComponent() {
-        LocalImpl localManager = (LocalImpl) mService.getLocalManager();
-        String allowlistType = getNextArgRequired();
-        if (allowlistType.equals("content-provider")) {
-            localManager.appendTestContentProviderAllowlist(peekRemainingArgs());
-        } else if (allowlistType.equals("send-broadcast")) {
-            localManager.appendTestSendBroadcastAllowlist(peekRemainingArgs());
-        } else {
-            throw new IllegalArgumentException(
-                    "Unknown argument provided to SDK sandbox shell command");
-        }
-
         return 0;
     }
 
     private int getTestAllowlist() {
-        LocalImpl localManager = (LocalImpl) mService.getLocalManager();
-        String allowlistType = getNextArgRequired();
-        ArraySet<String> allowlist;
-        if (allowlistType.equals("content-provider")) {
-            allowlist = localManager.getTestContentProviderAllowlist();
-        } else if (allowlistType.equals("send-broadcast")) {
-            allowlist = localManager.getTestSendBroadcastAllowlist();
-        } else {
-            throw new IllegalArgumentException(
-                    "Unknown argument provided to SDK sandbox shell command");
-        }
-
-        getOutPrintWriter().println(String.join(" ", allowlist));
         return 0;
     }
 
     private int runClearTestAllowlists() {
-        LocalImpl localManager = (LocalImpl) mService.getLocalManager();
-        localManager.clearTestAllowlists();
         return 0;
     }
 
@@ -240,104 +207,22 @@ class SdkSandboxShellCommand extends BasicShellCommandHandler {
         }
     }
 
-    /** Callback for binding sandbox. Provides blocking interface {@link #isSuccessful()}. */
-    private class LatchSandboxServiceConnectionCallback
-            implements SdkSandboxManagerService.SandboxBindingCallback {
 
-        private final CountDownLatch mLatch = new CountDownLatch(1);
-        private boolean mSuccess = false;
-        public static final int SANDBOX_BIND_TIMEOUT_S = 5;
-
-        @Override
-        public void onBindingSuccessful(
-                ISdkSandboxService service, SandboxLatencyInfo sandboxLatencyInfo) {
-            mSuccess = true;
-            mLatch.countDown();
-        }
-
-        @Override
-        public void onBindingFailed(LoadSdkException e, SandboxLatencyInfo sandboxLatencyInfo) {
-            mLatch.countDown();
-        }
-
-        public boolean isSuccessful() {
-            try {
-                boolean completed = mLatch.await(SANDBOX_BIND_TIMEOUT_S, TimeUnit.SECONDS);
-                if (!completed) {
-                    getErrPrintWriter()
-                            .println(
-                                    "Error: Sdk sandbox failed to start in "
-                                            + SANDBOX_BIND_TIMEOUT_S
-                                            + " seconds");
-                    return false;
-                }
-                if (!mSuccess) {
-                    getErrPrintWriter().println("Error: Sdk sandbox failed to start");
-                    return false;
-                }
-                return true;
-            } catch (InterruptedException e) {
-                return false;
-            }
-        }
-    }
 
     private int runStart() {
-        handleSandboxArguments();
-        if (mService.isSdkSandboxServiceRunning(mCallingInfo)) {
-            getErrPrintWriter().println("Error: Sdk sandbox already running for "
-                    + mCallingInfo.getPackageName() + " and user " + mUserId);
-            return -1;
-        }
-
-        LatchSandboxServiceConnectionCallback callback =
-                new LatchSandboxServiceConnectionCallback();
-        final SandboxLatencyInfo sandboxLatencyInfo = new SandboxLatencyInfo();
-
-        mService.startSdkSandboxIfNeeded(mCallingInfo, callback, sandboxLatencyInfo);
-        if (callback.isSuccessful()) {
-            if (mService.isSdkSandboxDisabled()) {
-                getErrPrintWriter().println("Error: SDK sandbox is disabled.");
-                mService.stopSdkSandboxService(
-                        mCallingInfo,
-                        "Shell command `sdk_sandbox start` failed due to sandbox disabled.");
-                return -1;
-            }
-            return 0;
-        }
-        getErrPrintWriter()
-                .println("Error: Could not start SDK sandbox for " + mCallingInfo.getPackageName());
+        getErrPrintWriter().println("Error: SDK sandbox is disabled.");
         return -1;
     }
 
     private int runStop() {
-        handleSandboxArguments();
-        if (!mService.isSdkSandboxServiceRunning(mCallingInfo)) {
-            getErrPrintWriter().println("Sdk sandbox not running for "
-                    + mCallingInfo.getPackageName() + " and user " + mUserId);
-            return -1;
-        }
-        mService.stopSdkSandboxService(mCallingInfo, "Shell command 'sdk_sandbox stop' issued");
-        return 0;
+        getErrPrintWriter().println("Sdk sandbox not running");
+        return -1;
     }
 
     private int runSetState() {
-        String opt;
-        if ((opt = getNextOption()) != null) {
-            switch (opt) {
-                case "--enabled":
-                    mService.forceEnableSandbox();
-                    break;
-                case "--reset":
-                    mService.clearSdkSandboxState();
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unknown argument: " + opt);
-            }
-        } else {
-            throw new IllegalArgumentException("No argument supplied to `sdk_sandbox set-state`");
-        }
-        return 0;
+        getErrPrintWriter()
+                .println("Error: SDK sandbox state cannot be changed (permanently disabled).");
+        return -1;
     }
 
     @Override
