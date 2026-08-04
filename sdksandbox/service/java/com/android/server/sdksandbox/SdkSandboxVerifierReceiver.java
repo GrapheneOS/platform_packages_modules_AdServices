@@ -20,18 +20,10 @@ import android.annotation.Hide;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.os.Build;
-import android.os.Handler;
-import android.os.HandlerThread;
-import android.os.OutcomeReceiver;
-import android.os.Process;
 import android.util.Log;
 
 import com.android.internal.annotations.VisibleForTesting;
-import com.android.server.sdksandbox.verifier.SdkDexVerifier;
-import com.android.server.sdksandbox.verifier.SdkDexVerifier.VerificationResult;
 
 /**
  * Broadcast Receiver for receiving new Sdk install requests and verifying Sdk code before running
@@ -41,15 +33,6 @@ import com.android.server.sdksandbox.verifier.SdkDexVerifier.VerificationResult;
 public class SdkSandboxVerifierReceiver extends BroadcastReceiver {
 
     private static final String TAG = "SdkSandboxVerifier";
-    private Handler mHandler;
-    private SdkDexVerifier mSdkDexVerifier;
-
-    public SdkSandboxVerifierReceiver() {
-        HandlerThread handlerThread =
-                new HandlerThread("DexVerifierHandlerThread", Process.THREAD_PRIORITY_BACKGROUND);
-        handlerThread.start();
-        mHandler = new Handler(handlerThread.getLooper());
-    }
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -58,65 +41,14 @@ public class SdkSandboxVerifierReceiver extends BroadcastReceiver {
         }
 
         Log.d(TAG, "Received sdk sandbox verification intent " + intent.toString());
-        Log.d(TAG, "Extras " + intent.getExtras());
-
-        verifySdkHandler(context, intent, mHandler);
+        verifySdkHandler(context, intent);
     }
 
     @VisibleForTesting
-    void verifySdkHandler(Context context, Intent intent, Handler handler) {
+    void verifySdkHandler(Context context, Intent intent) {
         int verificationId = intent.getIntExtra(PackageManager.EXTRA_VERIFICATION_ID, -1);
-
-        if (mSdkDexVerifier == null) {
-            mSdkDexVerifier = SdkDexVerifier.getInstance();
-        }
-
-        if (!mSdkDexVerifier.dexVerificationEnabled()) {
-            context.getPackageManager()
-                    .verifyPendingInstall(verificationId, PackageManager.VERIFICATION_ALLOW);
-            Log.d(TAG, "Restrictions disabled. Sent VERIFICATION_ALLOW");
-            return;
-        }
-
-        String apkPath = intent.getData() != null ? intent.getData().getPath() : null;
-
-        PackageInfo packageInfo =
-                apkPath != null
-                        ? context.getPackageManager().getPackageArchiveInfo(apkPath, /* flags */ 0)
-                        : null;
-
-        if (packageInfo == null) {
-            Log.e(TAG, "Package data to verify was absent or invalid.");
-            context.getPackageManager()
-                    .verifyPendingInstall(verificationId, PackageManager.VERIFICATION_REJECT);
-            return;
-        }
-
-        int targetSdkVersion =
-                packageInfo.applicationInfo != null
-                        ? packageInfo.applicationInfo.targetSdkVersion
-                        : Build.VERSION.SDK_INT;
-        handler.post(
-                () ->
-                        mSdkDexVerifier.startDexVerification(
-                                apkPath,
-                                packageInfo.packageName,
-                                targetSdkVersion,
-                                context,
-                                new OutcomeReceiver<VerificationResult, Exception>() {
-                                    @Override
-                                    public void onResult(VerificationResult result) {}
-
-                                    @Override
-                                    public void onError(Exception e) {
-                                        Log.e(TAG, "Error at SdkSandboxVerifierReceiver", e);
-                                    }
-                                }));
-
-        // Verification will continue to run on background, return VERIFICATION_ALLOW to
-        // unblock install
         context.getPackageManager()
                 .verifyPendingInstall(verificationId, PackageManager.VERIFICATION_ALLOW);
-        Log.d(TAG, "Sent VERIFICATION_ALLOW");
+        Log.d(TAG, "Restrictions disabled. Sent VERIFICATION_ALLOW");
     }
 }

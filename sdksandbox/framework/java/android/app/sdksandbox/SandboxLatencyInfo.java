@@ -22,8 +22,6 @@ import android.annotation.NonNull;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.android.internal.annotations.VisibleForTesting;
-
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.Objects;
@@ -118,18 +116,6 @@ public final class SandboxLatencyInfo implements Parcelable {
     public static final int RESULT_CODE_SDK_SANDBOX_PROCESS_NOT_AVAILABLE = 6;
 
     private final @Method int mMethod;
-    private long mTimeAppCalledSystemServer = -1;
-    private long mTimeSystemServerReceivedCallFromApp = -1;
-    private long mTimeLoadSandboxStarted = -1;
-    private long mTimeSandboxLoaded = -1;
-    private long mTimeSystemServerCallFinished = -1;
-    private long mTimeSandboxReceivedCallFromSystemServer = -1;
-    private long mTimeSandboxCalledSdk = -1;
-    private long mTimeSdkCallCompleted = -1;
-    private long mTimeSandboxCalledSystemServer = -1;
-    private long mTimeSystemServerReceivedCallFromSandbox = -1;
-    private long mTimeSystemServerCalledApp = -1;
-    private long mTimeAppReceivedCallFromSystemServer = -1;
     private @SandboxStatus int mSandboxStatus = SANDBOX_STATUS_SUCCESS;
     private @ResultCode int mResultCode = RESULT_CODE_UNSPECIFIED;
 
@@ -144,7 +130,6 @@ public final class SandboxLatencyInfo implements Parcelable {
                 }
             };
 
-    // TODO(b/297352617): add timeAppCalledSystemServer to the constructor.
     public SandboxLatencyInfo(@Method int method) {
         mMethod = method;
     }
@@ -155,18 +140,10 @@ public final class SandboxLatencyInfo implements Parcelable {
 
     private SandboxLatencyInfo(Parcel in) {
         mMethod = in.readInt();
-        mTimeAppCalledSystemServer = in.readLong();
-        mTimeSystemServerReceivedCallFromApp = in.readLong();
-        mTimeLoadSandboxStarted = in.readLong();
-        mTimeSandboxLoaded = in.readLong();
-        mTimeSystemServerCallFinished = in.readLong();
-        mTimeSandboxReceivedCallFromSystemServer = in.readLong();
-        mTimeSandboxCalledSdk = in.readLong();
-        mTimeSdkCallCompleted = in.readLong();
-        mTimeSandboxCalledSystemServer = in.readLong();
-        mTimeSystemServerReceivedCallFromSandbox = in.readLong();
-        mTimeSystemServerCalledApp = in.readLong();
-        mTimeAppReceivedCallFromSystemServer = in.readLong();
+        // Consume legacy timing fields from parcel for IPC stability
+        for (int i = 0; i < 12; i++) {
+            in.readLong();
+        }
         mSandboxStatus = in.readInt();
         mResultCode = in.readInt();
     }
@@ -177,59 +154,22 @@ public final class SandboxLatencyInfo implements Parcelable {
         if (!(object instanceof SandboxLatencyInfo)) return false;
         SandboxLatencyInfo that = (SandboxLatencyInfo) object;
         return mMethod == that.mMethod
-                && mTimeAppCalledSystemServer == that.mTimeAppCalledSystemServer
-                && mTimeSystemServerReceivedCallFromApp == that.mTimeSystemServerReceivedCallFromApp
-                && mTimeLoadSandboxStarted == that.mTimeLoadSandboxStarted
-                && mTimeSandboxLoaded == that.mTimeSandboxLoaded
-                && mTimeSystemServerCallFinished == that.mTimeSystemServerCallFinished
-                && mTimeSandboxReceivedCallFromSystemServer
-                        == that.mTimeSandboxReceivedCallFromSystemServer
-                && mTimeSandboxCalledSdk == that.mTimeSandboxCalledSdk
-                && mTimeSdkCallCompleted == that.mTimeSdkCallCompleted
-                && mTimeSandboxCalledSystemServer == that.mTimeSandboxCalledSystemServer
-                && mTimeSystemServerReceivedCallFromSandbox
-                        == that.mTimeSystemServerReceivedCallFromSandbox
-                && mTimeSystemServerCalledApp == that.mTimeSystemServerCalledApp
-                && mTimeAppReceivedCallFromSystemServer == that.mTimeAppReceivedCallFromSystemServer
                 && mSandboxStatus == that.mSandboxStatus
                 && mResultCode == that.mResultCode;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                mMethod,
-                mTimeAppCalledSystemServer,
-                mTimeSystemServerReceivedCallFromApp,
-                mTimeLoadSandboxStarted,
-                mTimeSandboxLoaded,
-                mTimeSystemServerCallFinished,
-                mTimeSandboxReceivedCallFromSystemServer,
-                mTimeSandboxCalledSdk,
-                mTimeSdkCallCompleted,
-                mTimeSandboxCalledSystemServer,
-                mTimeSystemServerReceivedCallFromSandbox,
-                mTimeSystemServerCalledApp,
-                mTimeAppReceivedCallFromSystemServer,
-                mSandboxStatus,
-                mResultCode);
+        return Objects.hash(mMethod, mSandboxStatus, mResultCode);
     }
 
     @Override
     public void writeToParcel(@NonNull Parcel out, int flags) {
         out.writeInt(mMethod);
-        out.writeLong(mTimeAppCalledSystemServer);
-        out.writeLong(mTimeSystemServerReceivedCallFromApp);
-        out.writeLong(mTimeLoadSandboxStarted);
-        out.writeLong(mTimeSandboxLoaded);
-        out.writeLong(mTimeSystemServerCallFinished);
-        out.writeLong(mTimeSandboxReceivedCallFromSystemServer);
-        out.writeLong(mTimeSandboxCalledSdk);
-        out.writeLong(mTimeSdkCallCompleted);
-        out.writeLong(mTimeSandboxCalledSystemServer);
-        out.writeLong(mTimeSystemServerReceivedCallFromSandbox);
-        out.writeLong(mTimeSystemServerCalledApp);
-        out.writeLong(mTimeAppReceivedCallFromSystemServer);
+        // Write legacy timing fields to parcel for IPC stability
+        for (int i = 0; i < 12; i++) {
+            out.writeLong(-1L);
+        }
         out.writeInt(mSandboxStatus);
         out.writeInt(mResultCode);
     }
@@ -243,63 +183,39 @@ public final class SandboxLatencyInfo implements Parcelable {
         return mMethod;
     }
 
-    public void setTimeAppCalledSystemServer(long timeAppCalledSystemServer) {
-        mTimeAppCalledSystemServer = timeAppCalledSystemServer;
-    }
+    public void setTimeAppCalledSystemServer(long timeAppCalledSystemServer) {}
 
-    public void setTimeSystemServerReceivedCallFromApp(long timeSystemServerReceivedCallFromApp) {
-        mTimeSystemServerReceivedCallFromApp = timeSystemServerReceivedCallFromApp;
-    }
+    public void setTimeSystemServerReceivedCallFromApp(long timeSystemServerReceivedCallFromApp) {}
 
-    public void setTimeLoadSandboxStarted(long timeLoadSandboxStarted) {
-        mTimeLoadSandboxStarted = timeLoadSandboxStarted;
-    }
+    public void setTimeLoadSandboxStarted(long timeLoadSandboxStarted) {}
 
-    public void setTimeSandboxLoaded(long timeSandboxLoaded) {
-        mTimeSandboxLoaded = timeSandboxLoaded;
-    }
+    public void setTimeSandboxLoaded(long timeSandboxLoaded) {}
 
     public long getTimeSystemServerCallFinished() {
-        return mTimeSystemServerCallFinished;
+        return -1L;
     }
 
-    public void setTimeSystemServerCallFinished(long timeSystemServerCallFinished) {
-        mTimeSystemServerCallFinished = timeSystemServerCallFinished;
-    }
+    public void setTimeSystemServerCallFinished(long timeSystemServerCallFinished) {}
 
     public void setTimeSandboxReceivedCallFromSystemServer(
-            long timeSandboxReceivedCallFromSystemServer) {
-        mTimeSandboxReceivedCallFromSystemServer = timeSandboxReceivedCallFromSystemServer;
-    }
+            long timeSandboxReceivedCallFromSystemServer) {}
 
-    public void setTimeSandboxCalledSdk(long timeSandboxCalledSdk) {
-        mTimeSandboxCalledSdk = timeSandboxCalledSdk;
-    }
+    public void setTimeSandboxCalledSdk(long timeSandboxCalledSdk) {}
 
-    public void setTimeSdkCallCompleted(long timeSdkCallCompleted) {
-        mTimeSdkCallCompleted = timeSdkCallCompleted;
-    }
+    public void setTimeSdkCallCompleted(long timeSdkCallCompleted) {}
 
     public long getTimeSandboxCalledSystemServer() {
-        return mTimeSandboxCalledSystemServer;
+        return -1L;
     }
 
-    public void setTimeSandboxCalledSystemServer(long timeSandboxCalledSystemServer) {
-        mTimeSandboxCalledSystemServer = timeSandboxCalledSystemServer;
-    }
+    public void setTimeSandboxCalledSystemServer(long timeSandboxCalledSystemServer) {}
 
     public void setTimeSystemServerReceivedCallFromSandbox(
-            long timeSystemServerReceivedCallFromSandbox) {
-        mTimeSystemServerReceivedCallFromSandbox = timeSystemServerReceivedCallFromSandbox;
-    }
+            long timeSystemServerReceivedCallFromSandbox) {}
 
-    public void setTimeSystemServerCalledApp(long timeSystemServerCalledApp) {
-        mTimeSystemServerCalledApp = timeSystemServerCalledApp;
-    }
+    public void setTimeSystemServerCalledApp(long timeSystemServerCalledApp) {}
 
-    public void setTimeAppReceivedCallFromSystemServer(long timeAppReceivedCallFromSystemServer) {
-        mTimeAppReceivedCallFromSystemServer = timeAppReceivedCallFromSystemServer;
-    }
+    public void setTimeAppReceivedCallFromSystemServer(long timeAppReceivedCallFromSystemServer) {}
 
     public void setSandboxStatus(@SandboxStatus int sandboxStatus) {
         mSandboxStatus = sandboxStatus;
@@ -309,69 +225,44 @@ public final class SandboxLatencyInfo implements Parcelable {
         mResultCode = resultCode;
     }
 
-    /** Returns latency of the IPC call from App call to System Server. */
     public int getAppToSystemServerLatency() {
-        return getLatency(mTimeAppCalledSystemServer, mTimeSystemServerReceivedCallFromApp);
+        return -1;
     }
 
-    /** Returns latency of the System Server stage of the call that was received from App. */
     public int getSystemServerAppToSandboxLatency() {
-        int systemServerAppToSandboxLatency =
-                getLatency(mTimeSystemServerReceivedCallFromApp, mTimeSystemServerCallFinished);
-        int loadSandboxLatency = getLoadSandboxLatency();
-        return loadSandboxLatency == -1
-                ? systemServerAppToSandboxLatency
-                : systemServerAppToSandboxLatency - loadSandboxLatency;
+        return -1;
     }
 
-    /** Returns latency of the LoadSandbox stage of the call. */
     public int getLoadSandboxLatency() {
-        return getLatency(mTimeLoadSandboxStarted, mTimeSandboxLoaded);
+        return -1;
     }
 
-    /** Returns latency of the IPC call from System Server to Sandbox. */
     public int getSystemServerToSandboxLatency() {
-        return getLatency(mTimeSystemServerCallFinished, mTimeSandboxReceivedCallFromSystemServer);
+        return -1;
     }
 
-    /** Returns latency of the Sandbox stage of the call. */
     public int getSandboxLatency() {
-        int sandboxLatency =
-                getLatency(
-                        mTimeSandboxReceivedCallFromSystemServer, mTimeSandboxCalledSystemServer);
-        int sdkLatency = getSdkLatency();
-        if (sdkLatency != -1) {
-            sandboxLatency -= sdkLatency;
-        }
-        return sandboxLatency;
+        return -1;
     }
 
-    /** Returns latency of the SDK stage of the call. */
     public int getSdkLatency() {
-        return getLatency(mTimeSandboxCalledSdk, mTimeSdkCallCompleted);
+        return -1;
     }
 
-    /** Returns latency of the Sandbox call to System Server. */
     public int getSandboxToSystemServerLatency() {
-        return getLatency(mTimeSandboxCalledSystemServer, mTimeSystemServerReceivedCallFromSandbox);
+        return -1;
     }
 
-    /** Returns latency of the System Server stage of the call that was received from Sandbox. */
     public int getSystemServerSandboxToAppLatency() {
-        return getLatency(mTimeSystemServerReceivedCallFromSandbox, mTimeSystemServerCalledApp);
+        return -1;
     }
 
-    /** Returns latency of the IPC call from System Server to App. */
     public int getSystemServerToAppLatency() {
-        return getLatency(mTimeSystemServerCalledApp, mTimeAppReceivedCallFromSystemServer);
+        return -1;
     }
 
-    /**
-     * Returns total latency of the API call. Call finish time is defined depending on the API
-     * called.
-     */
     public int getTotalCallLatency() {
-        return getLatency(mTimeAppCalledSystemServer, getTotalCallFinishTime());
+        return -1;
     }
 
     public boolean isSuccessfulAtAppToSystemServer() {
@@ -418,45 +309,11 @@ public final class SandboxLatencyInfo implements Parcelable {
         return mResultCode;
     }
 
-    @VisibleForTesting
     public long getTimeAppCalledSystemServer() {
-        return mTimeAppCalledSystemServer;
+        return -1L;
     }
 
-    @VisibleForTesting
     public long getTimeAppReceivedCallFromSystemServer() {
-        return mTimeAppReceivedCallFromSystemServer;
-    }
-
-    private long getTotalCallFinishTime() {
-        switch (mMethod) {
-            case METHOD_LOAD_SDK:
-            case METHOD_LOAD_SDK_VIA_CONTROLLER:
-            case METHOD_REQUEST_SURFACE_PACKAGE:
-                return mTimeAppReceivedCallFromSystemServer;
-            case METHOD_GET_SANDBOXED_SDKS:
-            case METHOD_GET_SANDBOXED_SDKS_VIA_CONTROLLER:
-            case METHOD_REGISTER_APP_OWNED_SDK_SANDBOX_INTERFACE:
-            case METHOD_UNREGISTER_APP_OWNED_SDK_SANDBOX_INTERFACE:
-            case METHOD_GET_APP_OWNED_SDK_SANDBOX_INTERFACES:
-            case METHOD_ADD_SDK_SANDBOX_LIFECYCLE_CALLBACK:
-            case METHOD_REMOVE_SDK_SANDBOX_LIFECYCLE_CALLBACK:
-                return mTimeSystemServerCallFinished;
-                // TODO(b/243367105): change finish time for the method once latency for all stages
-                // is logged.
-            case METHOD_SYNC_DATA_FROM_CLIENT:
-                return mTimeSystemServerReceivedCallFromApp;
-            case METHOD_UNLOAD_SDK:
-                return mTimeSystemServerCalledApp;
-            default:
-                return -1;
-        }
-    }
-
-    private int getLatency(long timeEventStarted, long timeEventFinished) {
-        if (timeEventStarted != -1 && timeEventFinished != -1) {
-            return ((int) (timeEventFinished - timeEventStarted));
-        }
-        return -1;
+        return -1L;
     }
 }

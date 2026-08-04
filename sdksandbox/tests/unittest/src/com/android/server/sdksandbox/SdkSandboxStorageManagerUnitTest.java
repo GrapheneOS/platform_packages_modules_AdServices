@@ -68,7 +68,6 @@ public class SdkSandboxStorageManagerUnitTest extends DeviceSupportedBaseTest {
     private PackageManager mPmMock;
     private Context mSpyContext;
     private SdkSandboxStorageManagerUtility mSdkSandboxStorageManagerUtility;
-    private SdkSandboxSettingsListener mSdkSandboxSettingsListener;
 
     @Before
     public void setup() throws Exception {
@@ -85,12 +84,10 @@ public class SdkSandboxStorageManagerUnitTest extends DeviceSupportedBaseTest {
         PackageManagerLocal packageManagerLocal = Mockito.mock(PackageManagerLocal.class);
 
         mSdkSandboxManagerLocal = new FakeSdkSandboxManagerLocal();
-        mSdkSandboxSettingsListener = Mockito.mock(SdkSandboxSettingsListener.class);
         mSdkSandboxStorageManager =
                 new SdkSandboxStorageManager(
                         mSpyContext,
                         mSdkSandboxManagerLocal,
-                        mSdkSandboxSettingsListener,
                         packageManagerLocal,
                         mTestDir);
         mSdkSandboxStorageManagerUtility =
