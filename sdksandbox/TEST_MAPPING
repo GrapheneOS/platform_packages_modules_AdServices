@@ -2,6 +2,12 @@
   "mainline-postsubmit": [
     // Install com.google.android.adservices.apex and run the corresponding test.
     {
+      "name": "CtsSdkSandboxInprocessTests[com.google.android.adservices.apex]"
+    },
+    {
+      "name": "SdkSandboxInprocessTests[com.google.android.adservices.apex]"
+    },
+    {
       "name": "SdkSandboxManagerServiceUnitTests[com.google.android.adservices.apex]",
       "options": [
         {
@@ -37,10 +43,22 @@
       "name": "SdkSandboxNextTests[com.google.android.adservices.apex]"
     },
     {
+      "name": "SdkSandboxMultiUserInprocessTests[com.google.android.adservices.apex]"
+    },
+    {
+      "name": "SdkSandboxAuditTests[com.google.android.adservices.apex]"
+    },
+    {
       "name": "SdkSandboxRestrictionsHostTest[com.google.android.adservices.apex]"
     }
   ],
   "postsubmit": [
+    {
+      "name": "CtsSdkSandboxInprocessTests"
+    },
+    {
+      "name": "SdkSandboxInprocessTests"
+    },
     {
       "name": "SdkSandboxManagerServiceUnitTests",
       "options": [
@@ -81,6 +99,12 @@
     },
     {
       "name": "SdkSandboxNextTests"
+    },
+    {
+      "name": "SdkSandboxMultiUserInprocessTests"
+    },
+    {
+      "name": "SdkSandboxAuditTests"
     },
     {
       "name": "SdkSandboxRestrictionsHostTest"
