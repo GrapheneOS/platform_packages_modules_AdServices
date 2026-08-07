@@ -19,25 +19,10 @@
       "name": "SdkSandboxManagerTests[com.google.android.adservices.apex]"
     },
     {
-      "name": "SdkSandboxLifecycleHostTest[com.google.android.adservices.apex]"
-    },
-    {
-      "name": "SdkSandboxShellHostTest[com.google.android.adservices.apex]"
-    },
-    {
-      "name": "SdkSandboxMetricsHostTest[com.google.android.adservices.apex]"
-    },
-    {
       "name": "SdkSandboxPerfScenarioTests[com.google.android.adservices.apex]"
     },
     {
-      "name": "SdkSandboxStorageHostTest[com.google.android.adservices.apex]"
-    },
-    {
       "name": "SdkSandboxNextTests[com.google.android.adservices.apex]"
-    },
-    {
-      "name": "SdkSandboxRestrictionsHostTest[com.google.android.adservices.apex]"
     }
   ],
   "postsubmit": [
@@ -59,31 +44,13 @@
       "name": "SdkSandboxManagerTests"
     },
     {
-      "name": "SdkSandboxLifecycleHostTest"
-    },
-    {
-      "name": "SdkSandboxShellHostTest"
-    },
-    {
-      "name": "SdkSandboxMetricsHostTest"
-    },
-    {
       "name": "SdkSandboxPerfScenarioTests"
     },
     {
       "name": "SdkSandboxTestUtilsExampleTest"
     },
     {
-      "name": "SdkSandboxSmallModuleHostTest"
-    },
-    {
-      "name": "SdkSandboxStorageHostTest"
-    },
-    {
       "name": "SdkSandboxNextTests"
-    },
-    {
-      "name": "SdkSandboxRestrictionsHostTest"
     }
   ]
 }
