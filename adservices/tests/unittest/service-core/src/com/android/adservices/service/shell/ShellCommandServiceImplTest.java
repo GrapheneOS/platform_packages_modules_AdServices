@@ -48,8 +48,6 @@ import com.android.adservices.data.customaudience.DBCustomAudience;
 import com.android.adservices.data.enrollment.EnrollmentDao;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
-import com.android.adservices.data.signals.ProtectedSignalsDao;
-import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
 import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
@@ -61,8 +59,6 @@ import com.android.adservices.service.shell.adselection.AdSelectionShellCommandF
 import com.android.adservices.service.shell.adselection.ConsentedDebugShellCommand;
 import com.android.adservices.service.shell.customaudience.CustomAudienceListCommand;
 import com.android.adservices.service.shell.customaudience.CustomAudienceShellCommandFactory;
-import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
-import com.android.adservices.service.signals.SignalsProviderAndArgumentFactory;
 import com.android.adservices.service.stats.AdServicesLogger;
 import com.android.adservices.service.stats.CustomAudienceLoggerFactory;
 import com.android.adservices.service.stats.ShellCommandStats;
@@ -94,7 +90,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                     ShellCommandStats.RESULT_SUCCESS, ShellCommandStats.COMMAND_ECHO);
 
     @Mock private AdServicesLogger mAdServicesLogger;
-    @Mock private PeriodicEncodingJobRunner mEncodingJobRunner;
     @Mock private EncoderLogicHandler mEncoderLogicHandler;
     @Mock private EncodingExecutionLogHelper mEncodingExecutionLogHelper;
     @Mock private EncodingJobRunStatsLogger mEncodingJobRunStatsLogger;
@@ -123,10 +118,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                 Room.inMemoryDatabaseBuilder(mContext, AdSelectionDatabase.class)
                         .build()
                         .consentedDebugConfigurationDao();
-        ProtectedSignalsDao protectedSignalsDao =
-                Room.inMemoryDatabaseBuilder(mContext, ProtectedSignalsDatabase.class)
-                        .build()
-                        .protectedSignalsDao();
         BackgroundFetchRunner backgroundFetchRunner =
                 new BackgroundFetchRunner(
                         customAudienceDao,
@@ -147,9 +138,6 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                 new ConsentedDebugConfigurationGeneratorFactory(
                                 CONSENTED_DEBUG_CLI_ENABLED, consentedDebugConfigurationDao)
                         .create();
-        SignalsProviderAndArgumentFactory signalsProviderAndArgumentFactory =
-                new SignalsProviderAndArgumentFactory(
-                        protectedSignalsDao, mFakeFlags.getPasEncodingJobImprovementsEnabled());
         ShellCommandFactorySupplier adServicesShellCommandHandlerFactory =
                 new TestShellCommandFactorySupplier(
                         CUSTOM_AUDIENCE_CLI_ENABLED,
@@ -158,9 +146,7 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                         backgroundFetchRunner,
                         customAudienceDao,
                         consentedDebugConfigurationDao,
-                        signalsProviderAndArgumentFactory,
                         auctionServerDataCompressor,
-                        mEncodingJobRunner,
                         mEncoderLogicHandler,
                         mEncodingExecutionLogHelper,
                         mEncodingJobRunStatsLogger,

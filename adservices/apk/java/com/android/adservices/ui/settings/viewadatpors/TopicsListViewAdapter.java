@@ -29,7 +29,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.adservices.api.R;
 import com.android.adservices.data.topics.Topic;
-import com.android.adservices.service.topics.TopicsMapper;
 import com.android.adservices.ui.settings.fragments.AdServicesSettingsBlockedTopicsFragment;
 import com.android.adservices.ui.settings.fragments.AdServicesSettingsTopicsFragment;
 
@@ -105,12 +104,7 @@ public class TopicsListViewAdapter extends RecyclerView.Adapter {
                 Function<Topic, OnClickListener> getOnclickListener,
                 Topic topic,
                 boolean mIsBlockedTopicsListItem) {
-            int resourceId = TopicsMapper.getResourceIdByTopic(topic, context);
-            if (resourceId == 0) {
-                throw new IllegalArgumentException(
-                        String.format("Android resource id for topic %s doesn't exist.", topic));
-            }
-            mTopicTextView.setText(resourceId);
+            mTopicTextView.setText("");
             if (mIsBlockedTopicsListItem) {
                 mOptionButtonView.setText(R.string.settingsUI_unblock_topic_title);
             } else {

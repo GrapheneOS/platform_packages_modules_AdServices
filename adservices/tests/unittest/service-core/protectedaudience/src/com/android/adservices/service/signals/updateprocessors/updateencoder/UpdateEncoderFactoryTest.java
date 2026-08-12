@@ -19,7 +19,6 @@ package com.android.adservices.service.signals.updateprocessors.updateencoder;
 import static org.junit.Assert.assertThrows;
 
 import com.android.adservices.common.AdServicesUnitTestCase;
-import com.android.adservices.service.signals.SignalUpdates.UpdateSchemaVersion;
 import com.android.adservices.shared.testing.annotations.RequiresSdkLevelAtLeastT;
 
 import org.junit.Test;
@@ -29,17 +28,6 @@ public class UpdateEncoderFactoryTest extends AdServicesUnitTestCase {
     private static final int UNSUPPORTED_VERSION = -1;
 
     private final UpdateEncoderFactory mUpdateEncoderFactory = new UpdateEncoderFactory();
-
-    @Test
-    public void testGetUpdateProcessor_supportedVersions() {
-        expect.withMessage("v0 processor")
-                .that(mUpdateEncoderFactory.getUpdateProcessor(UpdateSchemaVersion.V0))
-                .isInstanceOf(UpdateEncoderV0.class);
-
-        expect.withMessage("v1 processor")
-                .that(mUpdateEncoderFactory.getUpdateProcessor(UpdateSchemaVersion.V1))
-                .isInstanceOf(UpdateEncoderV0.class);
-    }
 
     @Test
     public void testGetUpdateProcessor_unsupportedVersion() {

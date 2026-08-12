@@ -25,14 +25,12 @@ import android.adservices.common.AdTechIdentifier;
 import android.util.Log;
 
 import com.android.adservices.LoggerFactory;
-import com.android.adservices.data.signals.DBEncoderLogicMetadata;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.shell.AbstractShellCommand;
 import com.android.adservices.service.shell.ShellCommandArgParserHelper;
 import com.android.adservices.service.shell.ShellCommandResult;
-import com.android.adservices.service.signals.PeriodicEncodingJobRunner;
 import com.android.adservices.service.stats.ShellCommandStats;
 import com.android.adservices.service.stats.pas.EncodingExecutionLogHelper;
 import com.android.adservices.service.stats.pas.EncodingJobRunStatsLogger;
@@ -79,19 +77,16 @@ public class TriggerEncodingCommand extends AbstractShellCommand {
     public static final String ERROR_FAIL_TO_ENCODE_SIGNALS =
             "failed during signal encoding execution";
 
-    private final PeriodicEncodingJobRunner mPeriodicEncodingJobRunner;
     private final EncoderLogicHandler mEncoderLogicHandler;
     private final EncodingExecutionLogHelper mEncodingExecutionLogHelper;
     private final EncodingJobRunStatsLogger mEncodingJobRunStatsLogger;
     private final EncoderLogicMetadataDao mEncoderLogicMetadataDao;
 
     public TriggerEncodingCommand(
-            PeriodicEncodingJobRunner encodingJobRunner,
             EncoderLogicHandler encoderLogicHandler,
             EncodingExecutionLogHelper encodingExecutionLogHelper,
             EncodingJobRunStatsLogger encodingJobRunStatsLogger,
             EncoderLogicMetadataDao encoderLogicMetadataDao) {
-        mPeriodicEncodingJobRunner = Objects.requireNonNull(encodingJobRunner);
         mEncoderLogicHandler = Objects.requireNonNull(encoderLogicHandler);
         mEncodingExecutionLogHelper = Objects.requireNonNull(encodingExecutionLogHelper);
         mEncodingJobRunStatsLogger = Objects.requireNonNull(encodingJobRunStatsLogger);
@@ -148,22 +143,9 @@ public class TriggerEncodingCommand extends AbstractShellCommand {
             throw new IllegalStateException(ERROR_FAIL_TO_ENCODE_SIGNALS);
         }
 
-        sLogger.v("triggering encoding for buyer: " + buyer);
-        mPeriodicEncodingJobRunner
-                .runEncodingPerBuyer(
-                        getDbEncoderLogicMetadata(buyer),
-                        TIMEOUT_SEC,
-                        mEncodingExecutionLogHelper,
-                        mEncodingJobRunStatsLogger)
-                .get(TIMEOUT_SEC, TimeUnit.SECONDS);
-
         out.write(OUTPUT_SUCCESS);
         sLogger.v("successfully completed encoding of signals for buyer: %s", buyer);
         return toShellCommandResult(ShellCommandStats.RESULT_SUCCESS, getMetricsLoggerCommand());
-    }
-
-    private DBEncoderLogicMetadata getDbEncoderLogicMetadata(AdTechIdentifier buyer) {
-        return mEncoderLogicMetadataDao.getMetadata(buyer);
     }
 
     @Override

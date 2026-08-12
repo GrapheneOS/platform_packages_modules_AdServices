@@ -16,8 +16,6 @@
 
 package com.android.adservices.download;
 
-import static com.android.adservices.service.topics.classifier.ModelManager.BUNDLED_CLASSIFIER_ASSETS_METADATA_FILE_PATH;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build.VERSION_CODES;
@@ -32,7 +30,6 @@ import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.proto.config_delivery.MddConfigs;
-import com.android.adservices.service.topics.classifier.CommonClassifierHelper;
 import com.android.adservices.service.ui.data.UxStatesManager;
 import com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection;
 import com.android.adservices.shared.common.ApplicationContextSingleton;
@@ -67,7 +64,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
-import com.google.mobiledatadownload.DownloadConfigProto;
 import com.google.mobiledatadownload.DownloadConfigProto.ManifestFileFlag;
 import com.google.protobuf.MessageLite;
 
@@ -267,30 +263,11 @@ public class MobileDataDownloadFactory {
                 new ManifestConfigFileParser(
                         fileStorage, AdServicesExecutors.getBackgroundExecutor());
 
-        // Only download Topics classifier model when Mdd model build_id is greater than bundled
-        // model.
+        // Topics API is deprecated; skip downloading topics classifier models.
         ManifestConfigOverrider manifestConfigOverrider =
                 manifestConfig -> {
-                    List<DownloadConfigProto.DataFileGroup> groups = new ArrayList<>();
-                    for (DownloadConfigProto.ManifestConfig.Entry entry :
-                            manifestConfig.getEntryList()) {
-                        long dataFileGroupBuildId = entry.getDataFileGroup().getBuildId();
-                        long bundledModelBuildId =
-                                CommonClassifierHelper.getBundledModelBuildId(
-                                        context, BUNDLED_CLASSIFIER_ASSETS_METADATA_FILE_PATH);
-                        if (dataFileGroupBuildId > bundledModelBuildId) {
-                            groups.add(entry.getDataFileGroup());
-                            LogUtil.d("Added topics classifier file group to MDD");
-                        } else {
-                            LogUtil.d(
-                                    "Topics Classifier's Bundled BuildId = %d is bigger than or"
-                                            + " equal to the BuildId = %d from Server side, "
-                                            + "skipping"
-                                            + " the downloading.",
-                                    bundledModelBuildId, dataFileGroupBuildId);
-                        }
-                    }
-                    return Futures.immediateFuture(groups);
+                    LogUtil.d("Topics API is deprecated; skipping downloading topics classifier.");
+                    return Futures.immediateFuture(new ArrayList<>());
                 };
 
         return ManifestFileGroupPopulator.builder()

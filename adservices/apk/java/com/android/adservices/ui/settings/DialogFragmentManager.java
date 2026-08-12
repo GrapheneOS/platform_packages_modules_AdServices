@@ -26,7 +26,6 @@ import androidx.fragment.app.FragmentActivity;
 import com.android.adservices.api.R;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.service.consent.App;
-import com.android.adservices.service.topics.TopicsMapper;
 import com.android.adservices.ui.settings.viewmodels.AppsViewModel;
 import com.android.adservices.ui.settings.viewmodels.MainViewModel;
 import com.android.adservices.ui.settings.viewmodels.MeasurementViewModel;
@@ -88,13 +87,10 @@ public class DialogFragmentManager {
                     sIsShowing = false;
                 };
 
-        String topicName =
-                fragmentActivity.getString(
-                        TopicsMapper.getResourceIdByTopic(topic, fragmentActivity));
         SpeedBumpDialogFragment dialog =
                 SpeedBumpDialogFragment.newInstance(
                         fragmentActivity.getString(
-                                R.string.settingsUI_dialog_block_topic_title, topicName),
+                                R.string.settingsUI_dialog_block_topic_title, ""),
                         fragmentActivity.getString(R.string.settingsUI_dialog_block_topic_message),
                         fragmentActivity.getString(
                                 R.string.settingsUI_dialog_block_topic_positive_text),
@@ -115,13 +111,10 @@ public class DialogFragmentManager {
             @NonNull FragmentActivity fragmentActivity, Topic topic) {
         if (sIsShowing) return;
         OnClickListener positiveOnClickListener = (dialogInterface, buttonId) -> sIsShowing = false;
-        String topicName =
-                fragmentActivity.getString(
-                        TopicsMapper.getResourceIdByTopic(topic, fragmentActivity));
         SpeedBumpDialogFragment dialog =
                 SpeedBumpDialogFragment.newInstance(
                         fragmentActivity.getString(
-                                R.string.settingsUI_dialog_unblock_topic_title, topicName),
+                                R.string.settingsUI_dialog_unblock_topic_title, ""),
                         fragmentActivity.getString(
                                 R.string.settingsUI_dialog_unblock_topic_message),
                         fragmentActivity.getString(
