@@ -23,7 +23,13 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assume.assumeTrue;
 
+import android.app.sdksandbox.ISdkToServiceCallback;
+import android.app.sdksandbox.SandboxedSdkContext;
+import android.app.sdksandbox.SdkSandboxLocalSingleton;
 import android.app.sdksandbox.SdkSandboxManager;
+import android.app.sdksandbox.sdkprovider.SdkSandboxActivityHandler;
+import android.app.sdksandbox.sdkprovider.SdkSandboxActivityRegistry;
+import android.app.sdksandbox.testutils.FakeSdkSandboxActivityRegistryInjector;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -35,14 +41,19 @@ import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.dx.mockito.inline.extended.ExtendedMockito;
+import com.android.dx.mockito.inline.extended.StaticMockitoSession;
 import com.android.modules.utils.build.SdkLevel;
 import com.android.server.sdksandbox.DeviceSupportedBaseTest;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
+import org.mockito.Mockito;
+import org.mockito.quality.Strictness;
 
 @RunWith(JUnit4.class)
 public class SdkSandboxActivityAuthorityTest extends DeviceSupportedBaseTest {
@@ -50,12 +61,56 @@ public class SdkSandboxActivityAuthorityTest extends DeviceSupportedBaseTest {
     @Rule(order = 0)
     public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
 
+    private SdkSandboxActivityRegistry mRegistry;
     private SdkSandboxActivityAuthority mSdkSandboxActivityAuthority;
+    private SdkSandboxActivityHandler mHandler;
+    private SandboxedSdkContext mSdkContext;
+    private SdkSandboxLocalSingleton mSdkSandboxLocalSingleton;
+    private ISdkToServiceCallback mServiceCallback;
+    private FakeSdkSandboxActivityRegistryInjector mActivityRegistryInjector;
+    private StaticMockitoSession mStaticMockSession;
 
+    /** Getting instance of SdkSandboxActivityRegistry and mock the SDK Context. */
     @Before
     public void setUp() {
         assumeTrue(SdkLevel.isAtLeastU());
+        mSdkSandboxLocalSingleton = Mockito.mock(SdkSandboxLocalSingleton.class);
+        mServiceCallback = Mockito.mock(ISdkToServiceCallback.class);
+        Mockito.when(mSdkSandboxLocalSingleton.getSdkToServiceCallback())
+                .thenReturn(mServiceCallback);
+        mActivityRegistryInjector =
+                new FakeSdkSandboxActivityRegistryInjector(mSdkSandboxLocalSingleton);
+
+        mRegistry = SdkSandboxActivityRegistry.getInstance(mActivityRegistryInjector);
         mSdkSandboxActivityAuthority = SdkSandboxActivityAuthority.getInstance();
+        mHandler = Mockito.spy(activity -> {});
+        mSdkContext = Mockito.mock(SandboxedSdkContext.class);
+
+        mStaticMockSession =
+                ExtendedMockito.mockitoSession()
+                        .mockStatic(SdkSandboxLocalSingleton.class)
+                        .strictness(Strictness.LENIENT)
+                        .startMocking();
+        // Statically mock SdkSandboxLocalSingleton instance for all cases except for
+        // SdkSandboxActivityRegistry.
+        ExtendedMockito.doReturn(mSdkSandboxLocalSingleton)
+                .when(() -> SdkSandboxLocalSingleton.getExistingInstance());
+    }
+
+    /** Ensure to unregister registered handler. */
+    @After
+    public void tearDown() {
+        if (SdkLevel.isAtLeastU()) {
+            try {
+                mRegistry.unregister(mHandler);
+            } catch (IllegalArgumentException e) {
+                // safe to ignore, it is already unregistered
+            }
+
+            if (mStaticMockSession != null) {
+                mStaticMockSession.finishMocking();
+            }
+        }
     }
 
     @Test
@@ -79,6 +134,20 @@ public class SdkSandboxActivityAuthorityTest extends DeviceSupportedBaseTest {
                 .isTrue();
     }
 
+    /** Ensure the returned instance ActivityContextInfo has the expected fields. */
+    @Test
+    public void testGetActivityContextInfo() {
+        final IBinder token = mRegistry.register(mSdkContext, mHandler);
+        Intent intent = buildSandboxActivityIntent(token);
+
+        assertThat(mSdkSandboxActivityAuthority.getActivityContextInfo(intent))
+                .isInstanceOf(ActivityContextInfo.class);
+    }
+
+    /**
+     * Ensure that the handler should be registered before retrieving the ActivityContextInfo for
+     * it.
+     */
     @Test
     public void testGetSdkSandboxActivityAuthorityFailForNonRegisteredHandlers() {
         final Intent intent = buildSandboxActivityIntent(new Binder());
