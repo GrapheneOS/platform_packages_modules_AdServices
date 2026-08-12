@@ -22,6 +22,7 @@ import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
 import android.app.sdksandbox.SdkSandboxManager;
+import android.app.sdksandbox.sdkprovider.SdkSandboxActivityRegistry;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -94,9 +95,15 @@ public abstract class SdkSandboxActivityAuthority {
     @NonNull
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     public ActivityContextInfo getActivityContextInfo(@NonNull Intent intent) {
-        throw new IllegalArgumentException(
-                "There is no registered SdkSandboxActivityHandler for the passed intent, "
-                        + intent);
+        SdkSandboxActivityRegistry registry = SdkSandboxActivityRegistry.getInstance();
+        ActivityContextInfo contextInfo = registry.getContextInfo(intent);
+        if (contextInfo == null) {
+            throw new IllegalArgumentException(
+                    "There is no registered SdkSandboxActivityHandler "
+                            + "for the passed intent, "
+                            + intent);
+        }
+        return contextInfo;
     }
 
     private static String getCachedSdkSandboxPackageName(@NonNull Context context) {
