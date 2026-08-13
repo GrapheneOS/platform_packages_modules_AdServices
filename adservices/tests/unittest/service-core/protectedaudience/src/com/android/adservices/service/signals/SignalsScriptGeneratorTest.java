@@ -24,8 +24,11 @@ import com.android.adservices.common.AdServicesUnitTestCase;
 import com.android.adservices.common.WebViewSupportUtil;
 import com.android.adservices.service.common.NoOpRetryStrategyImpl;
 import com.android.adservices.service.js.IsolateSettings;
+import com.android.adservices.service.js.JSScriptArgument;
 import com.android.adservices.service.js.JSScriptEngine;
 import com.android.adservices.shared.testing.SupportedByConditionRule;
+
+import com.google.common.collect.ImmutableList;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -66,17 +69,10 @@ public class SignalsScriptGeneratorTest extends AdServicesUnitTestCase {
     }
 
     @Test
-    public void test_getDriverLogicWithArguments_noArgumentsAndOGImpl_isNotValidSyntax()
+    public void test_getDriverLogicWithArguments_noArguments_isNotValidSyntax()
             throws JSONException {
         getDriverLogicWithArguments_noArguments_isNotValidSyntax(
-                new ProtectedSignalsArgumentImpl());
-    }
-
-    @Test
-    public void test_getDriverLogicWithArguments_noArgumentsAndFastImpl_isNotValidSyntax()
-            throws JSONException {
-        getDriverLogicWithArguments_noArguments_isNotValidSyntax(
-                new ProtectedSignalsArgumentFastImpl());
+                (rawSignals, maxSize) -> ImmutableList.of());
     }
 
     private void getDriverLogicWithArguments_noArguments_isNotValidSyntax(
@@ -100,15 +96,16 @@ public class SignalsScriptGeneratorTest extends AdServicesUnitTestCase {
     }
 
     @Test
-    public void test_getDriverLogicWithArguments_happyPathAndOGImpl_isValidSyntax()
+    public void test_getDriverLogicWithArguments_happyPath_isValidSyntax()
             throws JSONException, ExecutionException, InterruptedException, TimeoutException {
-        getDriverLogicWithArguments_happyPath_isValidSyntax(new ProtectedSignalsArgumentImpl());
-    }
-
-    @Test
-    public void test_getDriverLogicWithArguments_happyPathAndFastImpl_isValidSyntax()
-            throws JSONException, ExecutionException, InterruptedException, TimeoutException {
-        getDriverLogicWithArguments_happyPath_isValidSyntax(new ProtectedSignalsArgumentFastImpl());
+        getDriverLogicWithArguments_happyPath_isValidSyntax(
+                (rawSignals, maxSize) ->
+                        ImmutableList.of(
+                                JSScriptArgument.jsonArrayArg(
+                                        SignalsDriverLogicGenerator.SIGNALS_ARG_NAME, "[]"),
+                                JSScriptArgument.numericArg(
+                                        SignalsDriverLogicGenerator.MAX_SIZE_BYTES_ARG_NAME,
+                                        maxSize)));
     }
 
     private void getDriverLogicWithArguments_happyPath_isValidSyntax(

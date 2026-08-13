@@ -36,26 +36,20 @@ public class UpdateSignalsOrchestrator {
 
     @NonNull private final Executor mBackgroundExecutor;
     @NonNull private final UpdatesDownloader mUpdatesDownloader;
-    @NonNull private final UpdateProcessingOrchestrator mUpdateProcessingOrchestrator;
     @NonNull private final AdTechUriValidator mAdTechUriValidator;
-    @NonNull private final Clock mClock;
 
     public UpdateSignalsOrchestrator(
             @NonNull Executor backgroundExecutor,
             @NonNull UpdatesDownloader updatesDownloader,
-            @NonNull UpdateProcessingOrchestrator updateProcessingOrchestrator,
             @NonNull AdTechUriValidator adTechUriValidator,
             @NonNull Clock clock) {
         Objects.requireNonNull(backgroundExecutor);
         Objects.requireNonNull(updatesDownloader);
-        Objects.requireNonNull(updateProcessingOrchestrator);
         Objects.requireNonNull(adTechUriValidator);
         Objects.requireNonNull(clock);
         mBackgroundExecutor = backgroundExecutor;
-        mUpdateProcessingOrchestrator = updateProcessingOrchestrator;
         mUpdatesDownloader = updatesDownloader;
         mAdTechUriValidator = adTechUriValidator;
-        mClock = clock;
     }
 
     /**
@@ -78,14 +72,6 @@ public class UpdateSignalsOrchestrator {
                 mUpdatesDownloader.getSignalUpdates(uri, packageName, devContext);
         return updatesFuture.transform(
                 updates -> {
-                    mUpdateProcessingOrchestrator.processUpdates(
-                            adtech,
-                            packageName,
-                            mClock.instant(),
-                            updates,
-                            devContext,
-                            jsonProcessingStatsBuilder,
-                            updateSignalsProcessReportedLogger);
                     return null;
                 },
                 mBackgroundExecutor);

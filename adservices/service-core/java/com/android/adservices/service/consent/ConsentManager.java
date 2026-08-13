@@ -96,7 +96,6 @@ import com.android.adservices.data.signals.EncodedPayloadDao;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.data.signals.ProtectedSignalsDatabase;
 import com.android.adservices.data.topics.Topic;
-import com.android.adservices.data.topics.TopicsTables;
 import com.android.adservices.errorlogging.AdServicesErrorLoggerImpl;
 import com.android.adservices.errorlogging.ErrorLogUtil;
 import com.android.adservices.service.DebugFlags;
@@ -116,7 +115,6 @@ import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.MeasurementWipeoutStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.service.ui.data.UxStatesDao;
 import com.android.adservices.service.ui.enrollment.collection.PrivacySandboxEnrollmentChannelCollection;
 import com.android.adservices.service.ui.util.EnrollmentData;
@@ -181,7 +179,6 @@ public final class ConsentManager {
 
     private final Flags mFlags;
     private final DebugFlags mDebugFlags;
-    private final Supplier<TopicsWorker> mTopicsWorkerSupplier;
     private final AtomicFileDatastore mDatastore;
     private final Supplier<AppConsentDao> mAppConsentDaoSupplier;
     private final Supplier<EnrollmentDao> mEnrollmentDaoSupplier;
@@ -201,7 +198,6 @@ public final class ConsentManager {
     private final ReadWriteLock mReadWriteLock = new ReentrantReadWriteLock();
 
     ConsentManager(
-            Supplier<TopicsWorker> topicsWorkerSupplier,
             Supplier<AppConsentDao> appConsentDaoSupplier,
             Supplier<EnrollmentDao> enrollmentDaoSupplier,
             Supplier<MeasurementImpl> measurementSupplier,
@@ -219,8 +215,6 @@ public final class ConsentManager {
             DebugFlags debugFlags,
             @ConsentSourceOfTruth int consentSourceOfTruth,
             boolean enableAppsearchConsentData) {
-        mTopicsWorkerSupplier =
-                Objects.requireNonNull(topicsWorkerSupplier, "topicsWorker cannot be null");
         mAppConsentDaoSupplier =
                 Objects.requireNonNull(appConsentDaoSupplier, "appConsentDao cannot be null");
         mMeasurementSupplier =
@@ -326,7 +320,6 @@ public final class ConsentManager {
                     sDataMigrationDurationMs = (int) (postDataMigrationTime - startedTime);
                     sConsentManager =
                             new ConsentManager(
-                                    TopicsWorker.getSingletonSupplier(),
                                     appConsentDaoSupplier,
                                     EnrollmentDao.getSingletonSupplier(),
                                     MeasurementImpl.getSingletonSupplier(),
@@ -636,7 +629,7 @@ public final class ConsentManager {
         if (FlagsFactory.getFlags().getEnableConsentManagerV2()) {
             return ConsentManagerV2.getInstance().getKnownTopicsWithConsent();
         }
-        return mTopicsWorkerSupplier.get().getKnownTopicsWithConsent();
+        return ImmutableList.of();
     }
 
     /**
@@ -649,7 +642,7 @@ public final class ConsentManager {
         if (FlagsFactory.getFlags().getEnableConsentManagerV2()) {
             return ConsentManagerV2.getInstance().getTopicsWithRevokedConsent();
         }
-        return mTopicsWorkerSupplier.get().getTopicsWithRevokedConsent();
+        return ImmutableList.of();
     }
 
     /**
@@ -663,7 +656,6 @@ public final class ConsentManager {
             ConsentManagerV2.getInstance().revokeConsentForTopic(topic);
             return;
         }
-        mTopicsWorkerSupplier.get().revokeConsentForTopic(topic);
     }
 
     /**
@@ -677,7 +669,6 @@ public final class ConsentManager {
             ConsentManagerV2.getInstance().restoreConsentForTopic(topic);
             return;
         }
-        mTopicsWorkerSupplier.get().restoreConsentForTopic(topic);
     }
 
     /** Wipes out all the data gathered by Topics API but blocked topics. */
@@ -686,9 +677,6 @@ public final class ConsentManager {
             ConsentManagerV2.getInstance().resetTopics();
             return;
         }
-        ArrayList<String> tablesToBlock = new ArrayList<>();
-        tablesToBlock.add(TopicsTables.BlockedTopicsContract.TABLE);
-        mTopicsWorkerSupplier.get().clearAllTopicsData(tablesToBlock);
     }
 
     /** Wipes out all the data gathered by Topics API. */
@@ -697,7 +685,6 @@ public final class ConsentManager {
             ConsentManagerV2.getInstance().resetTopicsAndBlockedTopics();
             return;
         }
-        mTopicsWorkerSupplier.get().clearAllTopicsData(new ArrayList<>());
     }
 
     /**

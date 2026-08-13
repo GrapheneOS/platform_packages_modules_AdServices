@@ -47,7 +47,6 @@ import com.android.adservices.service.consent.AdServicesApiConsent;
 import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.consent.ConsentManager;
 import com.android.adservices.service.proto.config_delivery.MddConfigs;
-import com.android.adservices.service.topics.classifier.CommonClassifierHelper;
 import com.android.adservices.service.ui.data.UxStatesManager;
 import com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection;
 import com.android.adservices.shared.testing.network.NetworkConnectionHelper;
@@ -107,7 +106,6 @@ import java.util.stream.Collectors;
 @SpyStatic(EnrollmentDao.class)
 @SpyStatic(EncryptionKeyDao.class)
 @SpyStatic(ConsentManager.class)
-@SpyStatic(CommonClassifierHelper.class)
 public final class MobileDataDownloadTest extends AdServicesExtendedMockitoTestCase {
     private static final int MAX_HANDLE_TASK_WAIT_TIME_SECS = 300;
 
@@ -314,9 +312,6 @@ public final class MobileDataDownloadTest extends AdServicesExtendedMockitoTestC
     @Test
     public void testTopicsManifestFileGroupPopulator()
             throws ExecutionException, InterruptedException, TimeoutException {
-        // Set the bundled build_id to 1 so the server side build_id will be bigger. This will
-        // trigger MDD download.
-        doReturn(1L).when(() -> CommonClassifierHelper.getBundledModelBuildId(any(), any()));
 
         createMddForTopics(MDD_TOPICS_CLASSIFIER_MANIFEST_FILE_URL);
 
@@ -545,7 +540,6 @@ public final class MobileDataDownloadTest extends AdServicesExtendedMockitoTestC
     @Test
     public void testMddTopicsOnConsentGiven_gaUxEnabled()
             throws ExecutionException, InterruptedException, TimeoutException {
-        doReturn(1L).when(() -> CommonClassifierHelper.getBundledModelBuildId(any(), any()));
 
         doReturn(true).when(mMockFlags).getGaUxFeatureEnabled();
         when(mConsentManager.getConsent(AdServicesApiType.TOPICS))

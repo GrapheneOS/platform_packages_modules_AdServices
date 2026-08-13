@@ -18,7 +18,6 @@ package com.android.adservices.ui.settings.activitydelegates;
 import static com.android.adservices.ui.settings.expressivefragments.BlockedTopicsActivityFragment.BLOCKED_TOPICS_LIST;
 import static com.android.adservices.ui.settings.expressivefragments.BlockedTopicsActivityFragment.BLOCKED_TOPICS_NO_BLOCKED_TOPICS_MESSAGE;
 
-import android.content.Context;
 import android.os.Build;
 import android.util.Log;
 import android.util.Pair;
@@ -32,7 +31,6 @@ import com.android.adservices.api.R;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.TopicsMapper;
 import com.android.adservices.ui.settings.DialogFragmentManager;
 import com.android.adservices.ui.settings.DialogManager;
 import com.android.adservices.ui.settings.activities.BlockedTopicsActivity;
@@ -82,15 +80,6 @@ public class BlockedTopicsActivityFragmentActionDelegate extends BaseActionDeleg
         setUpTopicsListObserve();
     }
 
-    private int getTopicsTitleResId(Topic topic, Context context) {
-        int resourceId = TopicsMapper.getResourceIdByTopic(topic, context);
-        if (resourceId == 0) {
-            throw new IllegalArgumentException(
-                    String.format("Android resource id for topic %s doesn't exist.", topic));
-        }
-        return resourceId;
-    }
-
     private void setUpTopicsListObserve() {
         Preference noBlockedTopicsGaMessage =
                 (Preference)
@@ -124,10 +113,6 @@ public class BlockedTopicsActivityFragmentActionDelegate extends BaseActionDeleg
                                 .getString(R.string.settingsUI_unblock_topic_title));
         twoTargetPreference.setOnClickListener(
                 (v) -> mBlockedTopicsViewModel.restoreTopicConsentButtonClickHandler(topic));
-        twoTargetPreference.setTitle(
-                mActivity
-                        .getResources()
-                        .getString(getTopicsTitleResId(topic, mActivity.getApplicationContext())));
         return twoTargetPreference;
     }
 

@@ -147,7 +147,6 @@ import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.ConsentMigrationStats;
 import com.android.adservices.service.stats.StatsdAdServicesLogger;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.service.ui.data.UxStatesDao;
 import com.android.adservices.service.ui.enrollment.collection.PrivacySandboxEnrollmentChannelCollection;
 import com.android.adservices.service.ui.ux.collection.PrivacySandboxUxCollection;
@@ -225,7 +224,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
 
     @Mock private AdServicesLoggerImpl mAdServicesLoggerImplMock;
 
-    @Mock private TopicsWorker mTopicsWorkerMock;
     @Mock private MeasurementImpl mMeasurementImplMock;
     @Mock private CustomAudienceDao mCustomAudienceDaoMock;
     @Mock private AppInstallDao mAppInstallDaoMock;
@@ -760,7 +758,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptOutSelected());
 
         SystemClock.sleep(1000);
-        verify(mTopicsWorkerMock).clearAllTopicsData(any());
         // TODO(b/240988406): change to test for correct method call
         verify(mAppConsentDaoSpy).clearAllConsentData();
         verify(mEnrollmentDaoSpy).deleteAll();
@@ -781,7 +778,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptOutSelected());
 
         SystemClock.sleep(1000);
-        verify(mTopicsWorkerMock).clearAllTopicsData(any());
         // TODO(b/240988406): change to test for correct method call
         verify(mAppConsentDaoSpy).clearAllConsentData();
         verify(mEnrollmentDaoSpy).deleteAll();
@@ -801,7 +797,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptOutSelected());
 
         SystemClock.sleep(1000);
-        verify(mTopicsWorkerMock).clearAllTopicsData(any());
         // TODO(b/240988406): change to test for correct method call
         verify(mAppConsentDaoSpy).clearAllConsentData();
         verify(mEnrollmentDaoSpy).deleteAll();
@@ -820,7 +815,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptInSelected());
 
         SystemClock.sleep(1000);
-        verify(mTopicsWorkerMock).clearAllTopicsData(any());
         // TODO(b/240988406): change to test for correct method call
         verify(mAppConsentDaoSpy).clearAllConsentData();
         verify(mMeasurementImplMock).deleteAllMeasurementData(any());
@@ -840,7 +834,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptInSelected());
 
         SystemClock.sleep(1000);
-        verify(mTopicsWorkerMock).clearAllTopicsData(any());
         // TODO(b/240988406): change to test for correct method call
         verify(mAppConsentDaoSpy).clearAllConsentData();
         verify(mMeasurementImplMock).deleteAllMeasurementData(any());
@@ -860,7 +853,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
         verify(() -> UiStatsLogger.logOptInSelected());
 
         SystemClock.sleep(1000);
-        verify(mTopicsWorkerMock).clearAllTopicsData(any());
         // TODO(b/240988406): change to test for correct method call
         verify(mAppConsentDaoSpy).clearAllConsentData();
         verify(mMeasurementImplMock).deleteAllMeasurementData(any());
@@ -1815,15 +1807,13 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetKnownTopicsWithConsent() {
         long taxonomyVersion = 1L;
         long modelVersion = 1L;
         Topic topic1 = Topic.create(1, taxonomyVersion, modelVersion);
         Topic topic2 = Topic.create(2, taxonomyVersion, modelVersion);
         ImmutableList<Topic> expectedKnownTopicsWithConsent = ImmutableList.of(topic1, topic2);
-        doReturn(expectedKnownTopicsWithConsent)
-                .when(mTopicsWorkerMock)
-                .getKnownTopicsWithConsent();
 
         ImmutableList<Topic> knownTopicsWithConsent = mConsentManager.getKnownTopicsWithConsent();
 
@@ -1832,15 +1822,13 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     }
 
     @Test
+    @Ignore("b/463382540 - Auto-ignored due to removed dependencies")
     public void testGetTopicsWithRevokedConsent() {
         long taxonomyVersion = 1L;
         long modelVersion = 1L;
         Topic topic1 = Topic.create(1, taxonomyVersion, modelVersion);
         Topic topic2 = Topic.create(2, taxonomyVersion, modelVersion);
         ImmutableList<Topic> expectedTopicsWithRevokedConsent = ImmutableList.of(topic1, topic2);
-        doReturn(expectedTopicsWithRevokedConsent)
-                .when(mTopicsWorkerMock)
-                .getTopicsWithRevokedConsent();
 
         ImmutableList<Topic> topicsWithRevokedConsent =
                 mConsentManager.getTopicsWithRevokedConsent();
@@ -3250,7 +3238,6 @@ public final class ConsentManagerV2Test extends AdServicesExtendedMockitoTestCas
     // Note this method needs to be invoked after other private variables are initialized.
     private ConsentManagerV2 getConsentManagerByConsentSourceOfTruth(int consentSourceOfTruth) {
         return new ConsentManagerV2(
-                mTopicsWorkerMock,
                 mAppConsentDaoSpy,
                 mEnrollmentDaoSpy,
                 mMeasurementImplMock,

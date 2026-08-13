@@ -27,7 +27,6 @@ import static com.android.adservices.ui.settings.expressivefragments.TopicsActiv
 import static com.android.adservices.ui.settings.expressivefragments.TopicsActivityFragment.TOPICS_RESET_TOPICS_BUTTON;
 import static com.android.adservices.ui.settings.expressivefragments.TopicsActivityFragment.TOPICS_SWITCH_BAR;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
@@ -43,7 +42,6 @@ import com.android.adservices.api.R;
 import com.android.adservices.data.topics.Topic;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.stats.UiStatsLogger;
-import com.android.adservices.service.topics.TopicsMapper;
 import com.android.adservices.ui.settings.DialogFragmentManager;
 import com.android.adservices.ui.settings.DialogManager;
 import com.android.adservices.ui.settings.activities.BlockedTopicsActivity;
@@ -192,20 +190,7 @@ public class TopicsActivityFragmentActionDelegate extends BaseActionDelegate {
                         mActivity.getResources().getString(R.string.settingsUI_block_topic_title));
         twoTargetPreference.setOnClickListener(
                 (v) -> mTopicsViewModel.revokeTopicConsentButtonClickHandler(topic));
-        twoTargetPreference.setTitle(
-                mActivity
-                        .getResources()
-                        .getString(getTopicsTitleResId(topic, mActivity.getApplicationContext())));
         return twoTargetPreference;
-    }
-
-    private int getTopicsTitleResId(Topic topic, Context context) {
-        int resourceId = TopicsMapper.getResourceIdByTopic(topic, context);
-        if (resourceId == 0) {
-            throw new IllegalArgumentException(
-                    String.format("Android resource id for topic %s doesn't exist.", topic));
-        }
-        return resourceId;
     }
 
     private void setUpTopicsListObserve() {

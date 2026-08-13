@@ -19,8 +19,6 @@ package com.android.adservices.service.signals;
 import static com.android.adservices.common.logging.annotations.ExpectErrorLogUtilWithExceptionCall.Any;
 import static com.android.adservices.service.Flags.FLEDGE_FORCED_ENCODING_AFTER_SIGNALS_UPDATE_COOLDOWN_SECONDS;
 import static com.android.adservices.service.stats.AdServicesStatsLog.AD_SERVICES_ERROR_REPORTED__PPAPI_NAME__PAS;
-import static com.android.adservices.service.stats.AdsRelevanceStatusUtils.PAS_ENCODING_SOURCE_TYPE_SERVICE_IMPL;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verifyNoMoreInteractions;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.when;
 
@@ -35,9 +33,6 @@ import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.ProtectedSignalsDao;
 import com.android.adservices.shared.testing.annotations.RequiresSdkLevelAtLeastT;
 import com.android.adservices.shared.util.Clock;
-
-import com.google.common.util.concurrent.ListeningExecutorService;
-import com.google.common.util.concurrent.MoreExecutors;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -56,12 +51,9 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
     private static final long FIXED_TIME = 100L;
     private static final AdTechIdentifier BUYER = CommonFixture.VALID_BUYER_1;
     private static final String ENCODER_LOGIC = "function buyer_EncodeJs() {\" correct result \"}";
-    private final ListeningExecutorService mDirectExecutor =
-            MoreExecutors.newDirectExecutorService();
     @Mock EncoderLogicHandler mEncoderLogicHandlerMock;
     @Mock EncodedPayloadDao mEncodedPayloadDaoMock;
     @Mock ProtectedSignalsDao mProtectedSignalsDaoMock;
-    @Mock PeriodicEncodingJobWorker mEncodingJobWorkerMock;
     @Mock private Clock mClockMock;
     private ForcedEncoder mSyncForcedEncoder;
 
@@ -75,8 +67,6 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
                         mEncoderLogicHandlerMock,
                         mEncodedPayloadDaoMock,
                         mProtectedSignalsDaoMock,
-                        mEncodingJobWorkerMock,
-                        mDirectExecutor,
                         mClockMock);
     }
 
@@ -94,8 +84,7 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
         when(mEncoderLogicHandlerMock.getEncoder(BUYER)).thenReturn(null);
 
         mSyncForcedEncoder.forceEncodingAndUpdateEncoderForBuyer(BUYER);
-        verifyNoMoreInteractions(
-                mEncodedPayloadDaoMock, mProtectedSignalsDaoMock, mEncodingJobWorkerMock);
+        verifyNoMoreInteractions(mEncodedPayloadDaoMock, mProtectedSignalsDaoMock);
     }
 
     @Test
@@ -108,8 +97,6 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
         mSyncForcedEncoder.forceEncodingAndUpdateEncoderForBuyer(BUYER);
 
         verifyNoMoreInteractions(mProtectedSignalsDaoMock);
-        verify(mEncodingJobWorkerMock)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE_SERVICE_IMPL);
     }
 
     @Test
@@ -123,7 +110,7 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
         // Don't need to wait for the thread completion since `mForcedEncoder`
         // is using a `directExecutor`
         mSyncForcedEncoder.forceEncodingAndUpdateEncoderForBuyer(BUYER);
-        verifyNoMoreInteractions(mProtectedSignalsDaoMock, mEncodingJobWorkerMock);
+        verifyNoMoreInteractions(mProtectedSignalsDaoMock);
     }
 
     @Test
@@ -133,8 +120,6 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
         when(mProtectedSignalsDaoMock.hasSignalsFromBuyer(BUYER)).thenReturn(true);
 
         mSyncForcedEncoder.forceEncodingAndUpdateEncoderForBuyer(BUYER);
-        verify(mEncodingJobWorkerMock)
-                .encodeProtectedSignals(PAS_ENCODING_SOURCE_TYPE_SERVICE_IMPL);
     }
 
     @Test
@@ -144,6 +129,5 @@ public class ForcedEncoderImplTest extends AdServicesExtendedMockitoTestCase {
         when(mProtectedSignalsDaoMock.hasSignalsFromBuyer(BUYER)).thenReturn(false);
 
         mSyncForcedEncoder.forceEncodingAndUpdateEncoderForBuyer(BUYER);
-        verifyNoMoreInteractions(mEncodingJobWorkerMock);
     }
 }

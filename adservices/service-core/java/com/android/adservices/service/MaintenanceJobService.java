@@ -38,7 +38,6 @@ import com.android.adservices.data.configdelivery.ArgonConfigurationManager;
 import com.android.adservices.service.common.FledgeMaintenanceTasksWorker;
 import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.signals.SignalsMaintenanceTasksWorker;
-import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.spe.AdServicesJobServiceLogger;
 import com.android.internal.annotations.VisibleForTesting;
 
@@ -109,8 +108,7 @@ public final class MaintenanceJobService extends JobService {
         } else {
             appReconciliationFuture =
                     submitRunnableAndHandleExceptions(
-                            "Failed to reconcile application update.",
-                            () -> TopicsWorker.getInstance().reconcileApplicationUpdate(this));
+                            "Failed to reconcile application update.", () -> {});
         }
 
         ListenableFuture<Boolean> fledgeMaintenanceTasksFuture;

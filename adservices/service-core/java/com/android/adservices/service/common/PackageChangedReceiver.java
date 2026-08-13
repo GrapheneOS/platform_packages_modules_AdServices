@@ -46,7 +46,6 @@ import com.android.adservices.service.measurement.MeasurementImpl;
 import com.android.adservices.service.measurement.WipeoutStatus;
 import com.android.adservices.service.stats.AdServicesLoggerImpl;
 import com.android.adservices.service.stats.MeasurementWipeoutStats;
-import com.android.adservices.service.topics.TopicsWorker;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.modules.utils.build.SdkLevel;
 
@@ -271,15 +270,11 @@ public class PackageChangedReceiver extends BroadcastReceiver {
 
         LogUtil.d(
                 "Handling App Uninstallation in Topics API for package: " + packageUri.toString());
-        sBackgroundExecutor.execute(
-                () -> TopicsWorker.getInstance().handleAppUninstallation(packageUri));
     }
 
     @VisibleForTesting
     void topicsOnPackageAdded(@NonNull Uri packageUri) {
         LogUtil.d("Package Added for topics API: " + packageUri.toString());
-        sBackgroundExecutor.execute(
-                () -> TopicsWorker.getInstance().handleAppInstallation(packageUri));
     }
 
     /** Deletes FLEDGE custom audience data belonging to the given application. */

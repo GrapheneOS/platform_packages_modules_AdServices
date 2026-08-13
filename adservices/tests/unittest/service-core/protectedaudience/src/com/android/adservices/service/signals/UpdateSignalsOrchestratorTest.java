@@ -21,19 +21,16 @@ import static android.adservices.common.CommonFixture.TEST_PACKAGE_NAME_1;
 import static com.android.adservices.service.signals.SignalsFixture.DEV_CONTEXT;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import android.adservices.common.AdTechIdentifier;
 import android.adservices.common.CommonFixture;
 import android.net.Uri;
 
 import com.android.adservices.common.AdServicesMockitoTestCase;
 import com.android.adservices.concurrency.AdServicesExecutors;
 import com.android.adservices.service.common.AdTechUriValidator;
-import com.android.adservices.service.devapi.DevContext;
 import com.android.adservices.service.stats.pas.UpdateSignalsApiCalledStats;
 import com.android.adservices.service.stats.pas.UpdateSignalsProcessReportedLogger;
 import com.android.adservices.shared.testing.annotations.RequiresSdkLevelAtLeastT;
@@ -46,7 +43,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
 
-import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 @RequiresSdkLevelAtLeastT(reason = "PAS is only supported on T+")
@@ -56,7 +52,6 @@ public class UpdateSignalsOrchestratorTest extends AdServicesMockitoTestCase {
     private static final Uri URI = Uri.parse("https://example.com");
     private static final String JSON = "{\"a\":\"b\"}";
     @Mock private UpdatesDownloader mUpdatesDownloader;
-    @Mock private UpdateProcessingOrchestrator mUpdateProcessingOrchestrator;
     @Mock private AdTechUriValidator mAdTechUriValidator;
     @Mock private UpdateSignalsProcessReportedLogger mUpdateSignalsProcessReportedLoggerMock;
 
@@ -68,7 +63,6 @@ public class UpdateSignalsOrchestratorTest extends AdServicesMockitoTestCase {
                 new UpdateSignalsOrchestrator(
                         AdServicesExecutors.getBackgroundExecutor(),
                         mUpdatesDownloader,
-                        mUpdateProcessingOrchestrator,
                         mAdTechUriValidator,
                         CommonFixture.FIXED_CLOCK_TRUNCATED_TO_MILLI);
     }
@@ -97,15 +91,6 @@ public class UpdateSignalsOrchestratorTest extends AdServicesMockitoTestCase {
 
         verify(mUpdatesDownloader)
                 .getSignalUpdates(eq(URI), eq(TEST_PACKAGE_NAME_1), eq(DEV_CONTEXT));
-        verify(mUpdateProcessingOrchestrator)
-                .processUpdates(
-                        any(AdTechIdentifier.class),
-                        anyString(),
-                        any(Instant.class),
-                        any(SignalUpdates.class),
-                        any(DevContext.class),
-                        any(UpdateSignalsApiCalledStats.Builder.class),
-                        any(UpdateSignalsProcessReportedLogger.class));
         verify(mAdTechUriValidator).addValidation(eq(URI), any());
     }
 }

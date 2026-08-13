@@ -21,11 +21,9 @@ import static com.android.dx.mockito.inline.extended.ExtendedMockito.any;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doThrow;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.never;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.staticMockMarker;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.timeout;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.times;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.verifyNoMoreInteractions;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -45,7 +43,6 @@ import com.android.adservices.data.configdelivery.ArgonConfigurationManager;
 import com.android.adservices.service.common.FledgeMaintenanceTasksWorker;
 import com.android.adservices.service.common.compat.ServiceCompatUtils;
 import com.android.adservices.service.signals.SignalsMaintenanceTasksWorker;
-import com.android.adservices.service.topics.TopicsWorker;
 import com.android.adservices.shared.testing.JobServiceLoggingCallback;
 import com.android.adservices.shared.testing.concurrency.JobServiceCallback;
 import com.android.adservices.spe.AdServicesJobServiceLogger;
@@ -63,7 +60,6 @@ import org.mockito.Spy;
 /** Unit tests for {@link com.android.adservices.service.MaintenanceJobService} */
 @SuppressWarnings("ConstantConditions")
 @SpyStatic(MaintenanceJobService.class)
-@SpyStatic(TopicsWorker.class)
 @SpyStatic(FlagsFactory.class)
 @SpyStatic(AdServicesJobServiceLogger.class)
 @MockStatic(ServiceCompatUtils.class)
@@ -144,8 +140,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         callback.assertJobFinished();
 
-        // Verify that topics job is not done
-        verify(TopicsWorker::getInstance, never());
 
         // Verifying that FLEDGE job was done
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
@@ -184,7 +178,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         callback.assertJobFinished();
 
-        verify(TopicsWorker::getInstance);
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock, never())
                 .clearInvalidFrequencyCapHistogramData(any(PackageManager.class));
@@ -226,7 +219,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         callback.assertJobFinished();
 
-        verify(TopicsWorker::getInstance);
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock)
                 .clearInvalidFrequencyCapHistogramData(any(PackageManager.class));
@@ -324,7 +316,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         callback.assertJobFinished();
 
-        verify(TopicsWorker::getInstance, timeout(BACKGROUND_THREAD_TIMEOUT_MS));
 
         verify(mFledgeMaintenanceTasksWorkerMock, timeout(BACKGROUND_THREAD_TIMEOUT_MS))
                 .clearExpiredAdSelectionData();
@@ -380,9 +371,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(mSpyMaintenanceJobService).jobFinished(mMockJobParameters, false);
-        verifyNoMoreInteractions(staticMockMarker(TopicsWorker.class));
-
-        verify(TopicsWorker::getInstance, never());
 
         // Ensure Fledge job not was done
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
@@ -529,7 +517,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(mSpyMaintenanceJobService).jobFinished(mMockJobParameters, false);
-        verifyNoMoreInteractions(staticMockMarker(TopicsWorker.class));
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock, never())
                 .clearInvalidFrequencyCapHistogramData(any(PackageManager.class));
@@ -579,7 +566,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
 
         callback.assertJobFinished();
 
-        verify(TopicsWorker::getInstance);
 
         // Ensure Fledge job was done
         verify(mFledgeMaintenanceTasksWorkerMock).clearExpiredAdSelectionData();
@@ -641,7 +627,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         callback.assertJobFinished();
 
         verify(mSpyMaintenanceJobService).jobFinished(mMockJobParameters, false);
-        verifyNoMoreInteractions(staticMockMarker(TopicsWorker.class));
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
         verify(mFledgeMaintenanceTasksWorkerMock, never())
                 .clearInvalidFrequencyCapHistogramData(any(PackageManager.class));
@@ -675,7 +660,6 @@ public final class MaintenanceJobServiceTest extends AdServicesJobServiceTestCas
         assertThat(jobWillBeRescheduled).isTrue();
         callback.assertJobFinished();
         // Verify that other jobs are not done
-        verify(TopicsWorker::getInstance, never());
         verify(mFledgeMaintenanceTasksWorkerMock, never()).clearExpiredAdSelectionData();
         verify(mSignalsMaintenanceTasksWorkerMock, never()).clearInvalidProtectedSignalsData();
         // Verify Argon cleanup is done.
