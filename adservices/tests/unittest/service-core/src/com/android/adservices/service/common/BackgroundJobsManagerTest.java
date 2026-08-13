@@ -58,7 +58,6 @@ import com.android.adservices.common.AdServicesExtendedMockitoTestCase;
 import com.android.adservices.download.MddJob;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.MaintenanceJobService;
-import com.android.adservices.service.adselection.debug.DebugReportSenderJobService;
 import com.android.adservices.service.encryptionkey.EncryptionKeyJobService;
 import com.android.adservices.service.measurement.DeleteExpiredJobService;
 import com.android.adservices.service.measurement.DeleteUninstalledJobService;
@@ -101,7 +100,6 @@ import org.mockito.Mock;
 @SpyStatic(DebugReportingFallbackJobService.class)
 @SpyStatic(VerboseDebugReportingFallbackJobService.class)
 @SpyStatic(CobaltJobService.class)
-@SpyStatic(DebugReportSenderJobService.class)
 @SpyStatic(AdPackageDenyPreProcessJobService.class)
 @SpyStatic(CountUniqueReportingJob.class)
 public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTestCase {
@@ -139,7 +137,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
                                 VerboseDebugReportingFallbackJobService.scheduleIfNeeded(
                                         any(), anyBoolean()));
         doReturn(true).when(() -> CobaltJobService.scheduleIfNeeded(any(), anyBoolean()));
-        doNothing().when(() -> DebugReportSenderJobService.scheduleIfNeeded(any(), anyBoolean()));
         doReturn(true).when(() -> AdPackageDenyPreProcessJobService.scheduleIfNeeded());
         doNothing().when(CountUniqueReportingJob::schedule);
     }
@@ -173,7 +170,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         // Cobalt Job is scheduled in scheduleTopicsBackgroundJobs, and
         // scheduleMeasurementBackgroundJobs.
         assertCobaltJobScheduled(2);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(2);
     }
 
@@ -206,7 +202,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         // Encryption key job is scheduled in scheduleTopicsBackgroundJobs.
         assertEncryptionKeyJobsScheduled(1);
         assertCobaltJobScheduled(1);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(1);
     }
 
@@ -236,7 +231,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertEncryptionKeyJobsScheduled(1);
         // Cobalt Job is scheduled in scheduleMeasurementBackgroundJobs.
         assertCobaltJobScheduled(1);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(1);
     }
 
@@ -265,7 +259,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         // Cobalt Job is scheduled in scheduleTopicsBackgroundJobs, and
         // scheduleMeasurementBackgroundJobs.
         assertCobaltJobScheduled(2);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(2);
     }
 
@@ -297,7 +290,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         // Cobalt Job is scheduled in scheduleTopicsBackgroundJobs, and
         // scheduleMeasurementBackgroundJobs.
         assertCobaltJobScheduled(2);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(2);
     }
 
@@ -328,7 +320,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         // Cobalt Job is scheduled in scheduleTopicsBackgroundJobs, and
         // scheduleMeasurementBackgroundJobs.
         assertCobaltJobScheduled(2);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(2);
     }
 
@@ -355,7 +346,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertEncryptionKeyJobsScheduled(1);
         // Cobalt Job is scheduled in scheduleMeasurementBackgroundJobs.
         assertCobaltJobScheduled(1);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
         assertPackageDenyJobScheduled(1);
     }
 
@@ -394,7 +384,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMddJobsScheduled(0);
         assertEncryptionKeyJobsScheduled(0);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -408,7 +397,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMddJobsScheduled(1);
         assertEncryptionKeyJobsScheduled(1);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -423,7 +411,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMddJobsScheduled(0);
         assertEncryptionKeyJobsScheduled(0);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -438,7 +425,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMddJobsScheduled(1);
         assertEncryptionKeyJobsScheduled(1);
         assertCobaltJobScheduled(1);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -451,7 +437,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -466,7 +451,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMaintenanceJobScheduled(1);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -481,7 +465,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMaintenanceJobScheduled(1);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(1);
     }
 
     @Test
@@ -494,7 +477,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(1);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -507,7 +489,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         assertMaintenanceJobScheduled(0);
         assertMddJobsScheduled(0);
         assertCobaltJobScheduled(0);
-        assertAdSelectionDebugReportSenderJobScheduled(0);
     }
 
     @Test
@@ -605,12 +586,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
     private void assertMaintenanceJobScheduled(int numberOfTimes) {
         verify(
                 () -> MaintenanceJobService.scheduleIfNeeded(any(), eq(false)),
-                times(numberOfTimes));
-    }
-
-    private void assertAdSelectionDebugReportSenderJobScheduled(int numberOfTimes) {
-        verify(
-                () -> DebugReportSenderJobService.scheduleIfNeeded(any(), eq(false)),
                 times(numberOfTimes));
     }
 
