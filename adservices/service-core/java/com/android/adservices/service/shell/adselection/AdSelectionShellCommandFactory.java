@@ -29,7 +29,7 @@ import com.android.adservices.data.adselection.ConsentedDebugConfigurationDao;
 import com.android.adservices.service.DebugFlags;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.AuctionServerDataCompressorFactory;
+import com.android.adservices.service.adselection.AuctionServerDataCompressorGzip;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
 import com.android.adservices.service.devapi.DevSessionDataStore;
@@ -91,8 +91,7 @@ public class AdSelectionShellCommandFactory implements ShellCommandFactory {
     public static AdSelectionShellCommandFactory newInstance(
             DebugFlags debugFlags, Flags flags, Context context) {
         AuctionServerDataCompressor auctionServerDataCompressor =
-                AuctionServerDataCompressorFactory.getDataCompressor(
-                        flags.getFledgeAuctionServerCompressionAlgorithmVersion());
+                new AuctionServerDataCompressorGzip();
         AdSelectionDatabase adSelectionDatabase = AdSelectionDatabase.getInstance();
         ConsentedDebugConfigurationDao consentedDebugConfigurationDao =
                 adSelectionDatabase.consentedDebugConfigurationDao();
