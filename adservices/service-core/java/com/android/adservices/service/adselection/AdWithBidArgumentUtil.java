@@ -21,13 +21,12 @@ import static com.android.adservices.service.js.JSScriptArgument.recordArg;
 
 import android.adservices.adselection.AdWithBid;
 import android.adservices.common.AdData;
+import android.net.Uri;
 
 import com.android.adservices.service.js.JSScriptArgument;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.util.Objects;
 
 /**
  * A wrapper class for {@link android.adservices.adselection.AdWithBid} to support the conversion to
@@ -37,12 +36,7 @@ public final class AdWithBidArgumentUtil {
     static final String AD_FIELD_NAME = "ad";
     static final String BID_FIELD_NAME = "bid";
 
-    private final AdDataArgumentUtil mAdDataArgumentUtil;
-
-    public AdWithBidArgumentUtil(AdDataArgumentUtil adDataArgumentUtil) {
-        Objects.requireNonNull(adDataArgumentUtil);
-        mAdDataArgumentUtil = adDataArgumentUtil;
-    }
+    public AdWithBidArgumentUtil() {}
 
     /**
      * @return an instance of {@link AdWithBid} reading the advert and bid value from JSON.
@@ -50,9 +44,9 @@ public final class AdWithBidArgumentUtil {
      */
     public AdWithBid parseJsonResponse(JSONObject jsonObject) throws IllegalArgumentException {
         try {
-            AdData adData =
-                    mAdDataArgumentUtil.parseJsonResponse(jsonObject.getJSONObject(AD_FIELD_NAME));
-            return new AdWithBid(adData, jsonObject.getDouble(BID_FIELD_NAME));
+            return new AdWithBid(
+                    new AdData.Builder().setRenderUri(Uri.EMPTY).setMetadata("").build(),
+                    jsonObject.getDouble(BID_FIELD_NAME));
         } catch (JSONException e) {
             throw new IllegalArgumentException("Invalid value for advert data", e);
         }
@@ -67,7 +61,6 @@ public final class AdWithBidArgumentUtil {
             throws JSONException {
         return recordArg(
                 name,
-                mAdDataArgumentUtil.asScriptArgument(AD_FIELD_NAME, adWithBid.getAdData()),
                 numericArg(BID_FIELD_NAME, adWithBid.getBid()));
     }
 }
