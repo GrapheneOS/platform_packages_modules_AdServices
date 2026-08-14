@@ -49,7 +49,6 @@ import com.android.adservices.data.enrollment.EnrollmentDao;
 import com.android.adservices.data.signals.EncoderLogicHandler;
 import com.android.adservices.data.signals.EncoderLogicMetadataDao;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.AuctionServerDataCompressorGzip;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGeneratorFactory;
 import com.android.adservices.service.customaudience.BackgroundFetchRunner;
@@ -131,7 +130,17 @@ public final class ShellCommandServiceImplTest extends AdServicesMockitoTestCase
                         mFakeFlags,
                         CustomAudienceLoggerFactory.getNoOpInstance());
         AuctionServerDataCompressor auctionServerDataCompressor =
-                new AuctionServerDataCompressorGzip();
+                new AuctionServerDataCompressor() {
+                    @Override
+                    public CompressedData compress(UncompressedData data) {
+                        return CompressedData.create(new byte[0]);
+                    }
+
+                    @Override
+                    public UncompressedData decompress(CompressedData compressedData) {
+                        return UncompressedData.create(new byte[0]);
+                    }
+                };
 
         ConsentedDebugConfigurationGenerator consentedDebugConfigurationGenerator =
                 new ConsentedDebugConfigurationGeneratorFactory(
