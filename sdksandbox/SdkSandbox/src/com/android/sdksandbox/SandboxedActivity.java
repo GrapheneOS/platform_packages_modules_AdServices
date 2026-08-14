@@ -16,97 +16,20 @@
 
 package com.android.sdksandbox;
 
-import static android.app.sdksandbox.SdkSandboxManager.EXTRA_SANDBOXED_ACTIVITY_HANDLER;
-
 import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.app.Activity;
-import android.app.sdksandbox.SandboxedSdkContext;
-import android.app.sdksandbox.SdkSandboxManager;
-import android.app.sdksandbox.sdkprovider.SdkSandboxActivityRegistry;
-import android.content.Context;
-import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.Window;
-
-import androidx.annotation.RequiresApi;
-
-import com.android.internal.annotations.VisibleForTesting;
 
 /**
  * Activity to start for SDKs running in the SDK Runtime.
- *
- * <p>It should be created when an {@link android.content.Intent} with action name ({@link
- * SdkSandboxManager#ACTION_START_SANDBOXED_ACTIVITY}) is started.
  */
 @Hide
 public class SandboxedActivity extends Activity {
-    private static final String TAG = "SandboxedActivity";
-    private final Injector mInjector;
 
-    public SandboxedActivity() {
-        this(new Injector());
-    }
-
-    @VisibleForTesting
-    SandboxedActivity(Injector injector) {
-        super();
-        mInjector = injector;
-    }
-
-    /**
-     * Wraps the base context in an internal {@link android.content.ContextWrapper} instance before
-     * attaching it.
-     */
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    @Override
-    protected void attachBaseContext(Context newBase) {
-        SdkSandboxActivityRegistry registry = mInjector.getSdkSandboxActivityRegistry();
-        final SandboxedSdkContext sdkContext = registry.getSdkContext(this.getIntent());
-        if (sdkContext == null) {
-            Log.w(TAG, "Failed to get SDK Context for the passed intent");
-            super.attachBaseContext(newBase);
-            return;
-        }
-        super.attachBaseContext(sdkContext.createContextWithNewBase(newBase));
-    }
-
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     @Override
     public void onCreate(@NonNull Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-        notifySdkOnActivityCreation();
-    }
-
-    /**
-     * Notify the SDK by calling {@link
-     * android.app.sdksandbox.sdkprovider.SdkSandboxActivityHandler#onActivityCreated(Activity)}.
-     */
-    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    public void notifySdkOnActivityCreation() {
-        // TODO(b/326974007): log SandboxActivity creation latency here instead of
-        // SdkSandboxActivityRegistry.
-        SdkSandboxActivityRegistry registry = mInjector.getSdkSandboxActivityRegistry();
-        try {
-            registry.notifyOnActivityCreation(this.getIntent(), this);
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to start the SandboxedActivity and going to finish it: ", e);
-            finish();
-        }
-    }
-
-    @VisibleForTesting(visibility = VisibleForTesting.Visibility.PRIVATE)
-    @NonNull
-    String getSandboxedActivityHandlerKey() {
-        return EXTRA_SANDBOXED_ACTIVITY_HANDLER;
-    }
-
-    static class Injector {
-        SdkSandboxActivityRegistry getSdkSandboxActivityRegistry() {
-            return SdkSandboxActivityRegistry.getInstance();
-        }
+        finish();
     }
 }
