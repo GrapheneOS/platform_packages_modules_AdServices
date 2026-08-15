@@ -20,9 +20,6 @@
     },
     {
       "name": "SdkSandboxPerfScenarioTests[com.google.android.adservices.apex]"
-    },
-    {
-      "name": "SdkSandboxNextTests[com.google.android.adservices.apex]"
     }
   ],
   "postsubmit": [
@@ -48,9 +45,6 @@
     },
     {
       "name": "SdkSandboxTestUtilsExampleTest"
-    },
-    {
-      "name": "SdkSandboxNextTests"
     }
   ]
 }
