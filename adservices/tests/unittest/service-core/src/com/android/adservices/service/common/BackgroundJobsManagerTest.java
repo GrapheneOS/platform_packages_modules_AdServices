@@ -149,7 +149,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         when(mMockFlags.getMddBackgroundTaskKillSwitch()).thenReturn(false);
         when(mMockFlags.getEncryptionKeyPeriodicFetchKillSwitch()).thenReturn(false);
         when(mMockFlags.getCobaltLoggingEnabled()).thenReturn(true);
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
         when(mMockFlags.getEnablePackageDenyBgJob()).thenReturn(true);
 
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
@@ -184,7 +183,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         when(mMockFlags.getEncryptionKeyPeriodicFetchKillSwitch()).thenReturn(false);
         when(mMockFlags.getCobaltLoggingEnabled()).thenReturn(true);
 
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
         when(mMockFlags.getEnablePackageDenyBgJob()).thenReturn(true);
 
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
@@ -216,8 +214,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         when(mMockFlags.getEncryptionKeyPeriodicFetchKillSwitch()).thenReturn(false);
         when(mMockFlags.getCobaltLoggingEnabled()).thenReturn(true);
 
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
-
         when(mMockFlags.getEnablePackageDenyBgJob()).thenReturn(true);
 
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
@@ -243,7 +239,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         when(mMockFlags.getMddBackgroundTaskKillSwitch()).thenReturn(true);
         when(mMockFlags.getCobaltLoggingEnabled()).thenReturn(true);
 
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
         when(mMockFlags.getEnablePackageDenyBgJob()).thenReturn(true);
 
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
@@ -273,7 +268,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         when(mMockFlags.getEncryptionKeyPeriodicFetchKillSwitch()).thenReturn(true);
         when(mMockFlags.getCobaltLoggingEnabled()).thenReturn(true);
 
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
         when(mMockFlags.getEnablePackageDenyBgJob()).thenReturn(true);
 
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
@@ -304,7 +298,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
         when(mMockFlags.getEncryptionKeyPeriodicFetchKillSwitch()).thenReturn(false);
         when(mMockFlags.getCobaltLoggingEnabled()).thenReturn(true);
 
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
         when(mMockFlags.getEnablePackageDenyBgJob()).thenReturn(true);
 
         BackgroundJobsManager.scheduleAllBackgroundJobs(mMockContext);
@@ -442,22 +435,6 @@ public final class BackgroundJobsManagerTest extends AdServicesExtendedMockitoTe
     @Test
     public void testScheduleFledgeBackgroundJobs_selectAdsKillSwitchOff() {
         when(mMockFlags.getFledgeSelectAdsKillSwitch()).thenReturn(false);
-
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(false);
-
-        BackgroundJobsManager.scheduleFledgeBackgroundJobs(mMockContext);
-
-        assertMeasurementJobsScheduled(0);
-        assertMaintenanceJobScheduled(1);
-        assertMddJobsScheduled(0);
-        assertCobaltJobScheduled(0);
-    }
-
-    @Test
-    public void testScheduleFledgeBackgroundJobs_selectAdsKillSwitchOnDebugReportingOn() {
-        when(mMockFlags.getFledgeSelectAdsKillSwitch()).thenReturn(false);
-
-        when(mMockFlags.getFledgeEventLevelDebugReportingEnabled()).thenReturn(true);
 
         BackgroundJobsManager.scheduleFledgeBackgroundJobs(mMockContext);
 
