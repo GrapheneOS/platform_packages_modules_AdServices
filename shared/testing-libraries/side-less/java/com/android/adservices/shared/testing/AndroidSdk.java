@@ -47,6 +47,9 @@ public final class AndroidSdk {
     /** Android version {@code BAK}. */
     public static final int BAK = 36;
 
+    /** Android version {@code CIN}. */
+    public static final int CIN = 37;
+
     /** Android version for unreleased builds}. */
     public static final int CUR_DEVELOPMENT = 10_000; // Build.CUR_DEVELOPMENT.CUR_DEVELOPMENT
 
@@ -67,7 +70,8 @@ public final class AndroidSdk {
         T(TM),
         U(UDC),
         V(VIC),
-        B(BAK);
+        B(BAK),
+        C(CIN);
 
         private final int mLevel;
 
@@ -106,8 +110,10 @@ public final class AndroidSdk {
                     return V;
                 case BAK:
                     return B;
+                case CIN:
+                    return C;
             }
-            if (level > BAK) {
+            if (level > CIN) {
                 sLogger.e(
                         "WARNING: Level.forLevel() called with unsupported / unreleased level (%d);"
                                 + " returning DEV (%d)",
