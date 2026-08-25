@@ -103,7 +103,7 @@ public class SdkSandboxManagerNoOpImplTest {
         List<AppOwnedSdkSandboxInterface> appOwnedSdkSandboxInterfaces =
                 mSdkSandboxManager.getAppOwnedSdkSandboxInterfaces();
         assertThat(appOwnedSdkSandboxInterfaces.size()).isEqualTo(1);
-        assertThat(appOwnedSdkSandboxInterfaces.getFirst().getName()).isEqualTo("test");
+        assertThat(appOwnedSdkSandboxInterfaces.get(0).getName()).isEqualTo("test");
 
         mSdkSandboxManager.unregisterAppOwnedSdkSandboxInterface("test");
         appOwnedSdkSandboxInterfaces = mSdkSandboxManager.getAppOwnedSdkSandboxInterfaces();
