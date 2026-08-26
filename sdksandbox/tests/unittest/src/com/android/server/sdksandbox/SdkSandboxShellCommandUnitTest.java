@@ -48,7 +48,7 @@ public class SdkSandboxShellCommandUnitTest extends DeviceSupportedBaseTest {
     public void setup() throws Exception {
         mAdServicesBinder = Mockito.mock(Binder.class);
         mSpyContext = Mockito.spy(InstrumentationRegistry.getInstrumentation().getContext());
-        mService = Mockito.spy(new SdkSandboxManagerService(mSpyContext));
+        mService = Mockito.mock(SdkSandboxManagerService.class);
         Mockito.doReturn(mAdServicesBinder).when(mService).getAdServicesManager();
     }
 
