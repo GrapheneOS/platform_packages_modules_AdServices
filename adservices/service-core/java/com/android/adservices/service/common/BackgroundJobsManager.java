@@ -53,7 +53,6 @@ import com.android.adservices.download.MddJobService;
 import com.android.adservices.service.Flags;
 import com.android.adservices.service.FlagsFactory;
 import com.android.adservices.service.MaintenanceJobService;
-import com.android.adservices.service.adselection.debug.DebugReportSenderJobService;
 import com.android.adservices.service.consent.AdServicesApiType;
 import com.android.adservices.service.encryptionkey.EncryptionKeyJobService;
 import com.android.adservices.service.measurement.DeleteExpiredJobService;
@@ -146,9 +145,6 @@ public class BackgroundJobsManager {
         Flags flags = FlagsFactory.getFlags();
         if (!flags.getFledgeSelectAdsKillSwitch()) {
             MaintenanceJobService.scheduleIfNeeded(context, /* forceSchedule= */ false);
-            if (flags.getFledgeEventLevelDebugReportingEnabled()) {
-                DebugReportSenderJobService.scheduleIfNeeded(context, false);
-            }
         }
     }
 

@@ -35,7 +35,6 @@ import android.util.Base64;
 
 import com.android.adservices.devapi.DevSessionFixture;
 import com.android.adservices.service.adselection.AuctionServerDataCompressor;
-import com.android.adservices.service.adselection.AuctionServerDataCompressorGzip;
 import com.android.adservices.service.adselection.debug.ConsentedDebugConfigurationGenerator;
 import com.android.adservices.service.devapi.DevSession;
 import com.android.adservices.service.devapi.DevSessionDataStore;
@@ -72,11 +71,10 @@ public final class GetAdSelectionDataCommandTest
 
     @Mock private ConsentedDebugConfigurationGenerator mConsentedDebugConfigurationGenerator;
     @Mock private DevSessionDataStore mDevSessionDataStore;
-    private AuctionServerDataCompressor mAuctionServerDataCompressor;
+    @Mock private AuctionServerDataCompressor mAuctionServerDataCompressor;
 
     @Before
     public void setUp() {
-        mAuctionServerDataCompressor = new AuctionServerDataCompressorGzip();
         when(mDevSessionDataStore.get()).thenReturn(immediateFuture(DevSessionFixture.IN_DEV));
     }
 
