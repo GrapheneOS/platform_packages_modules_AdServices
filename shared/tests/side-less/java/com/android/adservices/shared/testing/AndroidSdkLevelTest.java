@@ -17,6 +17,7 @@ package com.android.adservices.shared.testing;
 
 import static com.android.adservices.shared.testing.AndroidSdk.Level.ANY;
 import static com.android.adservices.shared.testing.AndroidSdk.Level.B;
+import static com.android.adservices.shared.testing.AndroidSdk.Level.C;
 import static com.android.adservices.shared.testing.AndroidSdk.Level.DEV;
 import static com.android.adservices.shared.testing.AndroidSdk.Level.R;
 import static com.android.adservices.shared.testing.AndroidSdk.Level.S;
@@ -63,6 +64,9 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         Level for36 = Level.forLevel(36);
         expect.withMessage("level 36").that(for36).isSameInstanceAs(B);
 
+        Level for37 = Level.forLevel(37);
+        expect.withMessage("level 37").that(for37).isSameInstanceAs(C);
+
         IllegalArgumentException e =
                 assertThrows(IllegalArgumentException.class, () -> Level.forLevel(29));
         expect.that(e).hasMessageThat().contains("29");
@@ -79,6 +83,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("level of U").that(U.getLevel()).isEqualTo(34);
         expect.withMessage("level of V").that(V.getLevel()).isEqualTo(35);
         expect.withMessage("level of B").that(B.getLevel()).isEqualTo(36);
+        expect.withMessage("level of C").that(C.getLevel()).isEqualTo(37);
     }
 
     @Test
@@ -92,6 +97,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("ANY.isAtLeast(U)").that(ANY.isAtLeast(U)).isFalse();
         expect.withMessage("ANY.isAtLeast(V)").that(ANY.isAtLeast(V)).isFalse();
         expect.withMessage("ANY.isAtLeast(B)").that(ANY.isAtLeast(B)).isFalse();
+        expect.withMessage("ANY.isAtLeast(C)").that(ANY.isAtLeast(C)).isFalse();
 
         expect.withMessage("DEV.isAtLeast(DEV)").that(DEV.isAtLeast(DEV)).isTrue();
         expect.withMessage("DEV.isAtLeast(ANY)").that(DEV.isAtLeast(ANY)).isTrue();
@@ -102,6 +108,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("DEV.isAtLeast(U)").that(DEV.isAtLeast(U)).isTrue();
         expect.withMessage("DEV.isAtLeast(V)").that(DEV.isAtLeast(V)).isTrue();
         expect.withMessage("DEV.isAtLeast(B)").that(DEV.isAtLeast(B)).isTrue();
+        expect.withMessage("DEV.isAtLeast(C)").that(DEV.isAtLeast(C)).isTrue();
 
         expect.withMessage("S.isAtLeast(DEV)").that(S.isAtLeast(DEV)).isFalse();
         expect.withMessage("R.isAtLeast(ANY)").that(R.isAtLeast(ANY)).isTrue();
@@ -112,6 +119,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("R.isAtLeast(U)").that(R.isAtLeast(U)).isFalse();
         expect.withMessage("R.isAtLeast(V)").that(R.isAtLeast(V)).isFalse();
         expect.withMessage("R.isAtLeast(B)").that(R.isAtLeast(B)).isFalse();
+        expect.withMessage("R.isAtLeast(C)").that(R.isAtLeast(C)).isFalse();
 
         expect.withMessage("S.isAtLeast(DEV)").that(S.isAtLeast(DEV)).isFalse();
         expect.withMessage("S.isAtLeast(ANY)").that(S.isAtLeast(ANY)).isTrue();
@@ -122,6 +130,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("S.isAtLeast(U)").that(S.isAtLeast(U)).isFalse();
         expect.withMessage("S.isAtLeast(V)").that(S.isAtLeast(V)).isFalse();
         expect.withMessage("S.isAtLeast(B)").that(S.isAtLeast(B)).isFalse();
+        expect.withMessage("S.isAtLeast(C)").that(S.isAtLeast(C)).isFalse();
 
         expect.withMessage("T.isAtLeast(DEV)").that(T.isAtLeast(DEV)).isFalse();
         expect.withMessage("T.isAtLeast(ANY)").that(T.isAtLeast(ANY)).isTrue();
@@ -132,6 +141,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("T.isAtLeast(U)").that(T.isAtLeast(U)).isFalse();
         expect.withMessage("T.isAtLeast(V)").that(T.isAtLeast(V)).isFalse();
         expect.withMessage("T.isAtLeast(B)").that(T.isAtLeast(B)).isFalse();
+        expect.withMessage("T.isAtLeast(C)").that(T.isAtLeast(C)).isFalse();
 
         expect.withMessage("U.isAtLeast(DEV)").that(U.isAtLeast(DEV)).isFalse();
         expect.withMessage("U.isAtLeast(ANY)").that(U.isAtLeast(ANY)).isTrue();
@@ -142,6 +152,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("U.isAtLeast(U)").that(U.isAtLeast(U)).isTrue();
         expect.withMessage("U.isAtLeast(V)").that(U.isAtLeast(V)).isFalse();
         expect.withMessage("U.isAtLeast(B)").that(U.isAtLeast(B)).isFalse();
+        expect.withMessage("U.isAtLeast(C)").that(U.isAtLeast(C)).isFalse();
 
         expect.withMessage("V.isAtLeast(DEV)").that(V.isAtLeast(DEV)).isFalse();
         expect.withMessage("V.isAtLeast(ANY)").that(V.isAtLeast(ANY)).isTrue();
@@ -152,6 +163,7 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("V.isAtLeast(U)").that(V.isAtLeast(U)).isTrue();
         expect.withMessage("V.isAtLeast(V)").that(V.isAtLeast(V)).isTrue();
         expect.withMessage("V.isAtLeast(B)").that(V.isAtLeast(B)).isFalse();
+        expect.withMessage("V.isAtLeast(C)").that(V.isAtLeast(C)).isFalse();
 
         expect.withMessage("B.isAtLeast(DEV)").that(B.isAtLeast(DEV)).isFalse();
         expect.withMessage("B.isAtLeast(ANY)").that(B.isAtLeast(ANY)).isTrue();
@@ -160,7 +172,18 @@ public final class AndroidSdkLevelTest extends SharedSidelessTestCase {
         expect.withMessage("B.isAtLeast(S2)").that(B.isAtLeast(S2)).isTrue();
         expect.withMessage("B.isAtLeast(T)").that(B.isAtLeast(T)).isTrue();
         expect.withMessage("B.isAtLeast(U)").that(B.isAtLeast(U)).isTrue();
-        expect.withMessage("B.isAtLeast(V)").that(B.isAtLeast(V)).isTrue();
         expect.withMessage("B.isAtLeast(B)").that(B.isAtLeast(B)).isTrue();
+        expect.withMessage("B.isAtLeast(C)").that(B.isAtLeast(C)).isFalse();
+
+        expect.withMessage("C.isAtLeast(DEV)").that(C.isAtLeast(DEV)).isFalse();
+        expect.withMessage("C.isAtLeast(ANY)").that(C.isAtLeast(ANY)).isTrue();
+        expect.withMessage("C.isAtLeast(R)").that(C.isAtLeast(R)).isTrue();
+        expect.withMessage("C.isAtLeast(S)").that(C.isAtLeast(S)).isTrue();
+        expect.withMessage("C.isAtLeast(S2)").that(C.isAtLeast(S2)).isTrue();
+        expect.withMessage("C.isAtLeast(T)").that(C.isAtLeast(T)).isTrue();
+        expect.withMessage("C.isAtLeast(U)").that(C.isAtLeast(U)).isTrue();
+        expect.withMessage("C.isAtLeast(V)").that(C.isAtLeast(V)).isTrue();
+        expect.withMessage("C.isAtLeast(B)").that(C.isAtLeast(B)).isTrue();
+        expect.withMessage("C.isAtLeast(C)").that(C.isAtLeast(C)).isTrue();
     }
 }
